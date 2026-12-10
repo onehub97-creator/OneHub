@@ -578,30 +578,30 @@
                     window.appState.adminConfig = { ...window.appState.adminConfig, ...settingsSnap.data() };
                 }
 
-                // 2. Seed Categories if empty
-                const firstCatRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', DEFAULT_CATEGORIES[0].id);
-                const firstCatSnap = await getDoc(firstCatRef);
-                if (!firstCatSnap.exists()) {
-                    for (const cat of DEFAULT_CATEGORIES) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat);
+                // 2. Ensure ALL 8 default categories exist in Firestore
+                for (const cat of DEFAULT_CATEGORIES) {
+                    const catRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id);
+                    const catSnap = await getDoc(catRef);
+                    if (!catSnap.exists()) {
+                        await setDoc(catRef, cat);
                     }
                 }
 
-                // 3. Seed Services if empty
-                const firstSrvRef = doc(db, 'artifacts', appId, 'public', 'data', 'services', DEFAULT_SERVICES[0].id);
-                const firstSrvSnap = await getDoc(firstSrvRef);
-                if (!firstSrvSnap.exists()) {
-                    for (const srv of DEFAULT_SERVICES) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id), srv);
+                // 3. Ensure ALL 48 default services exist in Firestore
+                for (const srv of DEFAULT_SERVICES) {
+                    const srvRef = doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id);
+                    const srvSnap = await getDoc(srvRef);
+                    if (!srvSnap.exists()) {
+                        await setDoc(srvRef, srv);
                     }
                 }
 
-                // 4. Seed Payment Methods if empty
-                const firstPayRef = doc(db, 'artifacts', appId, 'public', 'data', 'payments', DEFAULT_PAYMENTS[0].id);
-                const firstPaySnap = await getDoc(firstPayRef);
-                if (!firstPaySnap.exists()) {
-                    for (const pay of DEFAULT_PAYMENTS) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', pay.id), pay);
+                // 4. Ensure default payment methods exist in Firestore
+                for (const pay of DEFAULT_PAYMENTS) {
+                    const payRef = doc(db, 'artifacts', appId, 'public', 'data', 'payments', pay.id);
+                    const paySnap = await getDoc(payRef);
+                    if (!paySnap.exists()) {
+                        await setDoc(payRef, pay);
                     }
                 }
             } catch (err) {
