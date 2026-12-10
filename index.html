@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneHub | Complete Multi-Business Services & Solutions</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Print Styles */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-quotation, #printable-quotation * { visibility: visible; }
+            #printable-quotation {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 20px;
+                z-index: 99999;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Custom Modal Container -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div id="modal-content" class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-100 transform transition-all">
+            <!-- Dynamic Modal Body -->
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CUSTOMER STOREFRONT VIEW
+    ====================================================================== -->
+    <div id="storefront-view" class="min-h-screen flex flex-col">
+        <!-- Sticky VIP Header -->
+        <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+                <!-- Brand Logo -->
+                <div onclick="resetStorefrontFilters()" class="flex items-center gap-3 cursor-pointer group">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-display font-extrabold text-xl shadow-lg shadow-amber-500/20 group-hover:scale-105 transition">
+                        O
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white">One<span class="text-amber-400">Hub</span></span>
+                        <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block">All-in-One Business & Service Portal</p>
+                    </div>
+                </div>
+
+                <!-- Right Action Buttons -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Track Order Button -->
+                    <button onclick="openTrackOrderModal()" class="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition border border-slate-700">
+                        <i data-lucide="search" class="w-4 h-4 text-amber-400"></i>
+                        <span class="hidden md:inline">Track / Past Orders</span>
+                        <span class="md:hidden">My Bills</span>
+                    </button>
+
+                    <!-- Direct Message Button -->
+                    <button onclick="openDirectMessageModal()" class="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition border border-slate-700">
+                        <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i>
+                        <span class="hidden md:inline">Message Us</span>
+                    </button>
+
+                    <!-- Cart Button (Foodpanda Style) -->
+                    <button onclick="toggleCartDrawer()" class="relative flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-amber-500/20">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Cart</span>
+                        <span id="cart-badge" class="bg-slate-950 text-amber-400 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <!-- Admin Login Trigger -->
+                    <button onclick="openAdminLoginModal()" title="Admin Portal" class="p-2 sm:p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-amber-400 transition border border-slate-700/70">
+                        <i data-lucide="shield-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Banner (VIP Dark Luxury) -->
+        <section class="relative bg-slate-900 text-white overflow-hidden border-b border-slate-800">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-500/15 via-slate-900 to-slate-950 pointer-events-none"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-3">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            One Destination • Endless Solutions & Tailored Quotes
+                        </div>
+                        <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+                            Services Ka HUB — <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-500">OneHub</span>
+                        </h1>
+                        <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                            Apni category select karein, services cart mein add karein, apna custom note likhein aur bina login kiye foran booking ya quotation hasil karein.
+                        </p>
+                    </div>
+
+                    <!-- Search & Quick Action Box -->
+                    <div class="w-full lg:w-96 bg-slate-800/80 backdrop-blur-md p-4 rounded-2xl border border-slate-700 shadow-xl">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Service Search Karein</label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                            <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="e.g. AC Repair, Umrah, Car, Bridal..." class="w-full pl-10 pr-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-xs text-slate-400">
+                            <span>Direct WhatsApp Support:</span>
+                            <a href="https://wa.me/923222384288?text=Assalam-o-Alaikum%20OneHub%2C%20mujhe%20service%20ke%20hawale%20se%20maloomat%20chahiye." target="_blank" class="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+                                <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> 0322-2384288
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Bar (Foodpanda / KFC Style Horizontal Selector + Grid) -->
+        <section class="bg-white border-b border-slate-200 sticky top-16 sm:top-20 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div id="category-pills" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Dynamic Category Pills -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Storefront Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <!-- Category Header & Info -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 id="active-category-title" class="font-display font-bold text-xl sm:text-2xl text-slate-900">All Business Categories</h2>
+                    <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Select a category above or browse all available services below</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="service-count-badge" class="px-3 py-1.5 rounded-xl bg-slate-200/70 text-slate-700 text-xs font-semibold">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Visual Category Cards Overview (Shown when 'All' is active) -->
+            <div id="category-cards-showcase" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-8">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Services Menu Grid (KFC / Foodpanda Style Cards) -->
+            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- Populated dynamically -->
+            </div>
+        </main>
+
+        <!-- Floating Mobile Cart Bar -->
+        <div id="mobile-cart-bar" class="fixed bottom-4 left-4 right-4 z-30 sm:hidden hidden">
+            <button onclick="toggleCartDrawer()" class="w-full bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border border-amber-500/40 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span id="mobile-cart-count" class="bg-amber-500 text-slate-950 font-extrabold w-7 h-7 rounded-lg flex items-center justify-center text-sm">0</span>
+                    <span class="font-semibold text-sm">View Selected Services</span>
+                </div>
+                <span id="mobile-cart-total" class="font-bold text-amber-400 text-sm">Rs. 0</span>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-extrabold text-lg text-white">One<span class="text-amber-400">Hub</span></span>
+                    <span class="text-xs text-slate-500">© 2026 All Rights Reserved.</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-xs">
+                    <button onclick="openTrackOrderModal()" class="hover:text-amber-400 transition">Track Order</button>
+                    <button onclick="openDirectMessageModal()" class="hover:text-amber-400 transition">Send Inquiry</button>
+                    <button onclick="openAdminLoginModal()" class="text-amber-500 hover:text-amber-400 font-semibold transition">Admin Login</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         SLIDE-OVER CART & CHECKOUT DRAWER (Foodpanda Style)
+    ====================================================================== -->
+    <div id="cart-drawer-backdrop" onclick="toggleCartDrawer()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-400"></i>
+                <h3 class="font-display font-bold text-lg">Your Request / Order Cart</h3>
+            </div>
+            <button onclick="toggleCartDrawer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items + Checkout Form Scrollable Area -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-6">
+            <!-- Cart Items List -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Selected Services</h4>
+                    <button onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Clear All</button>
+                </div>
+                <div id="cart-items-container" class="space-y-3">
+                    <!-- Dynamic Cart Items -->
+                </div>
+            </div>
+
+            <!-- Checkout Details (Only shown when cart has items) -->
+            <div id="checkout-form-section" class="hidden space-y-5 border-t border-slate-200 pt-5">
+                <!-- Bill Summary -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Fixed Items Subtotal:</span>
+                        <span id="cart-subtotal" class="font-bold text-slate-900">Rs. 0</span>
+                    </div>
+                    <div id="quote-items-notice" class="hidden flex items-start gap-2 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                        <span>Aapke cart mein kuch <strong>"On Request / Quote"</strong> services hain jinka final rate admin quotation mein bhejega.</span>
+                    </div>
+                </div>
+
+                <!-- Customer Details (No Login Required) -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Customer Details (No Login Needed)</h4>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                        <input type="text" id="cust-name" required placeholder="Apna naam likhein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Mobile Number *</label>
+                        <input type="tel" id="cust-phone" required placeholder="03XX-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Complete Address / Location *</label>
+                        <textarea id="cust-address" rows="2" required placeholder="Ghar/Office ka address ya city likhein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Overall Order / Requirement Note (Optional)</label>
+                        <textarea id="cust-note" rows="2" placeholder="Apni khas requirement, timing, ya sawal yahan likhein..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Payment Method</h4>
+                    <select id="payment-method-select" onchange="updateSelectedPaymentDetails()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:border-amber-500">
+                        <!-- Populated from Payment Accounts -->
+                    </select>
+
+                    <!-- Dynamic Account Details Box -->
+                    <div id="payment-account-box" class="bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl text-xs space-y-1.5">
+                        <!-- Account Title, Number, Instructions -->
+                    </div>
+
+                    <!-- Transaction ID / Screenshot Note -->
+                    <div id="payment-proof-box" class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">Transaction ID / Payment Reference (Optional)</label>
+                        <input type="text" id="payment-trx-id" placeholder="e.g. TID 982374892 ya Screenshot upload karein" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Payment Screenshot (Optional)</label>
+                            <input type="file" id="payment-screenshot-input" accept="image/*" onchange="handlePaymentScreenshot(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
+                            <img id="payment-screenshot-preview" class="hidden mt-2 h-24 rounded-xl border border-slate-200 object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer Footer Submit Button -->
+        <div id="cart-drawer-footer" class="p-4 border-t border-slate-200 bg-slate-50 hidden">
+            <button onclick="submitCustomerOrder()" id="submit-order-btn" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <span>Confirm Booking & Generate Receipt</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         VIP ADMIN PORTAL VIEW
+    ====================================================================== -->
+    <div id="admin-view" class="hidden min-h-screen bg-slate-100 flex flex-col">
+        <!-- Admin Top Navbar -->
+        <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-display font-extrabold flex items-center justify-center">O</div>
+                    <div>
+                        <span class="font-display font-bold text-lg">OneHub <span class="text-amber-400">VIP Admin</span></span>
+                        <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/30">Live Control</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="switchToStorefront()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-400 flex items-center gap-1.5 border border-slate-700">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span>View Live Website</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold transition border border-rose-500/30">
+                        Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Navigation Tabs -->
+            <div class="bg-slate-900 border-t border-slate-800">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar py-2">
+                    <button onclick="switchAdminTab('orders')" data-tab="orders" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-500 text-slate-950">
+                        Orders & Requests
+                    </button>
+                    <button onclick="switchAdminTab('clients')" data-tab="clients" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">
+                        Clients & Reorders CRM
+                    </button>
+                    <button onclick="switchAdminTab('catalog')" data-tab="catalog" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">
+                        Categories & Services
+                    </button>
+                    <button onclick="switchAdminTab('payments')" data-tab="payments" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">
+                        Payment Accounts
+                    </button>
+                    <button onclick="switchAdminTab('messages')" data-tab="messages" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">
+                        Customer Messages
+                    </button>
+                    <button onclick="switchAdminTab('settings')" data-tab="settings" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">
+                        Admin Security & Links
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Admin KPI Stats Row -->
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <p class="text-xs font-semibold text-slate-500">Total Requests / Orders</p>
+                    <p id="kpi-total-orders" class="font-display font-extrabold text-2xl text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <p class="text-xs font-semibold text-slate-500">Pending / Quote Needed</p>
+                    <p id="kpi-pending-orders" class="font-display font-extrabold text-2xl text-amber-600 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <p class="text-xs font-semibold text-slate-500">Unique Clients (Repeat)</p>
+                    <p id="kpi-clients" class="font-display font-extrabold text-2xl text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <p class="text-xs font-semibold text-slate-500">Active Services</p>
+                    <p id="kpi-services" class="font-display font-extrabold text-2xl text-indigo-600 mt-1">48</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dynamic Tab Content Area -->
+        <main id="admin-tab-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <!-- Populated dynamically based on active tab -->
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         FIREBASE & COMPLETE APPLICATION LOGIC
+    ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Environment Setup
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'onehub-business-portal';
+        const DEFAULT_EMBEDDED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyACzo1vxfR5HyqLQ59kSYY-nqYvRyLuPz0",
+            authDomain: "onehub-1022f.firebaseapp.com",
+            projectId: "onehub-1022f",
+            storageBucket: "onehub-1022f.firebasestorage.app",
+            messagingSenderId: "983598564218",
+            appId: "1:983598564218:web:245826e1225fc1a3e94cc3",
+            measurementId: "G-26TBJSDJVK"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_EMBEDDED_FIREBASE_CONFIG;
+
+        let app, auth, db, currentUser = null;
+        let useCloudStorage = false;
+
+        // Global App State
+        window.appState = {
+            categories: [],
+            services: [],
+            orders: [],
+            clientProfiles: {}, // { normalizedPhone: { name, phone, address, adminNote } }
+            paymentMethods: [],
+            messages: [],
+            adminConfig: {
+                adminId: 'admin@onehub',
+                adminPass: 'OneHub@786',
+                whatsappNumber: '923222384288',
+                businessTitle: 'OneHub Multi-Business Services'
+            },
+            cart: [], // { serviceId, title, categoryName, priceType, price, qty, itemNote }
+            activeCategory: 'all',
+            activeAdminTab: 'orders',
+            orderStatusFilter: 'All',
+            isAdminLoggedIn: false,
+            pendingPaymentScreenshot: null
+        };
+
+        // Helper: Normalize Pakistani phone numbers consistently (03001234567 / +923001234567 -> 3001234567)
+        function normalizePhoneNumber(rawPhone) {
+            const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+            if (digits.length >= 10) return digits.slice(-10);
+            return digits;
+        }
+
+        // Helper: Generate clean fallback placeholder image URLs for default services
+        function getUnsplashPlaceholder(label, bgHex = '0f172a') {
+            return `https://placehold.co/600x400/${bgHex}/f59e0b?text=${encodeURIComponent(label)}`;
+        }
+
+        const DEFAULT_CATEGORIES = [
+            { id: 'cat-facility', name: 'Facility Management', desc: 'Corporate cleaning, security & building maintenance', icon: 'building-2', color: 'from-slate-800 to-slate-950' },
+            { id: 'cat-footwear', name: 'Women Footwear', desc: 'Bridal heels, khussa, flats & orthopedic collection', icon: 'sparkles', color: 'from-pink-600 to-rose-900' },
+            { id: 'cat-livestock', name: 'Goat & Sheep Farm', desc: 'Aqiqah, Sadqah, Qurbani livestock & farm palai', icon: 'sprout', color: 'from-emerald-600 to-teal-950' },
+            { id: 'cat-electrical', name: 'Electrical', desc: 'Wiring, UPS/Inverter, solar & fault repair', icon: 'zap', color: 'from-amber-500 to-orange-900' },
+            { id: 'cat-plumbing', name: 'Plumbing', desc: 'Leakage fix, water motors, geysers & sanitary', icon: 'droplets', color: 'from-cyan-600 to-blue-950' },
+            { id: 'cat-hvac', name: 'HVAC', desc: 'Split/Inverter AC service, gas refill & ducting', icon: 'wind', color: 'from-blue-600 to-indigo-950' },
+            { id: 'cat-umrah', name: 'Umrah', desc: 'Economy, family & 5-star VIP Umrah packages', icon: 'moon', color: 'from-emerald-700 to-slate-900' },
+            { id: 'cat-rentacar', name: 'Rent a Car', desc: 'Economy sedans, VIP SUVs & airport transfers', icon: 'car', color: 'from-slate-700 to-zinc-950' }
+        ];
+
+        const DEFAULT_SERVICES = [
+            // 1. Facility Management (6)
+            { id: 'srv-fm-1', categoryId: 'cat-facility', title: 'Deep Office & Home Cleaning', priceType: 'fixed', price: 1, note: 'Complete floor, glass & workstation sanitization', image: getUnsplashPlaceholder('Deep Cleaning', '0f172a') },
+            { id: 'srv-fm-2', categoryId: 'cat-facility', title: 'Water Tank Cleaning & Chlorination', priceType: 'fixed', price: 1, note: 'Underground & overhead tank hygienic wash', image: getUnsplashPlaceholder('Tank Cleaning', '1e3a8a') },
+            { id: 'srv-fm-3', categoryId: 'cat-facility', title: 'Pest Control & Fumigation', priceType: 'quote', price: 0, note: 'Rate depends on covered area (Sq. Ft)', image: getUnsplashPlaceholder('Pest Control', '1e293b') },
+            { id: 'srv-fm-4', categoryId: 'cat-facility', title: 'Security & Janitorial Staff Contract', priceType: 'quote', price: 0, note: 'Monthly trained staff deployment', image: getUnsplashPlaceholder('Janitorial Staff', '0f172a') },
+            { id: 'srv-fm-5', categoryId: 'cat-facility', title: 'Sofa & Carpet Shampooing', priceType: 'fixed', price: 1, note: 'Per seat / per sq.ft deep stain removal', image: getUnsplashPlaceholder('Sofa Wash', '1e3a8a') },
+            { id: 'srv-fm-6', categoryId: 'cat-facility', title: 'Annual Building Maintenance (AMC)', priceType: 'quote', price: 0, note: 'Complete MEP + housekeeping package', image: getUnsplashPlaceholder('Building AMC', '1e293b') },
+
+            // 2. Women Footwear (6)
+            { id: 'srv-wf-1', categoryId: 'cat-footwear', title: 'Bridal Embroidered Heels', priceType: 'fixed', price: 1, note: 'Handcrafted stone & zari work (Sizes 36-41)', image: getUnsplashPlaceholder('Bridal Heels', '831843') },
+            { id: 'srv-wf-2', categoryId: 'cat-footwear', title: 'Everyday Comfort Flats & Pumps', priceType: 'fixed', price: 1, note: 'Soft memory foam sole for daily wear', image: getUnsplashPlaceholder('Comfort Flats', '9d174d') },
+            { id: 'srv-wf-3', categoryId: 'cat-footwear', title: 'Traditional Kolhapuri & Khussa', priceType: 'fixed', price: 1, note: 'Pure leather handmade traditional designs', image: getUnsplashPlaceholder('Fancy Khussa', '831843') },
+            { id: 'srv-wf-4', categoryId: 'cat-footwear', title: 'Party Wear Block Heels', priceType: 'fixed', price: 1, note: 'Trendy metallic & velvet finish', image: getUnsplashPlaceholder('Block Heels', '9d174d') },
+            { id: 'srv-wf-5', categoryId: 'cat-footwear', title: 'Medicated Orthopedic Sandals', priceType: 'fixed', price: 1, note: 'Extra arch support for long standing', image: getUnsplashPlaceholder('Medicated Sandals', '831843') },
+            { id: 'srv-wf-6', categoryId: 'cat-footwear', title: 'Bulk / Boutique Wholesale Order', priceType: 'quote', price: 0, note: 'Custom carton & design pricing on request', image: getUnsplashPlaceholder('Wholesale Footwear', '9d174d') },
+
+            // 3. Goat & Sheep Farm Livestock (6)
+            { id: 'srv-ls-1', categoryId: 'cat-livestock', title: 'Aqiqah & Sadqah Bakra (Live / Meat)', priceType: 'fixed', price: 1, note: 'Healthy farm-raised goat with optional meat cutting', image: getUnsplashPlaceholder('Sadqah Bakra', '064e3b') },
+            { id: 'srv-ls-2', categoryId: 'cat-livestock', title: 'Qurbani Premium Rajanpuri / Kamori Goat', priceType: 'quote', price: 0, note: 'Live weight & breed wise rate on request', image: getUnsplashPlaceholder('Qurbani Goat', '065f46') },
+            { id: 'srv-ls-3', categoryId: 'cat-livestock', title: 'Healthy Dumbah / Sheep (Chhatra)', priceType: 'quote', price: 0, note: 'Organic feed-raised healthy sheep', image: getUnsplashPlaceholder('Farm Dumbah', '064e3b') },
+            { id: 'srv-ls-4', categoryId: 'cat-livestock', title: 'Full Bakra Meat Box (Home Delivery)', priceType: 'fixed', price: 1, note: 'Hygienic butchered & packed meat delivery', image: getUnsplashPlaceholder('Fresh Meat Box', '065f46') },
+            { id: 'srv-ls-5', categoryId: 'cat-livestock', title: 'Livestock Palai & Farm Care Service', priceType: 'quote', price: 0, note: 'Monthly vet care, feed & boarding at our farm', image: getUnsplashPlaceholder('Farm Palai', '064e3b') },
+            { id: 'srv-ls-6', categoryId: 'cat-livestock', title: 'Breeding Male / Female Goats', priceType: 'quote', price: 0, note: 'Pure breed farm stock selection', image: getUnsplashPlaceholder('Breeding Stock', '065f46') },
+
+            // 4. Electrical (6)
+            { id: 'srv-el-1', categoryId: 'cat-electrical', title: 'Electrician Visit & Fault Tracing', priceType: 'fixed', price: 1, note: 'Short circuit, breaker trip & socket repair', image: getUnsplashPlaceholder('Electrician Visit', '78350f') },
+            { id: 'srv-el-2', categoryId: 'cat-electrical', title: 'UPS & Inverter Installation', priceType: 'fixed', price: 1, note: 'Complete battery & load wiring setup', image: getUnsplashPlaceholder('UPS Setup', '92400e') },
+            { id: 'srv-el-3', categoryId: 'cat-electrical', title: 'Solar Panel & Hybrid System', priceType: 'quote', price: 0, note: '3kW to 50kW custom solar quotation', image: getUnsplashPlaceholder('Solar System', '78350f') },
+            { id: 'srv-el-4', categoryId: 'cat-electrical', title: 'Complete House / Office Re-Wiring', priceType: 'quote', price: 0, note: 'Site survey & material + labor quote', image: getUnsplashPlaceholder('House Wiring', '92400e') },
+            { id: 'srv-el-5', categoryId: 'cat-electrical', title: 'DB Box & Earthing Setup', priceType: 'quote', price: 0, note: 'Surge protection & copper earthing bore', image: getUnsplashPlaceholder('DB & Earthing', '78350f') },
+            { id: 'srv-el-6', categoryId: 'cat-electrical', title: 'LED Lights, Fans & Chandelier Fitting', priceType: 'fixed', price: 1, note: 'Per point installation & fitting', image: getUnsplashPlaceholder('Lights & Fans', '92400e') },
+
+            // 5. Plumbing (6)
+            { id: 'srv-pl-1', categoryId: 'cat-plumbing', title: 'Plumber Visit & Leakage Repair', priceType: 'fixed', price: 1, note: 'Tap, mixer, flush tank & pipe leak fix', image: getUnsplashPlaceholder('Plumber Visit', '164e63') },
+            { id: 'srv-pl-2', categoryId: 'cat-plumbing', title: 'Water Pump / Motor Repair & Fitting', priceType: 'fixed', price: 1, note: 'Donkey pump & pressure motor installation', image: getUnsplashPlaceholder('Water Motor', '155e75') },
+            { id: 'srv-pl-3', categoryId: 'cat-plumbing', title: 'Geyser Installation & Service', priceType: 'fixed', price: 1, note: 'Gas & electric geyser thermostat/fitting', image: getUnsplashPlaceholder('Geyser Service', '164e63') },
+            { id: 'srv-pl-4', categoryId: 'cat-plumbing', title: 'Complete Bathroom Sanitary Fitting', priceType: 'quote', price: 0, note: 'Concealed & open PPR/UPVC piping', image: getUnsplashPlaceholder('Bathroom Fitting', '155e75') },
+            { id: 'srv-pl-5', categoryId: 'cat-plumbing', title: 'Sewerage & Drain Line Blockage Clear', priceType: 'fixed', price: 1, note: 'Main line & kitchen drain unclogging', image: getUnsplashPlaceholder('Drain Unclog', '164e63') },
+            { id: 'srv-pl-6', categoryId: 'cat-plumbing', title: 'RO Water Filter Plant Installation', priceType: 'quote', price: 0, note: 'Domestic & commercial water filtration', image: getUnsplashPlaceholder('RO Water Plant', '155e75') },
+
+            // 6. HVAC (6)
+            { id: 'srv-hv-1', categoryId: 'cat-hvac', title: 'Split AC Master Service (Jet Wash)', priceType: 'fixed', price: 1, note: 'Indoor & outdoor high-pressure chemical wash', image: getUnsplashPlaceholder('AC Master Wash', '1e3a8a') },
+            { id: 'srv-hv-2', categoryId: 'cat-hvac', title: 'AC Installation / Dismantling', priceType: 'fixed', price: 1, note: 'Standard wall mounting & copper pipe connection', image: getUnsplashPlaceholder('AC Installation', '1d4ed8') },
+            { id: 'srv-hv-3', categoryId: 'cat-hvac', title: 'AC Gas Refill (R22 / R410A / R32)', priceType: 'quote', price: 0, note: 'Leak testing + complete refrigerant top-up', image: getUnsplashPlaceholder('AC Gas Refill', '1e3a8a') },
+            { id: 'srv-hv-4', categoryId: 'cat-hvac', title: 'Inverter AC PCB Kit Repair', priceType: 'quote', price: 0, note: 'Error code diagnosis & board repair', image: getUnsplashPlaceholder('AC PCB Repair', '1d4ed8') },
+            { id: 'srv-hv-5', categoryId: 'cat-hvac', title: 'Central HVAC & Ducting Project', priceType: 'quote', price: 0, note: 'Commercial chiller, VRF & duct fabrication', image: getUnsplashPlaceholder('Central HVAC', '1e3a8a') },
+            { id: 'srv-hv-6', categoryId: 'cat-hvac', title: 'Deep Freezer & Commercial Fridge Repair', priceType: 'quote', price: 0, note: 'Compressor & cooling coil maintenance', image: getUnsplashPlaceholder('Commercial Fridge', '1d4ed8') },
+
+            // 7. Umrah (6)
+            { id: 'srv-um-1', categoryId: 'cat-umrah', title: '15 Days Economy Umrah Package', priceType: 'quote', price: 0, note: 'Visa, return ticket, Makkah/Madinah hotel & transport', image: getUnsplashPlaceholder('15 Days Umrah', '064e3b') },
+            { id: 'srv-um-2', categoryId: 'cat-umrah', title: '21 Days Family Umrah Package', priceType: 'quote', price: 0, note: 'Close to Haram hotels + Ziyarat included', image: getUnsplashPlaceholder('21 Days Umrah', '047857') },
+            { id: 'srv-um-3', categoryId: 'cat-umrah', title: '5-Star VIP Executive Umrah', priceType: 'quote', price: 0, note: 'Clock Tower / Haram view hotels + GMC transport', image: getUnsplashPlaceholder('VIP 5-Star Umrah', '064e3b') },
+            { id: 'srv-um-4', categoryId: 'cat-umrah', title: 'Umrah Visa + Health Insurance Only', priceType: 'fixed', price: 1, note: 'Fast processing within 24-48 hours', image: getUnsplashPlaceholder('Umrah Visa', '047857') },
+            { id: 'srv-um-5', categoryId: 'cat-umrah', title: 'Saudi Private Transport (Jeddah-Makkah-Madinah)', priceType: 'quote', price: 0, note: 'Camry, H1, Hiace & GMC private fleet', image: getUnsplashPlaceholder('Saudi Transport', '064e3b') },
+            { id: 'srv-um-6', categoryId: 'cat-umrah', title: 'Ramadan Special Ashra Umrah', priceType: 'quote', price: 0, note: '1st, 2nd & Last Ashra custom bookings', image: getUnsplashPlaceholder('Ramadan Umrah', '047857') },
+
+            // 8. Rent a Car (6)
+            { id: 'srv-rc-1', categoryId: 'cat-rentacar', title: 'Alto / Cultus / WagonR (Daily Rent)', priceType: 'fixed', price: 1, note: 'With driver / self-drive options available', image: getUnsplashPlaceholder('Economy Car', '1e293b') },
+            { id: 'srv-rc-2', categoryId: 'cat-rentacar', title: 'Toyota Corolla / Honda City (Daily)', priceType: 'fixed', price: 1, note: 'AC executive sedan for city & outstation', image: getUnsplashPlaceholder('Corolla / City', '334155') },
+            { id: 'srv-rc-3', categoryId: 'cat-rentacar', title: 'Honda Civic / Yaris Executive', priceType: 'fixed', price: 1, note: 'Luxury comfort with professional chauffeur', image: getUnsplashPlaceholder('Civic Executive', '1e293b') },
+            { id: 'srv-rc-4', categoryId: 'cat-rentacar', title: 'Fortuner / Prado / Land Cruiser V8', priceType: 'quote', price: 0, note: 'VIP protocol, wedding & northern areas tour', image: getUnsplashPlaceholder('SUV / V8 Protocol', '334155') },
+            { id: 'srv-rc-5', categoryId: 'cat-rentacar', title: 'Hiace / Coaster Family & Corporate Van', priceType: 'quote', price: 0, note: '14 to 28 seater group travel & tours', image: getUnsplashPlaceholder('Hiace / Coaster', '1e293b') },
+            { id: 'srv-rc-6', categoryId: 'cat-rentacar', title: 'Airport Pick & Drop Service', priceType: 'fixed', price: 1, note: '24/7 punctual airport transfer service', image: getUnsplashPlaceholder('Airport Transfer', '334155') }
+        ];
+
+        const DEFAULT_PAYMENTS = [
+            {
+                id: 'pay-jazzcash',
+                provider: 'JazzCash',
+                accountTitle: 'M Osama',
+                accountNumber: '03222384288',
+                instructions: 'JazzCash par payment send karke Transaction ID ya screenshot neeche attach karein.',
+                active: true
+            },
+            {
+                id: 'pay-cod',
+                provider: 'Cash on Delivery / After Service',
+                accountTitle: 'OneHub Cash Collection',
+                accountNumber: 'Pay on Visit / Delivery',
+                instructions: 'Service complete hone ya delivery milne par cash ada karein.',
+                active: true
+            },
+            {
+                id: 'pay-easypaisa',
+                provider: 'EasyPaisa',
+                accountTitle: 'M Osama (Edit in Admin)',
+                accountNumber: '03222384288',
+                instructions: 'EasyPaisa app se transfer karke reference note karein.',
+                active: true
+            },
+            {
+                id: 'pay-bank',
+                provider: 'Bank Transfer / IBFT / SadaPay',
+                accountTitle: 'OneHub Enterprises (Update in Admin)',
+                accountNumber: 'Add IBAN / Account in Admin Panel',
+                instructions: 'Online bank transfer karke receipt screenshot upload karein.',
+                active: true
+            }
+        ];
+
+        // =====================================================================
+        // INITIALIZATION & FIRESTORE REAL-TIME SYNC
+        // =====================================================================
+        async function ensureInitialSeedData() {
+            if (!currentUser || !db) return;
+
+            try {
+                // 1. Seed Settings if missing
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
+                const settingsSnap = await getDoc(settingsRef);
+                if (!settingsSnap.exists()) {
+                    await setDoc(settingsRef, window.appState.adminConfig);
+                } else {
+                    window.appState.adminConfig = { ...window.appState.adminConfig, ...settingsSnap.data() };
+                }
+
+                // 2. Seed Categories if empty
+                const firstCatRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', DEFAULT_CATEGORIES[0].id);
+                const firstCatSnap = await getDoc(firstCatRef);
+                if (!firstCatSnap.exists()) {
+                    for (const cat of DEFAULT_CATEGORIES) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat);
+                    }
+                }
+
+                // 3. Seed Services if empty
+                const firstSrvRef = doc(db, 'artifacts', appId, 'public', 'data', 'services', DEFAULT_SERVICES[0].id);
+                const firstSrvSnap = await getDoc(firstSrvRef);
+                if (!firstSrvSnap.exists()) {
+                    for (const srv of DEFAULT_SERVICES) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id), srv);
+                    }
+                }
+
+                // 4. Seed Payment Methods if empty
+                const firstPayRef = doc(db, 'artifacts', appId, 'public', 'data', 'payments', DEFAULT_PAYMENTS[0].id);
+                const firstPaySnap = await getDoc(firstPayRef);
+                if (!firstPaySnap.exists()) {
+                    for (const pay of DEFAULT_PAYMENTS) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', pay.id), pay);
+                    }
+                }
+            } catch (err) {
+                console.error("Error seeding initial Firestore data:", err);
+            }
+        }
+
+        async function initApp() {
+            // Check if admin saved custom Firebase Cloud config in localStorage for Netlify live sync
+            let activeFirebaseConfig = firebaseConfig;
+            try {
+                const customFbRaw = localStorage.getItem('onehub_custom_firebase');
+                if (!activeFirebaseConfig && customFbRaw) {
+                    activeFirebaseConfig = JSON.parse(customFbRaw);
+                }
+            } catch (e) {
+                console.warn('Invalid custom firebase config ignored');
+            }
+
+            if (activeFirebaseConfig && activeFirebaseConfig.apiKey) {
+                try {
+                    app = initializeApp(activeFirebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            currentUser = user;
+                            useCloudStorage = true;
+                            await ensureInitialSeedData();
+                            setupRealtimeListeners();
+                        }
+                    });
+                } catch (err) {
+                    console.error("Cloud init fallback:", err);
+                    loadFallbackMemoryState();
+                }
+            } else {
+                loadFallbackMemoryState();
+            }
+
+            renderStorefront();
+            checkDirectAdminUrlParam();
+            lucide.createIcons();
+        }
+
+        function loadFallbackMemoryState() {
+            const savedCats = localStorage.getItem('onehub_categories');
+            const savedSrvs = localStorage.getItem('onehub_services');
+            const savedPays = localStorage.getItem('onehub_payments');
+            const savedOrders = localStorage.getItem('onehub_orders');
+            const savedMsgs = localStorage.getItem('onehub_messages');
+            const savedClients = localStorage.getItem('onehub_clients');
+            const savedCfg = localStorage.getItem('onehub_config');
+
+            window.appState.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
+            window.appState.services = savedSrvs ? JSON.parse(savedSrvs) : [...DEFAULT_SERVICES];
+            window.appState.paymentMethods = savedPays ? JSON.parse(savedPays) : [...DEFAULT_PAYMENTS];
+            window.appState.orders = savedOrders ? JSON.parse(savedOrders) : [];
+            window.appState.messages = savedMsgs ? JSON.parse(savedMsgs) : [];
+            window.appState.clientProfiles = savedClients ? JSON.parse(savedClients) : {};
+            if (savedCfg) window.appState.adminConfig = { ...window.appState.adminConfig, ...JSON.parse(savedCfg) };
+
+            renderStorefront();
+            checkDirectAdminUrlParam();
+        }
+
+        function persistLocalState() {
+            try {
+                localStorage.setItem('onehub_categories', JSON.stringify(window.appState.categories));
+                localStorage.setItem('onehub_services', JSON.stringify(window.appState.services));
+                localStorage.setItem('onehub_payments', JSON.stringify(window.appState.paymentMethods));
+                localStorage.setItem('onehub_messages', JSON.stringify(window.appState.messages));
+                localStorage.setItem('onehub_clients', JSON.stringify(window.appState.clientProfiles));
+                localStorage.setItem('onehub_config', JSON.stringify(window.appState.adminConfig));
+
+                // Save orders safely; if storage quota is full due to screenshots, strip old screenshots and retry
+                try {
+                    localStorage.setItem('onehub_orders', JSON.stringify(window.appState.orders));
+                } catch (quotaErr) {
+                    const slimOrders = window.appState.orders.map((o, idx) =>
+                        idx === 0 ? o : { ...o, paymentScreenshot: '' }
+                    );
+                    localStorage.setItem('onehub_orders', JSON.stringify(slimOrders));
+                }
+            } catch (e) {
+                console.warn('Local storage quota notice:', e);
+            }
+        }
+
+        function checkDirectAdminUrlParam() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === '1' && !window.appState.isAdminLoggedIn) {
+                setTimeout(() => openAdminLoginModal(), 300);
+            }
+        }
+
+        function setupRealtimeListeners() {
+            if (!currentUser || !db) return;
+
+            // 1. Settings Listener
+            onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), (snap) => {
+                if (snap.exists()) {
+                    window.appState.adminConfig = { ...window.appState.adminConfig, ...snap.data() };
+                }
+            }, (err) => console.error(err));
+
+            // 2. Categories Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'categories'), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                window.appState.categories = list.length ? list : [...DEFAULT_CATEGORIES];
+                renderStorefront();
+                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+            }, (err) => console.error(err));
+
+            // 3. Services Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'services'), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                window.appState.services = list.length ? list : [...DEFAULT_SERVICES];
+                renderStorefront();
+                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+            }, (err) => console.error(err));
+
+            // 4. Payment Methods Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'payments'), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                window.appState.paymentMethods = list.length ? list : [...DEFAULT_PAYMENTS];
+                populateCheckoutPaymentSelect();
+                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+            }, (err) => console.error(err));
+
+            // 5. Orders Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                window.appState.orders = list;
+                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+            }, (err) => console.error(err));
+
+            // 6. Messages Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                window.appState.messages = list;
+                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+            }, (err) => console.error(err));
+
+            // 7. Client Profiles Listener (Editable CRM Records & Notes)
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'clients'), (snap) => {
+                const map = {};
+                snap.forEach(d => { map[d.id] = { id: d.id, ...d.data() }; });
+                window.appState.clientProfiles = map;
+                if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'clients') {
+                    renderAdminDashboard();
+                }
+            }, (err) => console.error(err));
+        }
+
+        // =====================================================================
+        // TOAST & MODAL HELPERS
+        // =====================================================================
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 text-white border-emerald-500',
+                error: 'bg-rose-950 text-white border-rose-500',
+                info: 'bg-slate-900 text-white border-amber-500'
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl border-l-4 shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        window.openModal = function(htmlContent) {
+            const backdrop = document.getElementById('modal-backdrop');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = htmlContent;
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeModal = function() {
+            const backdrop = document.getElementById('modal-backdrop');
+            backdrop.classList.add('hidden');
+            backdrop.classList.remove('flex');
+        };
+
+        // =====================================================================
+        // STOREFRONT RENDERING (CATEGORIES, SERVICES, CART)
+        // =====================================================================
+        window.renderStorefront = function() {
+            renderCategoryPills();
+            renderCategoryShowcase();
+            renderServicesGrid();
+            populateCheckoutPaymentSelect();
+            updateCartUI();
+        };
+
+        window.selectCategory = function(catId) {
+            window.appState.activeCategory = catId;
+            renderStorefront();
+        };
+
+        window.resetStorefrontFilters = function() {
+            window.appState.activeCategory = 'all';
+            document.getElementById('service-search-input').value = '';
+            renderStorefront();
+        };
+
+        function renderCategoryPills() {
+            const container = document.getElementById('category-pills');
+            const active = window.appState.activeCategory;
+            let html = `
+                <button onclick="selectCategory('all')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 ${active === 'all' ? 'bg-slate-900 text-amber-400 shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i> All Divisions (${window.appState.categories.length})
+                </button>
+            `;
+            window.appState.categories.forEach(cat => {
+                const isSelected = active === cat.id;
+                html += `
+                    <button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 ${isSelected ? 'bg-amber-500 text-slate-950 shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                        <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            });
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function renderCategoryShowcase() {
+            const container = document.getElementById('category-cards-showcase');
+            if (window.appState.activeCategory !== 'all') {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = window.appState.categories.map(cat => {
+                const count = window.appState.services.filter(s => s.categoryId === cat.id).length;
+                return `
+                    <div onclick="selectCategory('${cat.id}')" class="group cursor-pointer bg-white rounded-2xl p-3.5 border border-slate-200 hover:border-amber-500 shadow-xs hover:shadow-md transition flex flex-col items-center text-center">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${cat.color || 'from-slate-700 to-slate-900'} text-white flex items-center justify-center mb-2.5 group-hover:scale-110 transition shadow-sm">
+                            <i data-lucide="${cat.icon || 'briefcase'}" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-xs text-slate-900 line-clamp-1">${cat.name}</h3>
+                        <span class="text-[10px] text-slate-500 mt-0.5">${count} Services</span>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.renderServicesGrid = function() {
+            const grid = document.getElementById('services-grid');
+            const titleEl = document.getElementById('active-category-title');
+            const subEl = document.getElementById('active-category-subtitle');
+            const countBadge = document.getElementById('service-count-badge');
+            const searchQuery = (document.getElementById('service-search-input')?.value || '').toLowerCase().trim();
+
+            let filtered = window.appState.services;
+            if (window.appState.activeCategory !== 'all') {
+                const catObj = window.appState.categories.find(c => c.id === window.appState.activeCategory);
+                titleEl.textContent = catObj ? catObj.name : 'Category Services';
+                subEl.textContent = catObj ? catObj.desc : 'Select services to add to cart or request quotation';
+                filtered = filtered.filter(s => s.categoryId === window.appState.activeCategory);
+            } else {
+                titleEl.textContent = 'All Business Services';
+                subEl.textContent = 'Select any service below, add custom notes, or build your order cart';
+            }
+
+            if (searchQuery) {
+                filtered = filtered.filter(s =>
+                    s.title.toLowerCase().includes(searchQuery) ||
+                    (s.note && s.note.toLowerCase().includes(searchQuery))
+                );
+            }
+
+            countBadge.textContent = `${filtered.length} Services Available`;
+
+            if (!filtered.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200">
+                        <p class="text-slate-500 font-medium">Koi service nahi mili. Doosri category ya search try karein.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(srv => {
+                const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                const isFixed = srv.priceType === 'fixed';
+                const priceBadge = isFixed
+                    ? `<span class="text-base font-extrabold text-slate-900">Rs. ${Number(srv.price).toLocaleString()}</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">On Request / Quote</span>`;
+
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl hover:border-amber-400 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="relative h-44 bg-slate-900 overflow-hidden">
+                                <img src="${srv.image}" alt="${srv.title}" onerror="this.src='https://placehold.co/600x400/1e293b/f59e0b?text=OneHub+Service'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-slate-950/80 backdrop-blur-xs text-amber-400 text-[10px] font-bold uppercase tracking-wide">
+                                    ${cat ? cat.name : 'OneHub'}
+                                </span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-display font-bold text-base text-slate-900 leading-snug">${srv.title}</h3>
+                                <p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${srv.note || 'Professional service by OneHub team'}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>${priceBadge}</div>
+                            <button onclick="openAddServiceModal('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition flex items-center gap-1.5 shadow-sm">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Add / Book</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        };
+
+        // =====================================================================
+        // ADD TO CART WITH CUSTOM NOTE MODAL (Foodpanda Style)
+        // =====================================================================
+        window.openAddServiceModal = function(serviceId) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const isFixed = srv.priceType === 'fixed';
+
+            openModal(`
+                <div class="p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${srv.image}" class="w-16 h-16 rounded-2xl object-cover border border-slate-200">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase text-amber-600">${cat ? cat.name : 'OneHub'}</span>
+                                <h3 class="font-display font-bold text-lg text-slate-900">${srv.title}</h3>
+                                <p class="text-xs text-slate-500">${isFixed ? `Fixed Rate: Rs. ${srv.price}` : 'Rate: Quotation on Request'}</p>
+                            </div>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs text-slate-600">
+                        ${srv.note || 'Apni requirement aur quantity neeche mention karein.'}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Quantity / Units</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="adjustModalQty(-1)" class="w-10 h-10 rounded-xl bg-slate-200 font-bold text-lg">-</button>
+                                <input type="number" id="modal-srv-qty" value="1" min="1" class="w-full text-center py-2 rounded-xl border border-slate-300 font-bold text-sm">
+                                <button type="button" onclick="adjustModalQty(1)" class="w-10 h-10 rounded-xl bg-slate-200 font-bold text-lg">+</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Preferred Date / Timing (Optional)</label>
+                            <input type="text" id="modal-srv-time" placeholder="e.g. Tomorrow 2 PM / Urgent" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Custom Note / Specific Requirement (Optional)</label>
+                        <textarea id="modal-srv-note" rows="3" placeholder="Size, model, weight, area sq.ft, ya apni koi bhi detail yahan likhein..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+                        <button onclick="confirmAddToCart('${srv.id}')" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-md flex items-center gap-2">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.adjustModalQty = function(delta) {
+            const input = document.getElementById('modal-srv-qty');
+            const next = Math.max(1, (parseInt(input.value) || 1) + delta);
+            input.value = next;
+        };
+
+        window.confirmAddToCart = function(serviceId) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const qty = Math.max(1, parseInt(document.getElementById('modal-srv-qty').value) || 1);
+            const timing = document.getElementById('modal-srv-time').value.trim();
+            const note = document.getElementById('modal-srv-note').value.trim();
+
+            const combinedNote = [timing ? `Timing: ${timing}` : '', note].filter(Boolean).join(' | ');
+
+            window.appState.cart.push({
+                cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                serviceId: srv.id,
+                title: srv.title,
+                categoryName: cat ? cat.name : 'OneHub',
+                priceType: srv.priceType,
+                price: srv.priceType === 'fixed' ? Number(srv.price) : 0,
+                qty: qty,
+                itemNote: combinedNote
+            });
+
+            closeModal();
+            updateCartUI();
+            showToast(`"${srv.title}" cart mein add ho gayi!`, 'success');
+        };
+
+        // =====================================================================
+        // CART DRAWER & CHECKOUT LOGIC
+        // =====================================================================
+        window.toggleCartDrawer = function() {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-drawer-backdrop');
+            const isOpen = !drawer.classList.contains('translate-x-full');
+
+            if (isOpen) {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            } else {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+                updateCartUI();
+            }
+        };
+
+        window.removeCartItem = function(cartItemId) {
+            window.appState.cart = window.appState.cart.filter(i => i.cartItemId !== cartItemId);
+            updateCartUI();
+        };
+
+        window.clearCart = function() {
+            window.appState.cart = [];
+            updateCartUI();
+        };
+
+        window.updateCartUI = function() {
+            const cart = window.appState.cart;
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            const fixedSubtotal = cart.reduce((acc, item) => acc + (item.priceType === 'fixed' ? item.price * item.qty : 0), 0);
+            const hasQuoteItems = cart.some(item => item.priceType !== 'fixed');
+
+            // Badges
+            document.getElementById('cart-badge').textContent = totalQty;
+            document.getElementById('mobile-cart-count').textContent = totalQty;
+            document.getElementById('mobile-cart-total').textContent = hasQuoteItems ? `Rs. ${fixedSubtotal} + Quote` : `Rs. ${fixedSubtotal}`;
+
+            const mobileBar = document.getElementById('mobile-cart-bar');
+            if (totalQty > 0) mobileBar.classList.remove('hidden');
+            else mobileBar.classList.add('hidden');
+
+            const container = document.getElementById('cart-items-container');
+            const checkoutSection = document.getElementById('checkout-form-section');
+            const footer = document.getElementById('cart-drawer-footer');
+
+            if (!cart.length) {
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                        <p class="text-sm font-semibold text-slate-600">Aapka cart abhi khali hai</p>
+                        <p class="text-xs text-slate-400 mt-1">Kisi bhi category se service select karke add karein</p>
+                    </div>
+                `;
+                checkoutSection.classList.add('hidden');
+                footer.classList.add('hidden');
+                return;
+            }
+
+            checkoutSection.classList.remove('hidden');
+            footer.classList.remove('hidden');
+
+            container.innerHTML = cart.map(item => `
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-bold uppercase text-amber-600">${item.categoryName}</span>
+                        <h5 class="font-bold text-xs sm:text-sm text-slate-900">${item.title} <span class="text-slate-500">x${item.qty}</span></h5>
+                        <p class="text-xs font-semibold ${item.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
+                            ${item.priceType === 'fixed' ? `Rs. ${(item.price * item.qty).toLocaleString()}` : 'Rate on Request / Quote'}
+                        </p>
+                        ${item.itemNote ? `<p class="text-[11px] text-slate-500 bg-white px-2 py-1 rounded-lg border border-slate-200">Note: ${item.itemNote}</p>` : ''}
+                    </div>
+                    <button onclick="removeCartItem('${item.cartItemId}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            document.getElementById('cart-subtotal').textContent = `Rs. ${fixedSubtotal.toLocaleString()}`;
+            const quoteNotice = document.getElementById('quote-items-notice');
+            if (hasQuoteItems) quoteNotice.classList.remove('hidden');
+            else quoteNotice.classList.add('hidden');
+
+            lucide.createIcons();
+        };
+
+        window.populateCheckoutPaymentSelect = function() {
+            const select = document.getElementById('payment-method-select');
+            if (!select) return;
+            const activeMethods = window.appState.paymentMethods.filter(p => p.active !== false);
+            select.innerHTML = activeMethods.map(p => `<option value="${p.id}">${p.provider} — ${p.accountTitle}</option>`).join('');
+            updateSelectedPaymentDetails();
+        };
+
+        window.updateSelectedPaymentDetails = function() {
+            const select = document.getElementById('payment-method-select');
+            const box = document.getElementById('payment-account-box');
+            if (!select || !box) return;
+            const method = window.appState.paymentMethods.find(p => p.id === select.value);
+            if (!method) return;
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-900">${method.provider}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-200/70 text-amber-900 font-bold text-[10px]">Official Account</span>
+                </div>
+                <p class="text-slate-700"><strong>Account Title:</strong> ${method.accountTitle}</p>
+                <p class="text-slate-900 font-mono font-bold text-sm"><strong>Number / IBAN:</strong> ${method.accountNumber}</p>
+                <p class="text-slate-600 text-[11px] pt-1">${method.instructions || ''}</p>
+            `;
+        };
+
+        window.handlePaymentScreenshot = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Compress image slightly to stay well within 1MB document limit
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 600;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                    window.appState.pendingPaymentScreenshot = dataUrl;
+                    const prev = document.getElementById('payment-screenshot-preview');
+                    prev.src = dataUrl;
+                    prev.classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        // =====================================================================
+        // SUBMIT ORDER & GENERATE RECEIPT + WHATSAPP SHARE
+        // =====================================================================
+        window.submitCustomerOrder = async function() {
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim().replace(/\s+/g, '');
+            const address = document.getElementById('cust-address').value.trim();
+            const overallNote = document.getElementById('cust-note').value.trim();
+            const payMethodId = document.getElementById('payment-method-select').value;
+            const trxId = document.getElementById('payment-trx-id').value.trim();
+
+            if (!name || !phone || !address) {
+                showToast('Barah-e-karam apna Naam, Phone Number aur Address darj karein!', 'error');
+                return;
+            }
+            if (!window.appState.cart.length) return;
+
+            const btn = document.getElementById('submit-order-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Processing Booking...</span>`;
+
+            try {
+                // Check if Repeat Customer by Phone Number
+                const normalizedPhone = normalizePhoneNumber(phone);
+                const previousOrders = window.appState.orders.filter(o =>
+                    normalizePhoneNumber(o.normalizedPhone || o.customerPhone) === normalizedPhone
+                );
+                const isRepeatCustomer = previousOrders.length > 0;
+
+                const payMethodObj = window.appState.paymentMethods.find(p => p.id === payMethodId);
+                const subtotal = window.appState.cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+                const hasQuoteItems = window.appState.cart.some(i => i.priceType !== 'fixed');
+
+                const orderNumber = 'OH-' + Math.floor(100000 + Math.random() * 900000);
+                const orderPayload = {
+                    orderNumber,
+                    customerName: name,
+                    customerPhone: phone,
+                    normalizedPhone,
+                    customerAddress: address,
+                    overallNote,
+                    isRepeatCustomer,
+                    previousOrderCount: previousOrders.length,
+                    items: window.appState.cart.map(i => ({ ...i })),
+                    subtotal,
+                    discount: 0,
+                    finalTotal: subtotal,
+                    hasQuoteItems,
+                    adminQuoteNote: '',
+                    status: 'Pending',
+                    paymentMethod: payMethodObj ? `${payMethodObj.provider} (${payMethodObj.accountNumber})` : 'Cash',
+                    paymentTrxId: trxId,
+                    paymentScreenshot: window.appState.pendingPaymentScreenshot || '',
+                    createdAt: new Date().toISOString()
+                };
+
+                // Save last customer info for quick auto-fill on next order
+                try {
+                    localStorage.setItem('onehub_last_customer', JSON.stringify({ name, phone, address }));
+                } catch (e) {}
+
+                if (useCloudStorage && currentUser && db) {
+                    try {
+                        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), orderPayload);
+                        orderPayload.id = docRef.id;
+                    } catch (cloudErr) {
+                        console.warn('Cloud order write blocked by Firestore rules, saving locally:', cloudErr);
+                        orderPayload.id = 'ord-' + Date.now();
+                        window.appState.orders.unshift(orderPayload);
+                        persistLocalState();
+                        showToast('Note: Firebase Rules block hain, order local save hua hai!', 'info');
+                    }
+                } else {
+                    orderPayload.id = 'ord-' + Date.now();
+                    window.appState.orders.unshift(orderPayload);
+                    persistLocalState();
+                }
+
+                // Clear Cart & Reset Form
+                window.appState.cart = [];
+                window.appState.pendingPaymentScreenshot = null;
+                document.getElementById('payment-screenshot-preview').classList.add('hidden');
+                updateCartUI();
+                toggleCartDrawer();
+
+                // Show Instant Receipt Modal with WhatsApp Share
+                showOrderReceiptModal(orderPayload);
+                showToast('Aapka order / request kamyabi se submit ho gaya!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Order submit karne mein masla aaya, dobara try karein.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Confirm Booking & Generate Receipt</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        window.showOrderReceiptModal = function(order) {
+            const adminWa = window.appState.adminConfig.whatsappNumber || '923222384288';
+            const itemsText = order.items.map((i, idx) =>
+                `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'On Quote'}${i.itemNote ? ` [${i.itemNote}]` : ''}`
+            ).join('%0A');
+
+            const waMessage = `*ONEHUB ORDER RECEIPT*%0A` +
+                `*Order ID:* ${order.orderNumber}%0A` +
+                `*Name:* ${order.customerName}%0A` +
+                `*Phone:* ${order.customerPhone}%0A` +
+                `*Address:* ${order.customerAddress}%0A%0A` +
+                `*Selected Services:*%0A${itemsText}%0A%0A` +
+                `*Total Fixed Amount:* Rs. ${order.finalTotal}%0A` +
+                `*Status:* ${order.status}%0A` +
+                `*Payment:* ${order.paymentMethod}${order.paymentTrxId ? ` (Ref: ${order.paymentTrxId})` : ''}%0A` +
+                `${order.overallNote ? `*Note:* ${order.overallNote}%0A` : ''}` +
+                `%0ABarah-e-karam mera order confirm karein.`;
+
+            const waUrl = `https://wa.me/${adminWa}?text=${waMessage}`;
+
+            openModal(`
+                <div class="p-6 space-y-5">
+                    <div class="text-center border-b border-slate-200 pb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-slate-900 text-amber-400 text-xs font-bold">Receipt #${order.orderNumber}</span>
+                        <h3 class="font-display font-extrabold text-xl text-slate-900 mt-2">Order / Request Confirmed!</h3>
+                        <p class="text-xs text-slate-500 mt-1">Apna phone number (${order.customerPhone}) yaad rakhein — aap kabhi bhi "Track / Past Orders" se status dekh sakte hain.</p>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-500">Customer:</span><span class="font-bold text-slate-900">${order.customerName}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Phone:</span><span class="font-bold text-slate-900">${order.customerPhone}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Payment Mode:</span><span class="font-bold text-slate-900">${order.paymentMethod}</span></div>
+                        <div class="border-t border-slate-200 pt-2 mt-2 space-y-1">
+                            ${order.items.map(i => `
+                                <div class="flex justify-between">
+                                    <span>${i.title} x${i.qty}</span>
+                                    <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty) : 'Quote'}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="border-t border-slate-200 pt-2 flex justify-between text-sm font-extrabold text-slate-900">
+                            <span>Total Estimate:</span>
+                            <span>Rs. ${order.finalTotal.toLocaleString()} ${order.hasQuoteItems ? '+ Quote' : ''}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <a href="${waUrl}" target="_blank" class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span>Share Receipt on WhatsApp</span>
+                        </a>
+                        <button onclick="closeModal()" class="py-3 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm">
+                            Done
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        // =====================================================================
+        // CUSTOMER TRACK ORDER & PAST HISTORY (BY PHONE NUMBER)
+        // =====================================================================
+        window.openTrackOrderModal = function() {
+            let savedPhone = '';
+            try {
+                const lastCust = JSON.parse(localStorage.getItem('onehub_last_customer') || '{}');
+                savedPhone = lastCust.phone || '';
+            } catch (e) {}
+
+            openModal(`
+                <div class="p-6 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">My Bills, Quotations & Order History</h3>
+                            <p class="text-xs text-slate-500">Apna mobile number darj karein — aapke tamam purane aur naye bills ek jagah dikhenge</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="tel" id="track-phone-input" value="${savedPhone}" placeholder="e.g. 03001234567" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500">
+                        <button onclick="searchCustomerOrders()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs sm:text-sm transition">
+                            Search Bills
+                        </button>
+                    </div>
+
+                    <div id="track-results-container" class="space-y-3 max-h-96 overflow-y-auto">
+                        <p class="text-xs text-center text-slate-400 py-6">Apna number likh kar Search button dabayein.</p>
+                    </div>
+                </div>
+            `);
+
+            if (savedPhone) {
+                searchCustomerOrders();
+            }
+        };
+
+        window.searchCustomerOrders = function() {
+            const raw = document.getElementById('track-phone-input').value.trim();
+            const norm = normalizePhoneNumber(raw);
+            const container = document.getElementById('track-results-container');
+
+            if (norm.length < 7) {
+                container.innerHTML = `<p class="text-xs text-rose-600 text-center py-4">Sahih mobile number darj karein.</p>`;
+                return;
+            }
+
+            // Refresh from localStorage if not using cloud so latest tab orders always appear
+            if (!useCloudStorage) {
+                try {
+                    const latestOrders = JSON.parse(localStorage.getItem('onehub_orders') || '[]');
+                    if (latestOrders.length) window.appState.orders = latestOrders;
+                } catch (e) {}
+            }
+
+            const matches = window.appState.orders.filter(o =>
+                normalizePhoneNumber(o.normalizedPhone || o.customerPhone) === norm
+            );
+
+            if (!matches.length) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Is number (${raw}) par abhi koi order maujood nahi hai.</p>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between px-1 text-xs font-bold text-slate-600">
+                    <span>Total Orders Found: ${matches.length}</span>
+                    <span class="text-emerald-700">Client: ${matches[0].customerName}</span>
+                </div>
+            ` + matches.map((ord, index) => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-slate-900">${ord.orderNumber}</span>
+                            ${index === 0 ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-400 text-[10px] font-bold">Latest</span>` : ''}
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">${ord.status}</span>
+                    </div>
+                    <p class="text-slate-500">${new Date(ord.createdAt).toLocaleString()}</p>
+                    <div class="border-t border-slate-200 pt-2 space-y-1">
+                        ${ord.items.map(i => `<div class="flex justify-between"><span>${i.title} x${i.qty}</span><span class="font-bold">Rs. ${(i.price * i.qty).toLocaleString()}</span></div>`).join('')}
+                    </div>
+                    ${ord.discount > 0 ? `<div class="flex justify-between text-emerald-600 font-bold"><span>Discount:</span><span>- Rs. ${ord.discount}</span></div>` : ''}
+                    ${ord.adminQuoteNote ? `<p class="text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg font-medium">Admin Note: ${ord.adminQuoteNote}</p>` : ''}
+                    <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-1 border-t border-slate-200">
+                        <span>Final Bill Total:</span>
+                        <span>Rs. ${Number(ord.finalTotal).toLocaleString()}</span>
+                    </div>
+                    <div class="pt-2 flex flex-wrap justify-end gap-2">
+                        <button onclick='reorderPreviousOrder(${JSON.stringify(ord).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">
+                            + Reorder Same Items
+                        </button>
+                        <button onclick='openQuotationModal(${JSON.stringify(ord).replace(/'/g, "&#39;")}, false)' class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-400 font-bold text-[11px]">
+                            View / Print Bill
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.reorderPreviousOrder = function(ord) {
+            if (!ord || !ord.items) return;
+            ord.items.forEach(item => {
+                window.appState.cart.push({
+                    ...item,
+                    cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)
+                });
+            });
+            closeModal();
+            updateCartUI();
+            toggleCartDrawer();
+            showToast('Purane order ke items cart mein add ho gaye!', 'success');
+        };
+
+        // =====================================================================
+        // CUSTOMER DIRECT MESSAGE / INQUIRY MODAL
+        // =====================================================================
+        window.openDirectMessageModal = function() {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Direct Message / Custom Inquiry</h3>
+                            <p class="text-xs text-slate-500">Koi sawal, bulk requirement ya custom quote ke liye direct message bhejein</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
+                            <input type="text" id="msg-name" placeholder="Apna naam likhein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp Number *</label>
+                            <input type="tel" id="msg-phone" placeholder="03XX-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Business Category</label>
+                            <select id="msg-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="General">General Inquiry</option>
+                                ${window.appState.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Message / Requirement Details *</label>
+                            <textarea id="msg-text" rows="3" placeholder="Apni baat tafseel se likhein..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="submitDirectMessage()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+                            Send Message
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.submitDirectMessage = async function() {
+            const name = document.getElementById('msg-name').value.trim();
+            const phone = document.getElementById('msg-phone').value.trim();
+            const category = document.getElementById('msg-category').value;
+            const text = document.getElementById('msg-text').value.trim();
+
+            if (!name || !phone || !text) {
+                showToast('Tamam zaroori fields fill karein!', 'error');
+                return;
+            }
+
+            const payload = {
+                name, phone, category, text,
+                createdAt: new Date().toISOString()
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), payload);
+            } else {
+                payload.id = 'msg-' + Date.now();
+                window.appState.messages.unshift(payload);
+                persistLocalState();
+            }
+
+            closeModal();
+            showToast('Aapka message admin ko bhej diya gaya hai!', 'success');
+        };
+
+        // =====================================================================
+        // ADMIN AUTHENTICATION & VIEW SWITCHING
+        // =====================================================================
+        window.openAdminLoginModal = function() {
+            if (window.appState.isAdminLoggedIn) {
+                switchToAdminPortal();
+                return;
+            }
+
+            openModal(`
+                <div class="p-6 space-y-5 max-w-md mx-auto">
+                    <div class="text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto mb-3 shadow-lg">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display font-extrabold text-xl text-slate-900">OneHub Admin Login</h3>
+                        <p class="text-xs text-slate-500 mt-1">Apni Admin User ID aur Password darj karein</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Admin User ID</label>
+                            <input type="text" id="login-admin-id" placeholder="admin@onehub" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                            <input type="password" id="login-admin-pass" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+
+                    <button onclick="attemptAdminLogin()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-sm transition">
+                        Login to VIP Dashboard
+                    </button>
+                </div>
+            `);
+        };
+
+        window.attemptAdminLogin = function() {
+            const idInput = document.getElementById('login-admin-id').value.trim();
+            const passInput = document.getElementById('login-admin-pass').value.trim();
+            const { adminId, adminPass } = window.appState.adminConfig;
+
+            if (idInput === adminId && passInput === adminPass) {
+                window.appState.isAdminLoggedIn = true;
+                closeModal();
+                switchToAdminPortal();
+                showToast('Welcome back, Admin!', 'success');
+            } else {
+                showToast('Galat User ID ya Password!', 'error');
+            }
+        };
+
+        window.switchToAdminPortal = function() {
+            // Reload latest localStorage data before rendering admin panel
+            if (!useCloudStorage) {
+                loadFallbackMemoryState();
+            }
+            document.getElementById('storefront-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.remove('hidden');
+            renderAdminDashboard();
+        };
+
+        window.switchToStorefront = function() {
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('storefront-view').classList.remove('hidden');
+            renderStorefront();
+        };
+
+        window.logoutAdmin = function() {
+            window.appState.isAdminLoggedIn = false;
+            switchToStorefront();
+            showToast('Admin logged out', 'info');
+        };
+
+        window.switchAdminTab = function(tabName) {
+            window.appState.activeAdminTab = tabName;
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-500 text-slate-950';
+                } else {
+                    btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800';
+                }
+            });
+            renderAdminDashboard();
+        };
+
+        // =====================================================================
+        // ADMIN DASHBOARD RENDERER (ALL 6 MANAGEMENT MODULES)
+        // =====================================================================
+        window.renderAdminDashboard = function() {
+            // Update KPIs
+            const orders = window.appState.orders;
+            const pendingCount = orders.filter(o => o.status !== 'Completed' && o.status !== 'Cancelled').length;
+            const uniquePhones = new Set(orders.map(o => o.normalizedPhone || o.customerPhone));
+
+            document.getElementById('kpi-total-orders').textContent = orders.length;
+            document.getElementById('kpi-pending-orders').textContent = pendingCount;
+            document.getElementById('kpi-clients').textContent = uniquePhones.size;
+            document.getElementById('kpi-services').textContent = window.appState.services.length;
+
+            const container = document.getElementById('admin-tab-content');
+            const tab = window.appState.activeAdminTab;
+
+            if (tab === 'orders') renderAdminOrdersTab(container);
+            else if (tab === 'clients') renderAdminClientsTab(container);
+            else if (tab === 'catalog') renderAdminCatalogTab(container);
+            else if (tab === 'payments') renderAdminPaymentsTab(container);
+            else if (tab === 'messages') renderAdminMessagesTab(container);
+            else if (tab === 'settings') renderAdminSettingsTab(container);
+
+            lucide.createIcons();
+        };
+
+        // --- TAB 1: ORDERS & QUOTATIONS ---
+        window.setOrderStatusFilter = function(filterVal) {
+            window.appState.orderStatusFilter = filterVal;
+            renderAdminDashboard();
+        };
+
+        function normalizeOrderStatus(rawStatus) {
+            const s = (rawStatus || 'Pending').toLowerCase();
+            if (s.includes('cancel')) return 'Cancelled';
+            if (s.includes('complete')) return 'Completed';
+            if (s.includes('quote')) return 'Quoted';
+            if (s.includes('progress') || s.includes('confirm')) return 'In Progress';
+            return 'Pending';
+        }
+
+        function renderAdminOrdersTab(container) {
+            const allOrders = window.appState.orders;
+            const activeFilter = window.appState.orderStatusFilter || 'All';
+
+            const counts = {
+                All: allOrders.length,
+                Pending: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Pending').length,
+                Quoted: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Quoted').length,
+                'In Progress': allOrders.filter(o => normalizeOrderStatus(o.status) === 'In Progress').length,
+                Completed: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Completed').length,
+                Cancelled: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Cancelled').length
+            };
+
+            const filteredOrders = activeFilter === 'All'
+                ? allOrders
+                : allOrders.filter(o => normalizeOrderStatus(o.status) === activeFilter);
+
+            const filterTabs = ['All', 'Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'];
+
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <h2 class="font-display font-bold text-xl text-slate-900">Incoming Client Requests & Orders</h2>
+                        <!-- Status Filter Pills -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${filterTabs.map(ft => `
+                                <button onclick="setOrderStatusFilter('${ft}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeFilter === ft ? 'bg-slate-900 text-amber-400 shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                                    <span>${ft}</span>
+                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] ${activeFilter === ft ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-700'}">${counts[ft]}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${!filteredOrders.length ? `
+                        <div class="bg-white rounded-3xl p-12 text-center border border-slate-200">
+                            <h3 class="font-display font-bold text-lg text-slate-800">"${activeFilter}" category mein koi order nahi hai</h3>
+                            <p class="text-xs text-slate-500 mt-1">Upar diye gaye filters se doosre orders check karein.</p>
+                        </div>
+                    ` : `
+                    <div class="grid grid-cols-1 gap-4">
+                        ${filteredOrders.map(ord => {
+                            const normSt = normalizeOrderStatus(ord.status);
+                            const badgeColors = {
+                                'Pending': 'bg-amber-100 text-amber-800 border-amber-200',
+                                'Quoted': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                                'In Progress': 'bg-sky-100 text-sky-800 border-sky-200',
+                                'Completed': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                                'Cancelled': 'bg-rose-100 text-rose-800 border-rose-200'
+                            };
+                            return `
+                            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-3 py-1 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs">${ord.orderNumber}</span>
+                                        <span class="font-bold text-base text-slate-900">${ord.customerName}</span>
+                                        <span class="text-xs text-slate-500 font-mono">(${ord.customerPhone})</span>
+                                        <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${badgeColors[normSt]}">${normSt}</span>
+                                        ${ord.isRepeatCustomer ? `<span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-extrabold text-[10px] uppercase">★ REPEAT CLIENT</span>` : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] uppercase">New Client</span>`}
+                                    </div>
+
+                                    <!-- Quick Manual Status Action Buttons -->
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button onclick="updateOrderStatus('${ord.id}', 'Pending')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Pending' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'}">Pending</button>
+                                        <button onclick="updateOrderStatus('${ord.id}', 'Quoted')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Quoted' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-indigo-50'}">Quoted</button>
+                                        <button onclick="updateOrderStatus('${ord.id}', 'In Progress')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'In Progress' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-sky-50'}">In Progress</button>
+                                        <button onclick="updateOrderStatus('${ord.id}', 'Completed')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">Complete</button>
+                                        <button onclick="updateOrderStatus('${ord.id}', 'Cancelled')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Cancelled' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'}">Cancel</button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                    <div class="bg-slate-50 p-3 rounded-2xl space-y-1">
+                                        <p class="font-bold text-slate-700">Client Address & Note:</p>
+                                        <p class="text-slate-600">${ord.customerAddress}</p>
+                                        ${ord.overallNote ? `<p class="text-amber-700 font-medium pt-1">Client Note: ${ord.overallNote}</p>` : ''}
+                                        ${ord.adminQuoteNote ? `<p class="text-indigo-700 font-semibold pt-1">Admin Quote Note: ${ord.adminQuoteNote}</p>` : ''}
+                                        <p class="text-[11px] text-slate-400 pt-1">${new Date(ord.createdAt).toLocaleString()}</p>
+                                    </div>
+
+                                    <div class="bg-slate-50 p-3 rounded-2xl space-y-1.5">
+                                        <p class="font-bold text-slate-700">Requested Services:</p>
+                                        ${ord.items.map(i => `
+                                            <div class="flex justify-between border-b border-slate-200/60 pb-1">
+                                                <span>${i.title} <span class="text-slate-400">x${i.qty}</span></span>
+                                                <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Quote Needed'}</span>
+                                            </div>
+                                            ${i.itemNote ? `<p class="text-[10px] text-slate-500 italic">↳ ${i.itemNote}</p>` : ''}
+                                        `).join('')}
+                                    </div>
+
+                                    <div class="bg-slate-50 p-3 rounded-2xl space-y-1.5">
+                                        <p class="font-bold text-slate-700">Payment & Billing:</p>
+                                        <p class="text-slate-600">${ord.paymentMethod}</p>
+                                        ${ord.paymentTrxId ? `<p class="font-mono text-emerald-700 font-bold">Ref/TID: ${ord.paymentTrxId}</p>` : ''}
+                                        ${ord.paymentScreenshot ? `<button onclick="viewScreenshotModal('${ord.paymentScreenshot}')" class="text-indigo-600 underline font-bold">View Payment Screenshot</button>` : ''}
+                                        <div class="pt-1 border-t border-slate-200 flex justify-between font-extrabold text-sm text-slate-900">
+                                            <span>Final Total:</span>
+                                            <span>Rs. ${Number(ord.finalTotal).toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                                    <button onclick='openQuotationModal(${JSON.stringify(ord).replace(/'/g, "&#39;")}, true)' class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs">
+                                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                                        <span>Edit Rates / Add Quote & Note</span>
+                                    </button>
+                                    <button onclick="deleteOrder('${ord.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        }).join('')}
+                    </div>`}
+                </div>
+            `;
+        }
+
+        window.viewScreenshotModal = function(src) {
+            openModal(`
+                <div class="p-4 text-center space-y-3">
+                    <img src="${src}" class="max-h-[75vh] mx-auto rounded-2xl">
+                    <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Close</button>
+                </div>
+            `);
+        };
+
+        window.updateOrderStatus = async function(orderId, newStatus) {
+            if (useCloudStorage && currentUser && db) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), { status: newStatus });
+            } else {
+                const ord = window.appState.orders.find(o => o.id === orderId);
+                if (ord) ord.status = newStatus;
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            showToast(`Status updated to "${newStatus}"`, 'success');
+        };
+
+        window.deleteOrder = async function(orderId) {
+            if (useCloudStorage && currentUser && db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId));
+            } else {
+                window.appState.orders = window.appState.orders.filter(o => o.id !== orderId);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            showToast('Order deleted', 'info');
+        };
+
+        // =====================================================================
+        // QUOTATION BUILDER & PRINTABLE PDF / WHATSAPP GENERATOR
+        // =====================================================================
+        window.openQuotationModal = function(order, isEditable = false) {
+            openModal(`
+                <div class="p-6 space-y-5">
+                    <div class="flex items-center justify-between no-print">
+                        <h3 class="font-display font-bold text-lg text-slate-900">${isEditable ? 'Quotation Builder (Set Rates & Discount)' : 'Official Quotation'}</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <!-- Printable Quotation Sheet -->
+                    <div id="printable-quotation" class="bg-white border border-slate-300 rounded-2xl p-6 space-y-5">
+                        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-4">
+                            <div>
+                                <h2 class="font-display font-extrabold text-2xl text-slate-900">One<span class="text-amber-600">Hub</span></h2>
+                                <p class="text-xs text-slate-500">Multi-Business Services & Solutions</p>
+                                <p class="text-xs text-slate-500">WhatsApp: +${window.appState.adminConfig.whatsappNumber}</p>
+                            </div>
+                            <div class="text-right text-xs">
+                                <span class="px-3 py-1 rounded-lg bg-slate-900 text-amber-400 font-bold uppercase">QUOTATION / INVOICE</span>
+                                <p class="font-bold text-slate-900 mt-2">Ref: ${order.orderNumber}</p>
+                                <p class="text-slate-500">Date: ${new Date(order.createdAt).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3.5 rounded-xl">
+                            <div>
+                                <p class="text-slate-400 font-bold uppercase text-[10px]">Quotation For:</p>
+                                <p class="font-bold text-sm text-slate-900">${order.customerName}</p>
+                                <p class="text-slate-700">${order.customerPhone}</p>
+                                <p class="text-slate-600">${order.customerAddress}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-slate-400 font-bold uppercase text-[10px]">Status:</p>
+                                <p class="font-bold text-amber-700">${order.status}</p>
+                                <p class="text-slate-600 mt-1">${order.paymentMethod}</p>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="border-b-2 border-slate-200 text-slate-600">
+                                    <th class="py-2">Service Description</th>
+                                    <th class="py-2 text-center">Qty</th>
+                                    <th class="py-2 text-right">Unit Rate (Rs.)</th>
+                                    <th class="py-2 text-right">Amount (Rs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${order.items.map((item, idx) => `
+                                    <tr>
+                                        <td class="py-2.5 pr-2">
+                                            <p class="font-bold text-slate-900">${item.title}</p>
+                                            <p class="text-[10px] text-slate-500">${item.categoryName} ${item.itemNote ? `— ${item.itemNote}` : ''}</p>
+                                        </td>
+                                        <td class="py-2.5 text-center font-bold">${item.qty}</td>
+                                        <td class="py-2.5 text-right">
+                                            ${isEditable
+                                                ? `<input type="number" data-q-idx="${idx}" value="${item.price}" oninput="recalcQuotationPreview()" class="q-rate-input w-24 text-right px-2 py-1 rounded-lg border border-amber-400 font-bold">`
+                                                : Number(item.price).toLocaleString()}
+                                        </td>
+                                        <td class="py-2.5 text-right font-bold" id="q-row-total-${idx}">
+                                            ${(Number(item.price) * item.qty).toLocaleString()}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+
+                        <!-- Optional Quotation Note / Terms Section -->
+                        <div class="pt-2">
+                            ${isEditable ? `
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Optional Quotation Note / Special Terms (Client ko show hoga):</label>
+                                <textarea id="q-admin-note-input" rows="2" placeholder="e.g. Advance 50% required, delivery within 2 days, ya koi bhi optional note..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">${order.adminQuoteNote || ''}</textarea>
+                            ` : (order.adminQuoteNote ? `
+                                <div class="bg-amber-50/70 border border-amber-200 p-3 rounded-xl text-xs text-slate-800">
+                                    <span class="font-bold text-amber-800">Note / Terms:</span> ${order.adminQuoteNote}
+                                </div>
+                            ` : '')}
+                        </div>
+
+                        <div class="border-t border-slate-200 pt-3 flex flex-col items-end space-y-1.5 text-xs">
+                            <div class="flex justify-between w-56">
+                                <span class="text-slate-500">Subtotal:</span>
+                                <span id="q-subtotal" class="font-bold">Rs. ${Number(order.subtotal).toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between items-center w-56">
+                                <span class="text-emerald-700 font-semibold">Discount (Rs.):</span>
+                                ${isEditable
+                                    ? `<input type="number" id="q-discount-input" value="${order.discount || 0}" oninput="recalcQuotationPreview()" class="w-24 text-right px-2 py-1 rounded-lg border border-emerald-400 font-bold text-emerald-700">`
+                                    : `<span class="font-bold text-emerald-700">- Rs. ${Number(order.discount || 0).toLocaleString()}</span>`}
+                            </div>
+                            <div class="flex justify-between w-56 text-sm font-extrabold text-slate-900 border-t border-slate-900 pt-1.5">
+                                <span>Grand Total:</span>
+                                <span id="q-grand-total">Rs. ${Number(order.finalTotal).toLocaleString()}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-[10px] text-slate-400 border-t border-slate-100 pt-3">
+                            Thank you for choosing OneHub! This is an official computer-generated quotation.
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex flex-wrap items-center justify-end gap-2 no-print">
+                        ${isEditable ? `
+                            <button onclick="saveQuotationChanges('${order.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                                Save Rates & Mark as Quoted
+                            </button>
+                        ` : ''}
+                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
+                        </button>
+                        <button onclick="shareQuotationOnWhatsApp('${order.id}')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+                            <i data-lucide="send" class="w-4 h-4"></i> Send on WhatsApp
+                        </button>
+                    </div>
+                </div>
+            `);
+            window.currentEditingOrder = JSON.parse(JSON.stringify(order));
+        };
+
+        window.recalcQuotationPreview = function() {
+            const ord = window.currentEditingOrder;
+            if (!ord) return;
+            let subtotal = 0;
+            document.querySelectorAll('.q-rate-input').forEach(inp => {
+                const idx = parseInt(inp.dataset.qIdx);
+                const rate = Math.max(0, parseFloat(inp.value) || 0);
+                ord.items[idx].price = rate;
+                ord.items[idx].priceType = 'fixed';
+                const rowTotal = rate * ord.items[idx].qty;
+                subtotal += rowTotal;
+                document.getElementById(`q-row-total-${idx}`).textContent = rowTotal.toLocaleString();
+            });
+            const discount = Math.max(0, parseFloat(document.getElementById('q-discount-input').value) || 0);
+            const grand = Math.max(0, subtotal - discount);
+            const noteEl = document.getElementById('q-admin-note-input');
+            ord.subtotal = subtotal;
+            ord.discount = discount;
+            ord.finalTotal = grand;
+            if (noteEl) ord.adminQuoteNote = noteEl.value.trim();
+
+            document.getElementById('q-subtotal').textContent = `Rs. ${subtotal.toLocaleString()}`;
+            document.getElementById('q-grand-total').textContent = `Rs. ${grand.toLocaleString()}`;
+        };
+
+        window.saveQuotationChanges = async function(orderId) {
+            recalcQuotationPreview();
+            const ord = window.currentEditingOrder;
+            const updates = {
+                items: ord.items,
+                subtotal: ord.subtotal,
+                discount: ord.discount,
+                finalTotal: ord.finalTotal,
+                adminQuoteNote: ord.adminQuoteNote || '',
+                hasQuoteItems: false,
+                status: 'Quoted'
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), updates);
+            } else {
+                const idx = window.appState.orders.findIndex(o => o.id === orderId);
+                if (idx !== -1) window.appState.orders[idx] = { ...window.appState.orders[idx], ...updates };
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast('Quotation save ho gayi aur order "Quoted" mark ho gaya!', 'success');
+        };
+
+        window.shareQuotationOnWhatsApp = function(orderId) {
+            const ord = window.currentEditingOrder || window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            let cleanPhone = (ord.customerPhone || '').replace(/[^0-9]/g, '');
+            if (cleanPhone.startsWith('03')) cleanPhone = '92' + cleanPhone.slice(1);
+
+            const itemsList = ord.items.map((i, idx) =>
+                `${idx + 1}. ${i.title} x${i.qty} = Rs. ${(i.price * i.qty).toLocaleString()}`
+            ).join('%0A');
+
+            const msg = `*ONEHUB OFFICIAL QUOTATION*%0A` +
+                `*Ref:* ${ord.orderNumber}%0A` +
+                `*Client:* ${ord.customerName}%0A%0A` +
+                `*Services & Rates:*%0A${itemsList}%0A%0A` +
+                `*Subtotal:* Rs. ${Number(ord.subtotal).toLocaleString()}%0A` +
+                `${ord.discount > 0 ? `*Discount:* -Rs. ${Number(ord.discount).toLocaleString()}%0A` : ''}` +
+                `*Grand Total:* Rs. ${Number(ord.finalTotal).toLocaleString()}%0A` +
+                `${ord.adminQuoteNote ? `*Note:* ${ord.adminQuoteNote}%0A` : ''}%0A` +
+                `Payment ke liye JazzCash / Bank details website par maujood hain. Shukriya!`;
+
+            window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
+        };
+
+        // --- TAB 2: CLIENTS & REORDER TRACKER CRM (EDITABLE WITH ADMIN NOTES) ---
+        function renderAdminClientsTab(container) {
+            const orders = window.appState.orders;
+            const savedProfiles = window.appState.clientProfiles || {};
+            const clientMap = {};
+
+            // Seed from saved profiles first
+            Object.keys(savedProfiles).forEach(key => {
+                const p = savedProfiles[key];
+                clientMap[key] = {
+                    key,
+                    name: p.name || '',
+                    phone: p.phone || key,
+                    address: p.address || '',
+                    adminNote: p.adminNote || '',
+                    orderCount: 0,
+                    totalSpent: 0,
+                    lastOrderDate: p.updatedAt || new Date().toISOString()
+                };
+            });
+
+            // Merge order stats
+            orders.forEach(ord => {
+                const key = ord.normalizedPhone || ord.customerPhone;
+                const saved = savedProfiles[key];
+                if (!clientMap[key]) {
+                    clientMap[key] = {
+                        key,
+                        name: saved?.name || ord.customerName,
+                        phone: saved?.phone || ord.customerPhone,
+                        address: saved?.address || ord.customerAddress,
+                        adminNote: saved?.adminNote || '',
+                        orderCount: 0,
+                        totalSpent: 0,
+                        lastOrderDate: ord.createdAt
+                    };
+                }
+                clientMap[key].orderCount += 1;
+                clientMap[key].totalSpent += Number(ord.finalTotal || 0);
+                if (!saved && new Date(ord.createdAt) > new Date(clientMap[key].lastOrderDate)) {
+                    clientMap[key].lastOrderDate = ord.createdAt;
+                    clientMap[key].name = ord.customerName;
+                    clientMap[key].address = ord.customerAddress;
+                }
+            });
+
+            const clients = Object.values(clientMap);
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+                    <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Client Directory & Editable CRM Records</h2>
+                            <p class="text-xs text-slate-500">Kisi bhi client ki details edit karein aur unke record mein apna private note add karein</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Total Clients: ${clients.length}</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="p-4">Client Name & Phone</th>
+                                    <th class="p-4">Address & Admin Note</th>
+                                    <th class="p-4 text-center">Client Type</th>
+                                    <th class="p-4 text-center">Orders</th>
+                                    <th class="p-4 text-right">Total Business</th>
+                                    <th class="p-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${clients.length ? clients.map(c => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-4">
+                                            <p class="font-bold text-slate-900 text-sm">${c.name}</p>
+                                            <p class="text-slate-500 font-mono">${c.phone}</p>
+                                        </td>
+                                        <td class="p-4 text-slate-600 max-w-xs space-y-1">
+                                            <p>${c.address}</p>
+                                            ${c.adminNote ? `<p class="inline-block px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-medium text-[11px]">Note: ${c.adminNote}</p>` : ''}
+                                        </td>
+                                        <td class="p-4 text-center">
+                                            ${c.orderCount > 1
+                                                ? `<span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-extrabold text-[10px]">★ REPEAT / REORDER (${c.orderCount}x)</span>`
+                                                : `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">NEW CLIENT</span>`}
+                                        </td>
+                                        <td class="p-4 text-center font-extrabold text-slate-900">${c.orderCount}</td>
+                                        <td class="p-4 text-right font-extrabold text-slate-900">Rs. ${c.totalSpent.toLocaleString()}</td>
+                                        <td class="p-4 text-right">
+                                            <button onclick='openEditClientModal(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition">
+                                                Edit / Add Note
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('') : `<tr><td colspan="6" class="p-8 text-center text-slate-400">Abhi koi client record nahi hai.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.openEditClientModal = function(client) {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Edit Client Record & Note</h3>
+                            <p class="text-xs text-slate-500">Client ki details update karein ya apna internal note save karein</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Client Full Name *</label>
+                            <input type="text" id="edit-client-name" value="${client.name || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number *</label>
+                            <input type="tel" id="edit-client-phone" value="${client.phone || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Address / Location</label>
+                            <textarea id="edit-client-address" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${client.address || ''}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Admin Note / Client Remarks (Optional)</label>
+                            <textarea id="edit-client-note" rows="3" placeholder="e.g. VIP regular client, special discount agreed, payment behavior, etc." class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/30 text-sm">${client.adminNote || ''}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveClientProfile('${client.key}')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+                            Save Client Record
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveClientProfile = async function(clientKey) {
+            const name = document.getElementById('edit-client-name').value.trim();
+            const phone = document.getElementById('edit-client-phone').value.trim();
+            const address = document.getElementById('edit-client-address').value.trim();
+            const adminNote = document.getElementById('edit-client-note').value.trim();
+
+            if (!name || !phone) {
+                showToast('Client ka naam aur phone number zaroori hai!', 'error');
+                return;
+            }
+
+            const payload = {
+                name,
+                phone,
+                address,
+                adminNote,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'clients', clientKey), payload);
+            } else {
+                window.appState.clientProfiles[clientKey] = { id: clientKey, ...payload };
+                persistLocalState();
+                renderAdminDashboard();
+            }
+
+            closeModal();
+            showToast('Client record aur note update ho gaya!', 'success');
+        };
+
+        // --- TAB 3: CATEGORIES & SERVICES MANAGER ---
+        function renderAdminCatalogTab(container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Categories Manager -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="font-display font-bold text-lg text-slate-900">Business Categories (${window.appState.categories.length})</h2>
+                                <p class="text-xs text-slate-500">Nayi category add karein ya purani delete karein</p>
+                            </div>
+                            <button onclick="openCategoryFormModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Category
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            ${window.appState.categories.map(cat => `
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                    <div>
+                                        <p class="font-bold text-xs text-slate-900">${cat.name}</p>
+                                        <p class="text-[10px] text-slate-500 line-clamp-1">${cat.desc}</p>
+                                    </div>
+                                    <button onclick="deleteCategory('${cat.id}')" class="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg" title="Delete Category">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Services Manager -->
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="font-display font-bold text-lg text-slate-900">Services, Rates & Pictures (${window.appState.services.length})</h2>
+                                <p class="text-xs text-slate-500">Kisi bhi service ki pic change karein, rate Rs. 1 se edit karein, ya nayi service add karein</p>
+                            </div>
+                            <button onclick="openServiceFormModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Service
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${window.appState.services.map(srv => {
+                                const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                                return `
+                                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+                                        <div class="flex items-start gap-3">
+                                            <img src="${srv.image}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0">
+                                            <div class="min-w-0 flex-1">
+                                                <span class="text-[10px] font-bold uppercase text-amber-600">${cat ? cat.name : 'Category'}</span>
+                                                <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${srv.title}</h4>
+                                                <p class="text-xs font-extrabold mt-0.5 ${srv.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
+                                                    ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()}` : 'On Request / Quote'}
+                                                </p>
+                                                <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${srv.note || ''}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center justify-end gap-2 border-t border-slate-200 pt-2">
+                                            <button onclick="openServiceFormModal('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-amber-500 hover:text-slate-950 font-bold text-xs transition">
+                                                Edit Rate / Pic
+                                            </button>
+                                            <button onclick="deleteService('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs">
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.openCategoryFormModal = function() {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-lg">Add New Business Category</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Category Name *</label>
+                            <input type="text" id="new-cat-name" placeholder="e.g. Solar Energy / Catering" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Short Description</label>
+                            <input type="text" id="new-cat-desc" placeholder="Category ki mukhtasar detail" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveNewCategory()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save Category</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveNewCategory = async function() {
+            const name = document.getElementById('new-cat-name').value.trim();
+            const desc = document.getElementById('new-cat-desc').value.trim();
+            if (!name) return;
+
+            const newCat = {
+                id: 'cat-' + Date.now(),
+                name,
+                desc: desc || 'Professional services division',
+                icon: 'briefcase',
+                color: 'from-amber-500 to-slate-900'
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', newCat.id), newCat);
+            } else {
+                window.appState.categories.push(newCat);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast('Nayi category add ho gayi!', 'success');
+        };
+
+        window.deleteCategory = async function(catId) {
+            if (useCloudStorage && currentUser && db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId));
+            } else {
+                window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            showToast('Category delete ho gayi', 'info');
+        };
+
+        window.openServiceFormModal = function(serviceId = null) {
+            const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
+            window.tempServiceImage = srv ? srv.image : getUnsplashPlaceholder('New Service', '0f172a');
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-lg">${srv ? 'Edit Service / Rate / Picture' : 'Add New Service'}</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Business Category *</label>
+                            <select id="srv-form-cat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                ${window.appState.categories.map(c => `<option value="${c.id}" ${srv && srv.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Service Title *</label>
+                            <input type="text" id="srv-form-title" value="${srv ? srv.title : ''}" placeholder="Service ka naam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Rate Type *</label>
+                                <select id="srv-form-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                    <option value="fixed" ${!srv || srv.priceType === 'fixed' ? 'selected' : ''}>Fixed Price (Rs.)</option>
+                                    <option value="quote" ${srv && srv.priceType === 'quote' ? 'selected' : ''}>On Request / Quote</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Price (Rs.)</label>
+                                <input type="number" id="srv-form-price" value="${srv ? srv.price : 1}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Service Note / Description</label>
+                            <textarea id="srv-form-note" rows="2" placeholder="Rate details, terms ya service description..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${srv ? (srv.note || '') : ''}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Upload Picture (Mobile/PC se select karein)</label>
+                            <input type="file" accept="image/*" onchange="handleServiceImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white">
+                            <img id="srv-form-img-preview" src="${window.tempServiceImage}" class="mt-2 h-28 w-full object-cover rounded-2xl border border-slate-200">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveServiceForm('${srv ? srv.id : ''}')" class="px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
+                            Save Service
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.handleServiceImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 600;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                    window.tempServiceImage = compressed;
+                    document.getElementById('srv-form-img-preview').src = compressed;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.saveServiceForm = async function(existingId) {
+            const categoryId = document.getElementById('srv-form-cat').value;
+            const title = document.getElementById('srv-form-title').value.trim();
+            const priceType = document.getElementById('srv-form-type').value;
+            const price = parseFloat(document.getElementById('srv-form-price').value) || 0;
+            const note = document.getElementById('srv-form-note').value.trim();
+
+            if (!title) {
+                showToast('Service ka naam likhna zaroori hai!', 'error');
+                return;
+            }
+
+            const srvId = existingId || ('srv-' + Date.now());
+            const payload = {
+                id: srvId,
+                categoryId,
+                title,
+                priceType,
+                price: priceType === 'fixed' ? price : 0,
+                note,
+                image: window.tempServiceImage
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId), payload);
+            } else {
+                const idx = window.appState.services.findIndex(s => s.id === srvId);
+                if (idx !== -1) window.appState.services[idx] = payload;
+                else window.appState.services.unshift(payload);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+
+            closeModal();
+            showToast('Service details save ho gayi!', 'success');
+        };
+
+        window.deleteService = async function(srvId) {
+            if (useCloudStorage && currentUser && db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId));
+            } else {
+                window.appState.services = window.appState.services.filter(s => s.id !== srvId);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            showToast('Service delete kar di gayi', 'info');
+        };
+
+        // --- TAB 4: PAYMENT ACCOUNTS MANAGER ---
+        function renderAdminPaymentsTab(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Payment Accounts (JazzCash, EasyPaisa, SadaPay, Bank)</h2>
+                            <p class="text-xs text-slate-500">Apne company accounts add ya edit karein — yeh checkout par customers ko show honge</p>
+                        </div>
+                        <button onclick="openPaymentFormModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add Payment Account
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${window.appState.paymentMethods.map(pay => `
+                            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-display font-bold text-base text-slate-900">${pay.provider}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${pay.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                                            ${pay.active !== false ? 'Active' : 'Hidden'}
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-700 mt-1"><strong>Account Title:</strong> ${pay.accountTitle}</p>
+                                    <p class="text-sm font-mono font-bold text-slate-900 mt-0.5">${pay.accountNumber}</p>
+                                    <p class="text-[11px] text-slate-500 mt-1">${pay.instructions || ''}</p>
+                                </div>
+
+                                <div class="flex justify-end gap-2 border-t border-slate-200 pt-2">
+                                    <button onclick="openPaymentFormModal('${pay.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Edit Account</button>
+                                    <button onclick="deletePaymentMethod('${pay.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.openPaymentFormModal = function(payId = null) {
+            const pay = payId ? window.appState.paymentMethods.find(p => p.id === payId) : null;
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-lg">${pay ? 'Edit Payment Account' : 'Add New Payment Account'}</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Method / Bank Name *</label>
+                            <input type="text" id="pay-form-provider" value="${pay ? pay.provider : ''}" placeholder="e.g. JazzCash / Meezan Bank / SadaPay" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Account Title *</label>
+                            <input type="text" id="pay-form-title" value="${pay ? pay.accountTitle : ''}" placeholder="e.g. M Osama / OneHub Enterprises" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Account Number / IBAN *</label>
+                            <input type="text" id="pay-form-number" value="${pay ? pay.accountNumber : ''}" placeholder="03222384288 ya IBAN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Instructions for Customer</label>
+                            <input type="text" id="pay-form-inst" value="${pay ? (pay.instructions || '') : ''}" placeholder="Payment send karke screenshot attach karein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="savePaymentMethod('${pay ? pay.id : ''}')" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save Account</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.savePaymentMethod = async function(existingId) {
+            const provider = document.getElementById('pay-form-provider').value.trim();
+            const accountTitle = document.getElementById('pay-form-title').value.trim();
+            const accountNumber = document.getElementById('pay-form-number').value.trim();
+            const instructions = document.getElementById('pay-form-inst').value.trim();
+
+            if (!provider || !accountTitle || !accountNumber) {
+                showToast('Tamam fields fill karein!', 'error');
+                return;
+            }
+
+            const id = existingId || ('pay-' + Date.now());
+            const payload = { id, provider, accountTitle, accountNumber, instructions, active: true };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', id), payload);
+            } else {
+                const idx = window.appState.paymentMethods.findIndex(p => p.id === id);
+                if (idx !== -1) window.appState.paymentMethods[idx] = payload;
+                else window.appState.paymentMethods.push(payload);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast('Payment account save ho gaya!', 'success');
+        };
+
+        window.deletePaymentMethod = async function(payId) {
+            if (useCloudStorage && currentUser && db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', payId));
+            } else {
+                window.appState.paymentMethods = window.appState.paymentMethods.filter(p => p.id !== payId);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            showToast('Payment account removed', 'info');
+        };
+
+        // --- TAB 5: CUSTOMER MESSAGES ---
+        function renderAdminMessagesTab(container) {
+            const msgs = window.appState.messages;
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                    <h2 class="font-display font-bold text-lg text-slate-900">Customer Direct Messages & Inquiries (${msgs.length})</h2>
+                    <div class="space-y-3">
+                        ${msgs.length ? msgs.map(m => `
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-sm text-slate-900">${m.name}</span>
+                                        <span class="text-xs font-mono text-slate-500">(${m.phone})</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">${m.category}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-700">${m.text}</p>
+                                    <p class="text-[10px] text-slate-400">${new Date(m.createdAt).toLocaleString()}</p>
+                                </div>
+                                <a href="https://wa.me/${m.phone.replace(/[^0-9]/g, '').replace(/^03/, '923')}" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold whitespace-nowrap text-center">
+                                    Reply on WhatsApp
+                                </a>
+                            </div>
+                        `).join('') : `<p class="text-xs text-slate-400 text-center py-8">Abhi koi customer message nahi aaya.</p>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- TAB 6: ADMIN SECURITY & SHAREABLE LINKS ---
+        function renderAdminSettingsTab(container) {
+            const cfg = window.appState.adminConfig;
+            const currentUrl = window.location.href.split('?')[0];
+            const savedFb = localStorage.getItem('onehub_custom_firebase') || '';
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-4">
+                        <h3 class="font-display font-bold text-lg text-slate-900">Admin Login Credentials & WhatsApp</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Admin User ID</label>
+                                <input type="text" id="set-admin-id" value="${cfg.adminId}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Admin Password</label>
+                                <input type="text" id="set-admin-pass" value="${cfg.adminPass}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Business WhatsApp Number (923XXXXXXXXX)</label>
+                                <input type="text" id="set-wa-number" value="${cfg.whatsappNumber}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+                            </div>
+                        </div>
+                        <button onclick="saveAdminSecuritySettings()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition">
+                            Update Credentials
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-4">
+                        <h3 class="font-display font-bold text-lg text-slate-900">Shareable Client & Admin Links</h3>
+                        <p class="text-xs text-slate-500">Client Website Link:</p>
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs break-all text-slate-800" id="share-url-box">
+                            ${currentUrl}
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="copyShareUrl()" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">
+                                Copy Client Link
+                            </button>
+                        </div>
+
+                        <div class="border-t border-slate-200 pt-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-bold text-sm text-slate-900">Live Multi-Device Cloud Sync (Firebase)</h4>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${useCloudStorage ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                    ${useCloudStorage ? 'Cloud Connected' : 'Local Browser Mode'}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Agar aap chahte hain ke customer apne mobile se order kare aur foran aapke laptop/mobile Admin mein show ho, to apna Free Firebase Config JSON yahan paste karke Save karein:</p>
+                            <textarea id="custom-firebase-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]">${savedFb}</textarea>
+                            <button onclick="saveCustomFirebaseConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                                Connect Cloud Database
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.saveAdminSecuritySettings = async function() {
+            const newId = document.getElementById('set-admin-id').value.trim();
+            const newPass = document.getElementById('set-admin-pass').value.trim();
+            const newWa = document.getElementById('set-wa-number').value.trim().replace(/[^0-9]/g, '');
+
+            if (!newId || !newPass) {
+                showToast('Admin ID aur Password khali nahi ho sakte!', 'error');
+                return;
+            }
+
+            const updatedCfg = {
+                ...window.appState.adminConfig,
+                adminId: newId,
+                adminPass: newPass,
+                whatsappNumber: newWa || '923222384288'
+            };
+
+            window.appState.adminConfig = updatedCfg;
+            persistLocalState();
+
+            if (useCloudStorage && currentUser && db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), updatedCfg, { merge: true });
+                } catch (e) {
+                    console.warn('Cloud settings update warning:', e);
+                }
+            }
+
+            showToast('Admin ID, Password aur WhatsApp Number update ho gaya!', 'success');
+        };
+
+        window.saveCustomFirebaseConfig = function() {
+            const raw = document.getElementById('custom-firebase-json').value.trim();
+            if (!raw) {
+                localStorage.removeItem('onehub_custom_firebase');
+                showToast('Cloud config cleared. Reloading...', 'info');
+                setTimeout(() => location.reload(), 800);
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) {
+                    showToast('Valid Firebase JSON config paste karein (apiKey aur projectId lazmi hain)!', 'error');
+                    return;
+                }
+                localStorage.setItem('onehub_custom_firebase', JSON.stringify(parsed));
+                showToast('Cloud Database connect ho gaya! Page reload ho raha hai...', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } catch (e) {
+                showToast('JSON format sahih nahi hai. Dobara check karein.', 'error');
+            }
+        };
+
+        window.copyShareUrl = function() {
+            const text = document.getElementById('share-url-box').textContent.trim();
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast('Client link copy ho gaya!', 'success');
+        };
+
+        // Start App on Window Load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
