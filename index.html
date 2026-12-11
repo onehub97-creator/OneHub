@@ -337,7 +337,7 @@
                     <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-display font-extrabold flex items-center justify-center">O</div>
                     <div>
                         <span class="font-display font-bold text-lg">OneHub <span class="text-amber-400">VIP Admin</span></span>
-                        <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/30">Live Control</span>
+                        <span id="admin-sync-badge" class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/30">Live Control</span>
                     </div>
                 </div>
 
@@ -408,6 +408,28 @@
         };
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_EMBEDDED_FIREBASE_CONFIG;
 
+        const ADMIN_SESSION_KEY = 'onehub_admin_session_active';
+
+        function readAdminSessionPersisted() {
+            try {
+                return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1' || localStorage.getItem(ADMIN_SESSION_KEY) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function writeAdminSessionPersisted(active) {
+            try {
+                if (active) {
+                    sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                    localStorage.setItem(ADMIN_SESSION_KEY, '1');
+                } else {
+                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                    localStorage.removeItem(ADMIN_SESSION_KEY);
+                }
+            } catch (e) {}
+        }
+
         let app, auth, db, currentUser = null;
         let useCloudStorage = false;
         let lastSettingsSaveTime = 0;
@@ -430,7 +452,7 @@
             activeAdminTab: 'orders',
             adminCatalogCategoryFilter: 'all',
             orderStatusFilter: 'All',
-            isAdminLoggedIn: false,
+            isAdminLoggedIn: readAdminSessionPersisted(),
             pendingPaymentScreenshot: null,
             walletVerification: {
                 generatedOtp: '',
@@ -611,6 +633,25 @@
             { id: 'pay-bank', provider: 'Bank Transfer / IBFT / SadaPay', accountTitle: 'OneHub Enterprises (Update in Admin)', accountNumber: 'Add IBAN / Account in Admin Panel', instructions: 'Online bank transfer karke receipt screenshot upload karein.', active: true }
         ];
 
+        function mergeOrdersSafely(incomingList) {
+            const byKey = new Map();
+            const addEntry = (item) => {
+                if (!item) return;
+                const key = item.orderNumber || item.id || ('ord-' + Math.random());
+                const existing = byKey.get(key);
+                if (!existing) {
+                    byKey.set(key, item);
+                } else {
+                    byKey.set(key, { ...existing, ...item, id: item.id || existing.id });
+                }
+            };
+            (window.appState.orders || []).forEach(addEntry);
+            (incomingList || []).forEach(addEntry);
+            const merged = Array.from(byKey.values());
+            merged.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+            return merged;
+        }
+
         async function ensureInitialSeedData() {
             if (!currentUser || !db) return;
             try {
@@ -656,7 +697,8 @@
         }
 
         async function initApp() {
-            loadSavedAdminConfigLocal();
+            loadFallbackMemoryState(false);
+
             let activeFirebaseConfig = firebaseConfig;
             try {
                 const customFbRaw = localStorage.getItem('onehub_custom_firebase');
@@ -673,52 +715,77 @@
                     auth = getAuth(app);
                     db = getFirestore(app);
 
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            currentUser = user;
+                            useCloudStorage = true;
+                            updateSyncBadge('Cloud Live');
+                            await ensureInitialSeedData();
+                            setupRealtimeListeners();
+                        }
+                    });
+
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         await signInWithCustomToken(auth, __initial_auth_token);
                     } else {
                         await signInAnonymously(auth);
                     }
-
-                    onAuthStateChanged(auth, async (user) => {
-                        if (user) {
-                            currentUser = user;
-                            useCloudStorage = true;
-                            await ensureInitialSeedData();
-                            setupRealtimeListeners();
-                        }
-                    });
                 } catch (err) {
                     console.error("Cloud init fallback:", err);
-                    loadFallbackMemoryState();
+                    useCloudStorage = false;
+                    updateSyncBadge('Local Mode');
                 }
             } else {
-                loadFallbackMemoryState();
+                useCloudStorage = false;
+                updateSyncBadge('Local Mode');
             }
 
-            renderStorefront();
-            checkDirectAdminUrlParam();
+            if (window.appState.isAdminLoggedIn) {
+                document.getElementById('storefront-view').classList.add('hidden');
+                document.getElementById('admin-view').classList.remove('hidden');
+                renderAdminDashboard();
+            } else {
+                renderStorefront();
+                checkDirectAdminUrlParam();
+            }
             lucide.createIcons();
         }
 
-        function loadFallbackMemoryState() {
-            const savedCats = localStorage.getItem('onehub_categories');
-            const savedSrvs = localStorage.getItem('onehub_services');
-            const savedPays = localStorage.getItem('onehub_payments');
-            const savedOrders = localStorage.getItem('onehub_orders');
-            const savedMsgs = localStorage.getItem('onehub_messages');
-            const savedClients = localStorage.getItem('onehub_clients');
-            const savedCfg = localStorage.getItem('onehub_config');
+        function updateSyncBadge(label) {
+            const badge = document.getElementById('admin-sync-badge');
+            if (badge) badge.textContent = label;
+        }
 
-            window.appState.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
-            window.appState.services = savedSrvs ? JSON.parse(savedSrvs) : [...DEFAULT_SERVICES];
-            window.appState.paymentMethods = savedPays ? JSON.parse(savedPays) : [...DEFAULT_PAYMENTS];
-            window.appState.orders = savedOrders ? JSON.parse(savedOrders) : [];
-            window.appState.messages = savedMsgs ? JSON.parse(savedMsgs) : [];
-            window.appState.clientProfiles = savedClients ? JSON.parse(savedClients) : {};
-            if (savedCfg) window.appState.adminConfig = { ...window.appState.adminConfig, ...JSON.parse(savedCfg) };
+        function loadFallbackMemoryState(shouldRender = true) {
+            try {
+                const savedCats = localStorage.getItem('onehub_categories');
+                const savedSrvs = localStorage.getItem('onehub_services');
+                const savedPays = localStorage.getItem('onehub_payments');
+                const savedOrders = localStorage.getItem('onehub_orders');
+                const savedMsgs = localStorage.getItem('onehub_messages');
+                const savedClients = localStorage.getItem('onehub_clients');
+                const savedCfg = localStorage.getItem('onehub_config');
 
-            renderStorefront();
-            checkDirectAdminUrlParam();
+                window.appState.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
+                window.appState.services = savedSrvs ? JSON.parse(savedSrvs) : [...DEFAULT_SERVICES];
+                window.appState.paymentMethods = savedPays ? JSON.parse(savedPays) : [...DEFAULT_PAYMENTS];
+                const parsedOrders = savedOrders ? JSON.parse(savedOrders) : [];
+                window.appState.orders = Array.isArray(parsedOrders) ? parsedOrders : [];
+                const parsedMsgs = savedMsgs ? JSON.parse(savedMsgs) : [];
+                window.appState.messages = Array.isArray(parsedMsgs) ? parsedMsgs : [];
+                window.appState.clientProfiles = savedClients ? JSON.parse(savedClients) : {};
+                if (savedCfg) window.appState.adminConfig = { ...window.appState.adminConfig, ...JSON.parse(savedCfg) };
+            } catch (e) {
+                console.warn('Fallback state load error:', e);
+            }
+
+            if (shouldRender) {
+                if (window.appState.isAdminLoggedIn) {
+                    renderAdminDashboard();
+                } else {
+                    renderStorefront();
+                }
+            }
         }
 
         function persistLocalState() {
@@ -746,7 +813,7 @@
         function checkDirectAdminUrlParam() {
             const params = new URLSearchParams(window.location.search);
             if (params.get('admin') === '1' && !window.appState.isAdminLoggedIn) {
-                setTimeout(() => openAdminLoginModal(), 300);
+                setTimeout(() => openAdminLoginModal(), 250);
             }
         }
 
@@ -763,56 +830,76 @@
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'categories'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                window.appState.categories = list.length ? list : [...DEFAULT_CATEGORIES];
-                renderStorefront();
-                if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
-            }, (err) => {
-                console.error(err);
-                window.appState.categories = [...DEFAULT_CATEGORIES];
-                renderStorefront();
-            });
+                if (list.length) {
+                    window.appState.categories = list;
+                    persistLocalState();
+                } else if (!window.appState.categories.length) {
+                    window.appState.categories = [...DEFAULT_CATEGORIES];
+                }
+                if (!window.appState.isAdminLoggedIn) renderStorefront();
+                else if (window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
+            }, (err) => console.error(err));
 
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'services'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                window.appState.services = list.length ? list : [...DEFAULT_SERVICES];
-                renderStorefront();
-                if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
-            }, (err) => {
-                console.error(err);
-                window.appState.services = [...DEFAULT_SERVICES];
-                renderStorefront();
-            });
+                if (list.length) {
+                    window.appState.services = list;
+                    persistLocalState();
+                } else if (!window.appState.services.length) {
+                    window.appState.services = [...DEFAULT_SERVICES];
+                }
+                if (!window.appState.isAdminLoggedIn) renderStorefront();
+                else if (window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
+                else updateAdminKPIsOnly();
+            }, (err) => console.error(err));
 
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'payments'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                window.appState.paymentMethods = list.length ? list : [...DEFAULT_PAYMENTS];
+                if (list.length) {
+                    window.appState.paymentMethods = list;
+                    persistLocalState();
+                } else if (!window.appState.paymentMethods.length) {
+                    window.appState.paymentMethods = [...DEFAULT_PAYMENTS];
+                }
                 populateCheckoutPaymentSelect();
-            }, (err) => {
-                console.error(err);
-                window.appState.paymentMethods = [...DEFAULT_PAYMENTS];
-                populateCheckoutPaymentSelect();
-            });
+            }, (err) => console.error(err));
 
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), (snap) => {
-                const list = [];
-                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-                window.appState.orders = list;
-                if (window.appState.isAdminLoggedIn && (window.appState.activeAdminTab === 'orders' || window.appState.activeAdminTab === 'clients')) {
-                    renderAdminDashboard();
-                } else if (window.appState.isAdminLoggedIn) {
-                    updateAdminKPIsOnly();
+                const cloudList = [];
+                snap.forEach(d => cloudList.push({ id: d.id, ...d.data() }));
+                cloudList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+                if (cloudList.length) {
+                    window.appState.orders = cloudList;
+                    persistLocalState();
+                } else {
+                    window.appState.orders = mergeOrdersSafely(window.appState.orders);
                 }
-            }, (err) => console.error(err));
+
+                if (window.appState.isAdminLoggedIn) {
+                    if (window.appState.activeAdminTab === 'orders' || window.appState.activeAdminTab === 'clients') {
+                        renderAdminDashboard();
+                    } else {
+                        updateAdminKPIsOnly();
+                    }
+                }
+            }, (err) => {
+                console.error("Orders snapshot permission/network issue, keeping local orders:", err);
+                window.appState.orders = mergeOrdersSafely(window.appState.orders);
+                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+            });
 
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'clients'), (snap) => {
                 const profiles = {};
                 snap.forEach(d => {
                     profiles[d.id] = { id: d.id, ...d.data() };
                 });
-                window.appState.clientProfiles = profiles;
+                if (Object.keys(profiles).length) {
+                    window.appState.clientProfiles = { ...window.appState.clientProfiles, ...profiles };
+                    persistLocalState();
+                }
                 if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'clients') {
                     renderAdminDashboard();
                 }
@@ -822,7 +909,10 @@
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
                 list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-                window.appState.messages = list;
+                if (list.length) {
+                    window.appState.messages = list;
+                    persistLocalState();
+                }
                 if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'messages') {
                     renderAdminDashboard();
                 }
@@ -1820,7 +1910,7 @@
                                                 <button onclick="openServiceDiscountModal('${srv.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[11px]">
                                                     % Disc
                                                 </button>
-                                                <button onclick="toggleServiceDiscountQuick('${srv.id}')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${sDisc.active ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                                                <button onclick="toggleServiceDiscountQuick('${srv.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${sDisc.active ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
                                                     ${sDisc.active ? 'ON' : 'OFF'}
                                                 </button>
                                             </div>
@@ -2162,19 +2252,19 @@
                     localStorage.setItem('onehub_last_customer', JSON.stringify({ name, phone, address }));
                 } catch (e) {}
 
+                orderPayload.id = 'ord-' + Date.now();
+                window.appState.orders = mergeOrdersSafely([orderPayload]);
+                persistLocalState();
+
                 if (useCloudStorage && currentUser && db) {
                     try {
                         const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), orderPayload);
                         orderPayload.id = docRef.id;
-                    } catch (cloudErr) {
-                        orderPayload.id = 'ord-' + Date.now();
-                        window.appState.orders.unshift(orderPayload);
+                        window.appState.orders = mergeOrdersSafely([orderPayload]);
                         persistLocalState();
+                    } catch (cloudErr) {
+                        console.warn("Cloud order write fallback to local:", cloudErr);
                     }
-                } else {
-                    orderPayload.id = 'ord-' + Date.now();
-                    window.appState.orders.unshift(orderPayload);
-                    persistLocalState();
                 }
 
                 window.appState.cart = [];
@@ -2311,12 +2401,12 @@
                 return;
             }
 
-            if (!useCloudStorage) {
-                try {
-                    const latestOrders = JSON.parse(localStorage.getItem('onehub_orders') || '[]');
-                    if (latestOrders.length) window.appState.orders = latestOrders;
-                } catch (e) {}
-            }
+            try {
+                const latestOrders = JSON.parse(localStorage.getItem('onehub_orders') || '[]');
+                if (Array.isArray(latestOrders) && latestOrders.length) {
+                    window.appState.orders = mergeOrdersSafely(latestOrders);
+                }
+            } catch (e) {}
 
             const matches = window.appState.orders.filter(o =>
                 normalizePhoneNumber(o.normalizedPhone || o.customerPhone) === norm
@@ -2494,6 +2584,7 @@
 
             if (idInput === String(adminId || '').trim() && passInput === String(adminPass || '').trim()) {
                 window.appState.isAdminLoggedIn = true;
+                writeAdminSessionPersisted(true);
                 closeModal();
                 switchToAdminPortal();
                 showToast('Welcome back, Admin!', 'success');
@@ -2503,7 +2594,7 @@
         };
 
         window.switchToAdminPortal = function() {
-            if (!useCloudStorage) loadFallbackMemoryState();
+            loadFallbackMemoryState(false);
             document.getElementById('storefront-view').classList.add('hidden');
             document.getElementById('admin-view').classList.remove('hidden');
             renderAdminDashboard();
@@ -2517,6 +2608,7 @@
 
         window.logoutAdmin = function() {
             window.appState.isAdminLoggedIn = false;
+            writeAdminSessionPersisted(false);
             switchToStorefront();
             showToast('Admin logged out', 'info');
         };
@@ -2534,9 +2626,9 @@
         };
 
         window.updateAdminKPIsOnly = function() {
-            const orders = window.appState.orders;
+            const orders = Array.isArray(window.appState.orders) ? window.appState.orders : [];
             const pendingCount = orders.filter(o => o.status !== 'Completed' && o.status !== 'Cancelled').length;
-            const uniquePhones = new Set(orders.map(o => o.normalizedPhone || o.customerPhone));
+            const uniquePhones = new Set(orders.map(o => normalizePhoneNumber(o.normalizedPhone || o.customerPhone)).filter(Boolean));
 
             const elTotal = document.getElementById('kpi-total-orders');
             const elPending = document.getElementById('kpi-pending-orders');
@@ -2553,7 +2645,16 @@
             updateAdminKPIsOnly();
 
             const container = document.getElementById('admin-tab-content');
-            const tab = window.appState.activeAdminTab;
+            if (!container) return;
+            const tab = window.appState.activeAdminTab || 'orders';
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-500 text-slate-950';
+                } else {
+                    btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800';
+                }
+            });
 
             if (tab === 'orders') renderAdminOrdersTab(container);
             else if (tab === 'clients') renderAdminClientsTab(container);
@@ -2580,7 +2681,7 @@
         }
 
         function renderAdminOrdersTab(container) {
-            const allOrders = window.appState.orders;
+            const allOrders = Array.isArray(window.appState.orders) ? window.appState.orders : [];
             const activeFilter = window.appState.orderStatusFilter || 'All';
 
             const counts = {
@@ -2705,24 +2806,33 @@
         };
 
         window.updateOrderStatus = async function(orderId, newStatus) {
-            if (useCloudStorage && currentUser && db) {
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), { status: newStatus });
-            } else {
-                const ord = window.appState.orders.find(o => o.id === orderId);
-                if (ord) ord.status = newStatus;
-                persistLocalState();
-                renderAdminDashboard();
+            const ord = window.appState.orders.find(o => o.id === orderId || o.orderNumber === orderId);
+            if (ord) ord.status = newStatus;
+            persistLocalState();
+            renderAdminDashboard();
+
+            if (useCloudStorage && currentUser && db && ord && !String(ord.id).startsWith('ord-')) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.id), { status: newStatus });
+                } catch (e) {
+                    console.warn("Cloud status update fallback:", e);
+                }
             }
             showToast(`Status updated to "${newStatus}"`, 'success');
         };
 
         window.deleteOrder = async function(orderId) {
-            if (useCloudStorage && currentUser && db) {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId));
-            } else {
-                window.appState.orders = window.appState.orders.filter(o => o.id !== orderId);
-                persistLocalState();
-                renderAdminDashboard();
+            const target = window.appState.orders.find(o => o.id === orderId || o.orderNumber === orderId);
+            window.appState.orders = window.appState.orders.filter(o => o.id !== orderId && o.orderNumber !== orderId);
+            persistLocalState();
+            renderAdminDashboard();
+
+            if (useCloudStorage && currentUser && db && target && !String(target.id).startsWith('ord-')) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', target.id));
+                } catch (e) {
+                    console.warn("Cloud delete fallback:", e);
+                }
             }
             showToast('Order deleted', 'info');
         };
@@ -2900,13 +3010,17 @@
                 status: 'Quoted'
             };
 
-            if (useCloudStorage && currentUser && db) {
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', orderId), updates);
-            } else {
-                const idx = window.appState.orders.findIndex(o => o.id === orderId);
-                if (idx !== -1) window.appState.orders[idx] = { ...window.appState.orders[idx], ...updates };
-                persistLocalState();
-                renderAdminDashboard();
+            const idx = window.appState.orders.findIndex(o => o.id === orderId || o.orderNumber === ord.orderNumber);
+            if (idx !== -1) window.appState.orders[idx] = { ...window.appState.orders[idx], ...updates };
+            persistLocalState();
+            renderAdminDashboard();
+
+            if (useCloudStorage && currentUser && db && ord && !String(ord.id).startsWith('ord-')) {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.id), updates);
+                } catch (e) {
+                    console.warn("Cloud quotation update fallback:", e);
+                }
             }
             closeModal();
             showToast('Quotation save ho gayi aur order "Quoted" mark ho gaya!', 'success');
