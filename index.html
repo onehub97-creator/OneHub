@@ -220,7 +220,7 @@
                     </div>
                     <div id="quote-items-notice" class="hidden flex items-start gap-2 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
                         <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
-                        <span>Aapke cart mein kuch <strong>"On Request / Quote"</strong> services hain jinka final rate admin quotation mein bhejega.</span>
+                        <span>Aapke cart mein kuch <strong>"Quotation Only"</strong> services hain jinka final rate admin quotation mein bhejega.</span>
                     </div>
                 </div>
 
@@ -245,16 +245,35 @@
                 </div>
 
                 <div class="space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Payment Method</h4>
-                    <select id="payment-method-select" onchange="updateSelectedPaymentDetails()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:border-amber-500"></select>
-                    <div id="payment-account-box" class="bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl text-xs space-y-1.5"></div>
-                    <div id="payment-proof-box" class="space-y-2">
-                        <label class="block text-xs font-semibold text-slate-700">Transaction ID / Payment Reference (Optional)</label>
-                        <input type="text" id="payment-trx-id" placeholder="e.g. TID 982374892 ya Screenshot upload karein" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Payment Screenshot (Optional)</label>
-                            <input type="file" id="payment-screenshot-input" accept="image/*" onchange="handlePaymentScreenshot(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
-                            <img id="payment-screenshot-preview" class="hidden mt-2 h-24 rounded-xl border border-slate-200 object-cover">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Booking / Payment Option</h4>
+                    <select id="request-mode-select" onchange="this.dataset.userTouched='1'; updateCheckoutModeUI()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white text-slate-900 focus:outline-none focus:border-amber-500">
+                        <option value="Quotation Only">Request Quotation Only (Rate Quote Chahiye)</option>
+                        <option value="Cash on Delivery (COD)">Cash on Delivery / Pay After Service (COD)</option>
+                        <option value="Online Payment">Online Payment (JazzCash / EasyPaisa / Bank)</option>
+                    </select>
+
+                    <div id="quotation-only-info-box" class="bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl text-xs text-indigo-900 space-y-1">
+                        <p class="font-bold">Quotation Request Mode</p>
+                        <p>Abhi koi payment required nahi hai. Admin aapki selected services ke official quotation rates bhejega.</p>
+                    </div>
+
+                    <div id="cod-info-box" class="hidden bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-xs text-emerald-900 space-y-1">
+                        <p class="font-bold">Cash on Delivery / Pay After Service (COD)</p>
+                        <p>Service complete hone ya delivery milne par cash ada karein.</p>
+                    </div>
+
+                    <div id="online-payment-wrapper" class="hidden space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">Select Account for Online Transfer</label>
+                        <select id="payment-method-select" onchange="updateSelectedPaymentDetails()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:border-amber-500"></select>
+                        <div id="payment-account-box" class="bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl text-xs space-y-1.5"></div>
+                        <div id="payment-proof-box" class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-700">Transaction ID / Payment Reference (Optional)</label>
+                            <input type="text" id="payment-trx-id" placeholder="e.g. TID 982374892 ya Screenshot upload karein" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Payment Screenshot (Optional)</label>
+                                <input type="file" id="payment-screenshot-input" accept="image/*" onchange="handlePaymentScreenshot(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
+                                <img id="payment-screenshot-preview" class="hidden mt-2 h-24 rounded-xl border border-slate-200 object-cover">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -471,19 +490,25 @@
                     window.appState.adminConfig = { ...window.appState.adminConfig, ...settingsSnap.data() };
                 }
 
-                for (const cat of DEFAULT_CATEGORIES) {
+                const existingCatIds = new Set(window.appState.categories.map(c => c.id));
+                const missingCats = DEFAULT_CATEGORIES.filter(c => !existingCatIds.has(c.id));
+                for (const cat of missingCats) {
                     const catRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id);
                     const catSnap = await getDoc(catRef);
                     if (!catSnap.exists()) await setDoc(catRef, cat);
                 }
 
-                for (const srv of DEFAULT_SERVICES) {
+                const existingSrvIds = new Set(window.appState.services.map(s => s.id));
+                const missingSrvs = DEFAULT_SERVICES.filter(s => !existingSrvIds.has(s.id));
+                for (const srv of missingSrvs) {
                     const srvRef = doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id);
                     const srvSnap = await getDoc(srvRef);
                     if (!srvSnap.exists()) await setDoc(srvRef, srv);
                 }
 
-                for (const pay of DEFAULT_PAYMENTS) {
+                const existingPayIds = new Set(window.appState.paymentMethods.map(p => p.id));
+                const missingPays = DEFAULT_PAYMENTS.filter(p => !existingPayIds.has(p.id));
+                for (const pay of missingPays) {
                     const payRef = doc(db, 'artifacts', appId, 'public', 'data', 'payments', pay.id);
                     const paySnap = await getDoc(payRef);
                     if (!paySnap.exists()) await setDoc(payRef, pay);
@@ -599,20 +624,9 @@
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'categories'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                if (list.length >= DEFAULT_CATEGORIES.length) {
-                    window.appState.categories = list;
-                } else {
-                    const merged = [...DEFAULT_CATEGORIES];
-                    list.forEach(item => {
-                        const idx = merged.findIndex(m => m.id === item.id);
-                        if (idx !== -1) merged[idx] = item;
-                        else merged.push(item);
-                    });
-                    window.appState.categories = merged;
-                    ensureInitialSeedData();
-                }
+                window.appState.categories = list.length ? list : [...DEFAULT_CATEGORIES];
                 renderStorefront();
-                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+                if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
             }, (err) => {
                 console.error(err);
                 window.appState.categories = [...DEFAULT_CATEGORIES];
@@ -622,20 +636,9 @@
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'services'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                if (list.length >= DEFAULT_SERVICES.length) {
-                    window.appState.services = list;
-                } else {
-                    const merged = [...DEFAULT_SERVICES];
-                    list.forEach(item => {
-                        const idx = merged.findIndex(m => m.id === item.id);
-                        if (idx !== -1) merged[idx] = item;
-                        else merged.push(item);
-                    });
-                    window.appState.services = merged;
-                    ensureInitialSeedData();
-                }
+                window.appState.services = list.length ? list : [...DEFAULT_SERVICES];
                 renderStorefront();
-                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+                if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
             }, (err) => {
                 console.error(err);
                 window.appState.services = [...DEFAULT_SERVICES];
@@ -658,13 +661,19 @@
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
                 list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
                 window.appState.orders = list;
-                if (window.appState.isAdminLoggedIn) renderAdminDashboard();
+                if (window.appState.isAdminLoggedIn && (window.appState.activeAdminTab === 'orders' || window.appState.activeAdminTab === 'clients')) {
+                    renderAdminDashboard();
+                } else if (window.appState.isAdminLoggedIn) {
+                    updateAdminKPIsOnly();
+                }
             }, (err) => console.error(err));
 
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'clients'), (snap) => {
-                const map = {};
-                snap.forEach(d => { map[d.id] = { id: d.id, ...d.data() }; });
-                window.appState.clientProfiles = map;
+                const profiles = {};
+                snap.forEach(d => {
+                    profiles[d.id] = { id: d.id, ...d.data() };
+                });
+                window.appState.clientProfiles = profiles;
                 if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'clients') {
                     renderAdminDashboard();
                 }
@@ -859,8 +868,8 @@
 
             grid.innerHTML = filtered.map(srv => {
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-                const priceLabel = srv.priceType === 'fixed' ? `Rs. ${Number(srv.price || 0).toLocaleString()}` : 'On Request / Quote';
-                const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700';
+                const priceLabel = srv.priceType === 'fixed' ? `Rs. ${Number(srv.price || 0).toLocaleString()}` : 'Just Quotation (Rate on Request)';
+                const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700 text-xs';
 
                 return `
                     <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md hover:border-amber-400/70 transition flex flex-col justify-between">
@@ -892,7 +901,7 @@
             const srv = window.appState.services.find(s => s.id === serviceId);
             if (!srv) return;
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            const priceLabel = srv.priceType === 'fixed' ? `Rs. ${Number(srv.price || 0).toLocaleString()}` : 'On Request / Custom Quotation';
+            const priceLabel = srv.priceType === 'fixed' ? `Rs. ${Number(srv.price || 0).toLocaleString()}` : 'Just Quotation (Rate will be quoted by Admin)';
 
             openModal(`
                 <div class="p-6 space-y-4">
@@ -987,10 +996,13 @@
             const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
             const fixedSubtotal = cart.reduce((acc, item) => acc + (item.priceType === 'fixed' ? item.price * item.qty : 0), 0);
             const hasQuoteItems = cart.some(item => item.priceType !== 'fixed');
+            const hasFixedItems = cart.some(item => item.priceType === 'fixed');
 
             document.getElementById('cart-badge').textContent = totalQty;
             document.getElementById('mobile-cart-count').textContent = totalQty;
-            document.getElementById('mobile-cart-total').textContent = hasQuoteItems ? `Rs. ${fixedSubtotal} + Quote` : `Rs. ${fixedSubtotal}`;
+            document.getElementById('mobile-cart-total').textContent = hasQuoteItems
+                ? (fixedSubtotal > 0 ? `Rs. ${fixedSubtotal} + Quotation` : 'Quotation Request')
+                : `Rs. ${fixedSubtotal}`;
 
             const mobileBar = document.getElementById('mobile-cart-bar');
             if (totalQty > 0) mobileBar.classList.remove('hidden');
@@ -1021,7 +1033,7 @@
                         <span class="text-[10px] font-bold uppercase text-amber-600">${item.categoryName}</span>
                         <h5 class="font-bold text-xs sm:text-sm text-slate-900">${item.title} <span class="text-slate-500">x${item.qty}</span></h5>
                         <p class="text-xs font-semibold ${item.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
-                            ${item.priceType === 'fixed' ? `Rs. ${(item.price * item.qty).toLocaleString()}` : 'Rate on Request / Quote'}
+                            ${item.priceType === 'fixed' ? `Rs. ${(item.price * item.qty).toLocaleString()}` : 'Just Quotation (Rate on Request)'}
                         </p>
                         ${item.itemNote ? `<p class="text-[11px] text-slate-500 bg-white px-2 py-1 rounded-lg border border-slate-200">Note: ${item.itemNote}</p>` : ''}
                     </div>
@@ -1031,18 +1043,46 @@
                 </div>
             `).join('');
 
-            document.getElementById('cart-subtotal').textContent = `Rs. ${fixedSubtotal.toLocaleString()}`;
+            document.getElementById('cart-subtotal').textContent = fixedSubtotal > 0
+                ? `Rs. ${fixedSubtotal.toLocaleString()}${hasQuoteItems ? ' + Quotation Items' : ''}`
+                : 'Just Quotation (Rate on Request)';
+
             const quoteNotice = document.getElementById('quote-items-notice');
             if (hasQuoteItems) quoteNotice.classList.remove('hidden');
             else quoteNotice.classList.add('hidden');
 
+            const modeSelect = document.getElementById('request-mode-select');
+            if (modeSelect && !modeSelect.dataset.userTouched) {
+                if (hasQuoteItems && !hasFixedItems) {
+                    modeSelect.value = 'Quotation Only';
+                } else if (hasFixedItems && !hasQuoteItems) {
+                    modeSelect.value = 'Cash on Delivery (COD)';
+                } else {
+                    modeSelect.value = 'Quotation Only';
+                }
+            }
+            updateCheckoutModeUI();
+
             lucide.createIcons();
+        };
+
+        window.updateCheckoutModeUI = function() {
+            const modeSelect = document.getElementById('request-mode-select');
+            if (!modeSelect) return;
+            const mode = modeSelect.value;
+            const quoteBox = document.getElementById('quotation-only-info-box');
+            const codBox = document.getElementById('cod-info-box');
+            const onlineBox = document.getElementById('online-payment-wrapper');
+
+            if (quoteBox) quoteBox.classList.toggle('hidden', mode !== 'Quotation Only');
+            if (codBox) codBox.classList.toggle('hidden', mode !== 'Cash on Delivery (COD)');
+            if (onlineBox) onlineBox.classList.toggle('hidden', mode !== 'Online Payment');
         };
 
         window.populateCheckoutPaymentSelect = function() {
             const select = document.getElementById('payment-method-select');
             if (!select) return;
-            const activeMethods = window.appState.paymentMethods.filter(p => p.active !== false);
+            const activeMethods = window.appState.paymentMethods.filter(p => p.active !== false && p.id !== 'pay-cod');
             select.innerHTML = activeMethods.map(p => `<option value="${p.id}">${p.provider} — ${p.accountTitle}</option>`).join('');
             updateSelectedPaymentDetails();
         };
@@ -1095,6 +1135,7 @@
             const phone = document.getElementById('cust-phone').value.trim().replace(/\s+/g, '');
             const address = document.getElementById('cust-address').value.trim();
             const overallNote = document.getElementById('cust-note').value.trim();
+            const requestMode = document.getElementById('request-mode-select')?.value || 'Quotation Only';
             const payMethodId = document.getElementById('payment-method-select').value;
             const trxId = document.getElementById('payment-trx-id').value.trim();
 
@@ -1116,8 +1157,15 @@
                 const isRepeatCustomer = previousOrders.length > 0;
 
                 const payMethodObj = window.appState.paymentMethods.find(p => p.id === payMethodId);
-                const subtotal = window.appState.cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+                const subtotal = window.appState.cart.reduce((acc, i) => acc + (i.priceType === 'fixed' ? i.price * i.qty : 0), 0);
                 const hasQuoteItems = window.appState.cart.some(i => i.priceType !== 'fixed');
+
+                let paymentSummaryLabel = 'Quotation Requested';
+                if (requestMode === 'Cash on Delivery (COD)') {
+                    paymentSummaryLabel = 'Cash on Delivery (COD)';
+                } else if (requestMode === 'Online Payment') {
+                    paymentSummaryLabel = payMethodObj ? `Online Payment (${payMethodObj.provider})` : 'Online Payment';
+                }
 
                 const orderNumber = 'OH-' + Math.floor(100000 + Math.random() * 900000);
                 const orderPayload = {
@@ -1134,11 +1182,13 @@
                     discount: 0,
                     finalTotal: subtotal,
                     hasQuoteItems,
+                    requestMode,
                     adminQuoteNote: '',
                     status: 'Pending',
-                    paymentMethod: payMethodObj ? `${payMethodObj.provider} (${payMethodObj.accountNumber})` : 'Cash',
-                    paymentTrxId: trxId,
-                    paymentScreenshot: window.appState.pendingPaymentScreenshot || '',
+                    paymentMethod: paymentSummaryLabel,
+                    paymentAccountDetails: requestMode === 'Online Payment' && payMethodObj ? `${payMethodObj.provider} - ${payMethodObj.accountNumber}` : '',
+                    paymentTrxId: requestMode === 'Online Payment' ? trxId : '',
+                    paymentScreenshot: requestMode === 'Online Payment' ? (window.appState.pendingPaymentScreenshot || '') : '',
                     createdAt: new Date().toISOString()
                 };
 
@@ -1182,7 +1232,7 @@
         window.showOrderReceiptModal = function(order) {
             const adminWa = window.appState.adminConfig.whatsappNumber || '923222384288';
             const itemsText = order.items.map((i, idx) =>
-                `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'On Quote'}${i.itemNote ? ` [${i.itemNote}]` : ''}`
+                `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'Just Quotation'}${i.itemNote ? ` [${i.itemNote}]` : ''}`
             ).join('%0A');
 
             const waMessage = `*ONEHUB ORDER RECEIPT*%0A` +
@@ -1193,7 +1243,7 @@
                 `*Selected Services:*%0A${itemsText}%0A%0A` +
                 `*Total Fixed Amount:* Rs. ${order.finalTotal}%0A` +
                 `*Status:* ${order.status}%0A` +
-                `*Payment:* ${order.paymentMethod}${order.paymentTrxId ? ` (Ref: ${order.paymentTrxId})` : ''}%0A` +
+                `*Booking / Payment Mode:* ${order.requestMode || order.paymentMethod}${order.paymentTrxId ? ` (Ref: ${order.paymentTrxId})` : ''}%0A` +
                 `${order.overallNote ? `*Note:* ${order.overallNote}%0A` : ''}` +
                 `%0ABarah-e-karam mera order confirm karein.`;
 
@@ -1213,19 +1263,24 @@
                     <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
                         <div class="flex justify-between"><span class="text-slate-500">Customer:</span><span class="font-bold text-slate-900">${order.customerName}</span></div>
                         <div class="flex justify-between"><span class="text-slate-500">Phone:</span><span class="font-bold text-slate-900">${order.customerPhone}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Payment Mode:</span><span class="font-bold text-slate-900">${order.paymentMethod}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Booking / Payment Mode:</span><span class="font-bold text-indigo-700">${order.requestMode || order.paymentMethod}</span></div>
                         <div class="border-t border-slate-200 pt-2 mt-2 space-y-1">
                             ${order.items.map(i => `
                                 <div class="flex justify-between">
                                     <span>${i.title} x${i.qty}</span>
-                                    <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty) : 'Quote'}</span>
+                                    <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Just Quotation'}</span>
                                 </div>
                             `).join('')}
                         </div>
                         <div class="border-t border-slate-200 pt-2 flex justify-between text-sm font-extrabold text-slate-900">
                             <span>Total Estimate:</span>
-                            <span>Rs. ${order.finalTotal.toLocaleString()} ${order.hasQuoteItems ? '+ Quote' : ''}</span>
+                            <span>${order.finalTotal > 0 ? `Rs. ${order.finalTotal.toLocaleString()}${order.hasQuoteItems ? ' + Quotation' : ''}` : 'Just Quotation'}</span>
                         </div>
+                        ${order.hasQuoteItems || order.requestMode === 'Quotation Only' ? `
+                            <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded-lg mt-2">
+                                Note: These are service quotation items. Final quoted rates will be updated by OneHub Admin.
+                            </p>
+                        ` : ''}
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3">
@@ -1316,14 +1371,19 @@
                     </div>
                     <p class="text-slate-500">${new Date(ord.createdAt).toLocaleString()}</p>
                     <div class="border-t border-slate-200 pt-2 space-y-1">
-                        ${ord.items.map(i => `<div class="flex justify-between"><span>${i.title} x${i.qty}</span><span class="font-bold">Rs. ${(i.price * i.qty).toLocaleString()}</span></div>`).join('')}
+                        ${ord.items.map(i => `<div class="flex justify-between"><span>${i.title} x${i.qty}</span><span class="font-bold">${i.priceType === 'fixed' || i.price > 0 ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Just Quotation'}</span></div>`).join('')}
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-600">
+                        <span>Payment / Mode:</span>
+                        <span class="font-bold text-slate-900">${ord.requestMode || ord.paymentMethod}</span>
                     </div>
                     ${ord.discount > 0 ? `<div class="flex justify-between text-emerald-600 font-bold"><span>Discount:</span><span>- Rs. ${ord.discount}</span></div>` : ''}
                     ${ord.adminQuoteNote ? `<p class="text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg font-medium">Admin Note: ${ord.adminQuoteNote}</p>` : ''}
                     <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-1 border-t border-slate-200">
                         <span>Final Bill Total:</span>
-                        <span>Rs. ${Number(ord.finalTotal).toLocaleString()}</span>
+                        <span>${Number(ord.finalTotal) > 0 ? `Rs. ${Number(ord.finalTotal).toLocaleString()}${ord.hasQuoteItems ? ' + Quotation' : ''}` : 'Just Quotation'}</span>
                     </div>
+                    ${ord.hasQuoteItems || ord.requestMode === 'Quotation Only' ? `<p class="text-[10px] text-amber-700 bg-amber-50 px-2 py-1 rounded-md">These are service quotation rates for your requested services.</p>` : ''}
                     <div class="pt-2 flex flex-wrap justify-end gap-2">
                         <button onclick='reorderPreviousOrder(${JSON.stringify(ord).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">
                             + Reorder Same Items
@@ -1498,15 +1558,24 @@
             renderAdminDashboard();
         };
 
-        window.renderAdminDashboard = function() {
+        window.updateAdminKPIsOnly = function() {
             const orders = window.appState.orders;
             const pendingCount = orders.filter(o => o.status !== 'Completed' && o.status !== 'Cancelled').length;
             const uniquePhones = new Set(orders.map(o => o.normalizedPhone || o.customerPhone));
 
-            document.getElementById('kpi-total-orders').textContent = orders.length;
-            document.getElementById('kpi-pending-orders').textContent = pendingCount;
-            document.getElementById('kpi-clients').textContent = uniquePhones.size;
-            document.getElementById('kpi-services').textContent = window.appState.services.length;
+            const elTotal = document.getElementById('kpi-total-orders');
+            const elPending = document.getElementById('kpi-pending-orders');
+            const elClients = document.getElementById('kpi-clients');
+            const elServices = document.getElementById('kpi-services');
+
+            if (elTotal) elTotal.textContent = orders.length;
+            if (elPending) elPending.textContent = pendingCount;
+            if (elClients) elClients.textContent = uniquePhones.size;
+            if (elServices) elServices.textContent = window.appState.services.length;
+        };
+
+        window.renderAdminDashboard = function() {
+            updateAdminKPIsOnly();
 
             const container = document.getElementById('admin-tab-content');
             const tab = window.appState.activeAdminTab;
@@ -1615,20 +1684,21 @@
                                         ${ord.items.map(i => `
                                             <div class="flex justify-between border-b border-slate-200/60 pb-1">
                                                 <span>${i.title} <span class="text-slate-400">x${i.qty}</span></span>
-                                                <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Quote Needed'}</span>
+                                                <span class="font-bold">${i.priceType === 'fixed' || i.price > 0 ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Just Quotation'}</span>
                                             </div>
                                             ${i.itemNote ? `<p class="text-[10px] text-slate-500 italic">↳ ${i.itemNote}</p>` : ''}
                                         `).join('')}
                                     </div>
 
                                     <div class="bg-slate-50 p-3 rounded-2xl space-y-1.5">
-                                        <p class="font-bold text-slate-700">Payment & Billing:</p>
-                                        <p class="text-slate-600">${ord.paymentMethod}</p>
+                                        <p class="font-bold text-slate-700">Payment & Mode:</p>
+                                        <p class="font-extrabold text-indigo-700">${ord.requestMode || ord.paymentMethod}</p>
+                                        ${ord.paymentAccountDetails ? `<p class="text-[11px] text-slate-500">${ord.paymentAccountDetails}</p>` : ''}
                                         ${ord.paymentTrxId ? `<p class="font-mono text-emerald-700 font-bold">Ref/TID: ${ord.paymentTrxId}</p>` : ''}
                                         ${ord.paymentScreenshot ? `<button onclick="viewScreenshotModal('${ord.paymentScreenshot}')" class="text-indigo-600 underline font-bold">View Payment Screenshot</button>` : ''}
                                         <div class="pt-1 border-t border-slate-200 flex justify-between font-extrabold text-sm text-slate-900">
                                             <span>Final Total:</span>
-                                            <span>Rs. ${Number(ord.finalTotal).toLocaleString()}</span>
+                                            <span>${Number(ord.finalTotal) > 0 ? `Rs. ${Number(ord.finalTotal).toLocaleString()}` : 'Quotation'}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1683,10 +1753,16 @@
         };
 
         window.openQuotationModal = function(order, isEditable = false) {
+            const cleanPaymentMode = order.requestMode || (
+                (order.paymentMethod || '').toLowerCase().includes('cash') ? 'Cash on Delivery (COD)' :
+                (order.paymentMethod || '').toLowerCase().includes('quote') ? 'Quotation Requested' :
+                'Online Payment'
+            );
+
             openModal(`
                 <div class="p-6 space-y-5">
                     <div class="flex items-center justify-between no-print">
-                        <h3 class="font-display font-bold text-lg text-slate-900">${isEditable ? 'Quotation Builder (Set Rates & Discount)' : 'Official Quotation'}</h3>
+                        <h3 class="font-display font-bold text-lg text-slate-900">${isEditable ? 'Quotation Builder (Set Rates & Discount)' : 'Official Quotation / Bill'}</h3>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
 
@@ -1712,9 +1788,9 @@
                                 <p class="text-slate-600">${order.customerAddress}</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-slate-400 font-bold uppercase text-[10px]">Status:</p>
+                                <p class="text-slate-400 font-bold uppercase text-[10px]">Status & Mode:</p>
                                 <p class="font-bold text-amber-700">${order.status}</p>
-                                <p class="text-slate-600 mt-1">${order.paymentMethod}</p>
+                                <p class="font-bold text-indigo-700 mt-1">${cleanPaymentMode}</p>
                             </div>
                         </div>
 
@@ -1738,23 +1814,27 @@
                                         <td class="py-2.5 text-right">
                                             ${isEditable
                                                 ? `<input type="number" data-q-idx="${idx}" value="${item.price}" oninput="recalcQuotationPreview()" class="q-rate-input w-24 text-right px-2 py-1 rounded-lg border border-amber-400 font-bold">`
-                                                : Number(item.price).toLocaleString()}
+                                                : (item.price > 0 ? Number(item.price).toLocaleString() : 'Just Quotation')}
                                         </td>
                                         <td class="py-2.5 text-right font-bold" id="q-row-total-${idx}">
-                                            ${(Number(item.price) * item.qty).toLocaleString()}
+                                            ${item.price > 0 ? (Number(item.price) * item.qty).toLocaleString() : 'Just Quotation'}
                                         </td>
                                     </tr>
                                 `).join('')}
                             </tbody>
                         </table>
 
-                        <div class="pt-2">
+                        <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-xl text-[11px] text-amber-900">
+                            <strong>Quotation Notice:</strong> These are the official service quotation rates for your selected services.
+                        </div>
+
+                        <div class="pt-1">
                             ${isEditable ? `
                                 <label class="block text-[11px] font-bold text-slate-700 mb-1">Optional Quotation Note / Special Terms (Client ko show hoga):</label>
                                 <textarea id="q-admin-note-input" rows="2" placeholder="e.g. Advance 50% required, delivery within 2 days, ya koi bhi optional note..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">${order.adminQuoteNote || ''}</textarea>
                             ` : (order.adminQuoteNote ? `
-                                <div class="bg-amber-50/70 border border-amber-200 p-3 rounded-xl text-xs text-slate-800">
-                                    <span class="font-bold text-amber-800">Note / Terms:</span> ${order.adminQuoteNote}
+                                <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs text-slate-800">
+                                    <span class="font-bold text-slate-900">Additional Note:</span> ${order.adminQuoteNote}
                                 </div>
                             ` : '')}
                         </div>
@@ -1807,10 +1887,10 @@
                 const idx = parseInt(inp.dataset.qIdx);
                 const rate = Math.max(0, parseFloat(inp.value) || 0);
                 ord.items[idx].price = rate;
-                ord.items[idx].priceType = 'fixed';
+                ord.items[idx].priceType = rate > 0 ? 'fixed' : 'quote';
                 const rowTotal = rate * ord.items[idx].qty;
                 subtotal += rowTotal;
-                document.getElementById(`q-row-total-${idx}`).textContent = rowTotal.toLocaleString();
+                document.getElementById(`q-row-total-${idx}`).textContent = rate > 0 ? rowTotal.toLocaleString() : 'Just Quotation';
             });
             const discount = Math.max(0, parseFloat(document.getElementById('q-discount-input').value) || 0);
             const grand = Math.max(0, subtotal - discount);
@@ -2087,7 +2167,7 @@
                                                 <span class="text-[10px] font-bold uppercase text-amber-600">${cat ? cat.name : 'Category'}</span>
                                                 <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${srv.title}</h4>
                                                 <p class="text-xs font-extrabold mt-0.5 ${srv.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
-                                                    ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()}` : 'On Request / Quote'}
+                                                    ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()}` : 'Just Quotation'}
                                                 </p>
                                                 <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${srv.note || ''}</p>
                                             </div>
@@ -2199,7 +2279,7 @@
                                 <label class="block text-xs font-bold mb-1">Rate Type *</label>
                                 <select id="srv-form-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                                     <option value="fixed" ${!srv || srv.priceType === 'fixed' ? 'selected' : ''}>Fixed Price (Rs.)</option>
-                                    <option value="quote" ${srv && srv.priceType === 'quote' ? 'selected' : ''}>On Request / Quote</option>
+                                    <option value="quote" ${srv && srv.priceType === 'quote' ? 'selected' : ''}>Just Quotation</option>
                                 </select>
                             </div>
                             <div>
