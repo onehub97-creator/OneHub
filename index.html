@@ -388,6 +388,7 @@
             cart: [],
             activeCategory: 'all',
             activeAdminTab: 'orders',
+            adminCatalogCategoryFilter: 'all',
             orderStatusFilter: 'All',
             isAdminLoggedIn: false,
             pendingPaymentScreenshot: null
@@ -842,8 +843,14 @@
             const subEl = document.getElementById('active-category-subtitle');
             const badgeEl = document.getElementById('service-count-badge');
 
-            if (titleEl) titleEl.textContent = selectedCatObj ? selectedCatObj.name : 'All Business Services';
-            if (subEl) subEl.textContent = selectedCatObj ? (selectedCatObj.desc || 'Select any service below to book or request quotation') : 'Select any service below, add custom notes, or build your order cart';
+            if (titleEl) {
+                titleEl.textContent = selectedCatObj ? selectedCatObj.name : 'All Business Services';
+            }
+            if (subEl) {
+                subEl.textContent = selectedCatObj
+                    ? (selectedCatObj.desc || 'Select any service below to book or request quotation')
+                    : 'Select any service below, add custom notes, or build your order cart';
+            }
 
             const filtered = window.appState.services.filter(srv => {
                 const matchesCat = activeCat === 'all' || srv.categoryId === activeCat;
@@ -855,7 +862,9 @@
                 return matchesCat && matchesSearch;
             });
 
-            if (badgeEl) badgeEl.textContent = `${filtered.length} Services Available`;
+            if (badgeEl) {
+                badgeEl.textContent = `${filtered.length} Services Available`;
+            }
 
             if (!filtered.length) {
                 grid.innerHTML = `
@@ -868,13 +877,15 @@
 
             grid.innerHTML = filtered.map(srv => {
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-                const priceLabel = srv.priceType === 'fixed' ? `Rs. ${Number(srv.price || 0).toLocaleString()}` : 'Just Quotation (Rate on Request)';
-                const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700 text-xs';
+                const priceLabel = srv.priceType === 'fixed'
+                    ? `Rs. ${Number(srv.price || 0).toLocaleString()}`
+                    : 'Just Quotation';
+                const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700';
 
                 return `
                     <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md hover:border-amber-400/70 transition flex flex-col justify-between">
                         <div>
-                            <div class="relative h-40 bg-slate-900 overflow-hidden">
+                            <div class="relative aspect-[3/2] w-full bg-slate-900 overflow-hidden">
                                 <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
                                     ${cat ? cat.name : 'Service'}
@@ -901,7 +912,9 @@
             const srv = window.appState.services.find(s => s.id === serviceId);
             if (!srv) return;
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            const priceLabel = srv.priceType === 'fixed' ? `Rs. ${Number(srv.price || 0).toLocaleString()}` : 'Just Quotation (Rate will be quoted by Admin)';
+            const priceLabel = srv.priceType === 'fixed'
+                ? `Rs. ${Number(srv.price || 0).toLocaleString()}`
+                : 'Just Quotation (Custom Quote)';
 
             openModal(`
                 <div class="p-6 space-y-4">
@@ -913,7 +926,9 @@
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
 
-                    <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-48 object-cover rounded-2xl border border-slate-200">
+                    <div class="w-full aspect-[3/2] max-h-56 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+                        <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
+                    </div>
 
                     <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                         <span class="text-xs font-semibold text-slate-600">Service Rate:</span>
@@ -967,18 +982,27 @@
         };
 
         window.toggleCartDrawer = function() {
-            const drawer = document.getElementById('cart-drawer');
             const backdrop = document.getElementById('cart-drawer-backdrop');
-            const isOpen = !drawer.classList.contains('translate-x-full');
+            const drawer = document.getElementById('cart-drawer');
+            if (!backdrop || !drawer) return;
 
+            const isOpen = !drawer.classList.contains('translate-x-full');
             if (isOpen) {
                 drawer.classList.add('translate-x-full');
                 backdrop.classList.add('hidden');
             } else {
-                drawer.classList.remove('translate-x-full');
-                backdrop.classList.remove('hidden');
                 updateCartUI();
+                backdrop.classList.remove('hidden');
+                drawer.classList.remove('translate-x-full');
             }
+        };
+
+        window.clearCart = function() {
+            window.appState.cart = [];
+            const modeSel = document.getElementById('request-mode-select');
+            if (modeSel) delete modeSel.dataset.userTouched;
+            updateCartUI();
+            showToast('Cart khali kar diya gaya', 'info');
         };
 
         window.removeCartItem = function(cartItemId) {
@@ -986,122 +1010,136 @@
             updateCartUI();
         };
 
-        window.clearCart = function() {
-            window.appState.cart = [];
+        window.updateCartItemQty = function(cartItemId, delta) {
+            const item = window.appState.cart.find(i => i.cartItemId === cartItemId);
+            if (!item) return;
+            item.qty = Math.max(1, item.qty + delta);
             updateCartUI();
         };
 
         window.updateCartUI = function() {
             const cart = window.appState.cart;
-            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
-            const fixedSubtotal = cart.reduce((acc, item) => acc + (item.priceType === 'fixed' ? item.price * item.qty : 0), 0);
-            const hasQuoteItems = cart.some(item => item.priceType !== 'fixed');
-            const hasFixedItems = cart.some(item => item.priceType === 'fixed');
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            const subtotal = cart.reduce((sum, i) => sum + (i.priceType === 'fixed' ? i.price * i.qty : 0), 0);
+            const hasQuote = cart.some(i => i.priceType !== 'fixed');
 
-            document.getElementById('cart-badge').textContent = totalQty;
-            document.getElementById('mobile-cart-count').textContent = totalQty;
-            document.getElementById('mobile-cart-total').textContent = hasQuoteItems
-                ? (fixedSubtotal > 0 ? `Rs. ${fixedSubtotal} + Quotation` : 'Quotation Request')
-                : `Rs. ${fixedSubtotal}`;
+            const badge = document.getElementById('cart-badge');
+            if (badge) badge.textContent = totalQty;
 
             const mobileBar = document.getElementById('mobile-cart-bar');
-            if (totalQty > 0) mobileBar.classList.remove('hidden');
-            else mobileBar.classList.add('hidden');
+            const mobileCount = document.getElementById('mobile-cart-count');
+            const mobileTotal = document.getElementById('mobile-cart-total');
+            if (mobileBar) {
+                if (totalQty > 0) {
+                    mobileBar.classList.remove('hidden');
+                    if (mobileCount) mobileCount.textContent = totalQty;
+                    if (mobileTotal) mobileTotal.textContent = subtotal > 0 ? `Rs. ${subtotal.toLocaleString()}` : 'Quotation';
+                } else {
+                    mobileBar.classList.add('hidden');
+                }
+            }
 
-            const container = document.getElementById('cart-items-container');
-            const checkoutSection = document.getElementById('checkout-form-section');
-            const footer = document.getElementById('cart-drawer-footer');
+            const itemsContainer = document.getElementById('cart-items-container');
+            const formSection = document.getElementById('checkout-form-section');
+            const footerSection = document.getElementById('cart-drawer-footer');
+
+            if (!itemsContainer) return;
 
             if (!cart.length) {
-                container.innerHTML = `
-                    <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
-                        <p class="text-sm font-semibold text-slate-600">Aapka cart abhi khali hai</p>
-                        <p class="text-xs text-slate-400 mt-1">Kisi bhi category se service select karke add karein</p>
+                itemsContainer.innerHTML = `
+                    <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-500">
+                        Aapka cart abhi khali hai. Kisi bhi service par "+ Add / Book" click karein.
                     </div>
                 `;
-                checkoutSection.classList.add('hidden');
-                footer.classList.add('hidden');
+                if (formSection) formSection.classList.add('hidden');
+                if (footerSection) footerSection.classList.add('hidden');
                 return;
             }
 
-            checkoutSection.classList.remove('hidden');
-            footer.classList.remove('hidden');
-
-            container.innerHTML = cart.map(item => `
-                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 flex items-start justify-between gap-3">
-                    <div class="space-y-1">
-                        <span class="text-[10px] font-bold uppercase text-amber-600">${item.categoryName}</span>
-                        <h5 class="font-bold text-xs sm:text-sm text-slate-900">${item.title} <span class="text-slate-500">x${item.qty}</span></h5>
-                        <p class="text-xs font-semibold ${item.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
-                            ${item.priceType === 'fixed' ? `Rs. ${(item.price * item.qty).toLocaleString()}` : 'Just Quotation (Rate on Request)'}
-                        </p>
-                        ${item.itemNote ? `<p class="text-[11px] text-slate-500 bg-white px-2 py-1 rounded-lg border border-slate-200">Note: ${item.itemNote}</p>` : ''}
+            itemsContainer.innerHTML = cart.map(item => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-amber-600">${item.categoryName}</span>
+                            <h5 class="font-bold text-xs text-slate-900">${item.title}</h5>
+                            ${item.itemNote ? `<p class="text-[11px] text-slate-500 mt-0.5">Note: ${item.itemNote}</p>` : ''}
+                        </div>
+                        <button onclick="removeCartItem('${item.cartItemId}')" class="text-rose-500 hover:bg-rose-100 p-1 rounded-lg text-xs font-bold">✕</button>
                     </div>
-                    <button onclick="removeCartItem('${item.cartItemId}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
+                    <div class="flex items-center justify-between pt-1">
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateCartItemQty('${item.cartItemId}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs">-</button>
+                            <span class="text-xs font-extrabold">${item.qty}</span>
+                            <button onclick="updateCartItemQty('${item.cartItemId}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs">+</button>
+                        </div>
+                        <span class="font-extrabold text-xs ${item.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700'}">
+                            ${item.priceType === 'fixed' ? `Rs. ${(item.price * item.qty).toLocaleString()}` : 'Just Quotation'}
+                        </span>
+                    </div>
                 </div>
             `).join('');
 
-            document.getElementById('cart-subtotal').textContent = fixedSubtotal > 0
-                ? `Rs. ${fixedSubtotal.toLocaleString()}${hasQuoteItems ? ' + Quotation Items' : ''}`
-                : 'Just Quotation (Rate on Request)';
+            if (formSection) formSection.classList.remove('hidden');
+            if (footerSection) footerSection.classList.remove('hidden');
+
+            const subtotalEl = document.getElementById('cart-subtotal');
+            if (subtotalEl) subtotalEl.textContent = `Rs. ${subtotal.toLocaleString()}`;
 
             const quoteNotice = document.getElementById('quote-items-notice');
-            if (hasQuoteItems) quoteNotice.classList.remove('hidden');
-            else quoteNotice.classList.add('hidden');
+            if (quoteNotice) {
+                if (hasQuote) quoteNotice.classList.remove('hidden');
+                else quoteNotice.classList.add('hidden');
+            }
 
-            const modeSelect = document.getElementById('request-mode-select');
-            if (modeSelect && !modeSelect.dataset.userTouched) {
-                if (hasQuoteItems && !hasFixedItems) {
-                    modeSelect.value = 'Quotation Only';
-                } else if (hasFixedItems && !hasQuoteItems) {
-                    modeSelect.value = 'Cash on Delivery (COD)';
-                } else {
-                    modeSelect.value = 'Quotation Only';
-                }
+            const modeSel = document.getElementById('request-mode-select');
+            if (modeSel && !modeSel.dataset.userTouched) {
+                modeSel.value = hasQuote ? 'Quotation Only' : 'Cash on Delivery (COD)';
             }
             updateCheckoutModeUI();
-
             lucide.createIcons();
         };
 
         window.updateCheckoutModeUI = function() {
-            const modeSelect = document.getElementById('request-mode-select');
-            if (!modeSelect) return;
-            const mode = modeSelect.value;
+            const mode = document.getElementById('request-mode-select')?.value || 'Quotation Only';
             const quoteBox = document.getElementById('quotation-only-info-box');
             const codBox = document.getElementById('cod-info-box');
-            const onlineBox = document.getElementById('online-payment-wrapper');
+            const onlineWrap = document.getElementById('online-payment-wrapper');
 
             if (quoteBox) quoteBox.classList.toggle('hidden', mode !== 'Quotation Only');
             if (codBox) codBox.classList.toggle('hidden', mode !== 'Cash on Delivery (COD)');
-            if (onlineBox) onlineBox.classList.toggle('hidden', mode !== 'Online Payment');
+            if (onlineWrap) onlineWrap.classList.toggle('hidden', mode !== 'Online Payment');
+
+            if (mode === 'Online Payment') {
+                populateCheckoutPaymentSelect();
+            }
         };
 
-        window.populateCheckoutPaymentSelect = function() {
-            const select = document.getElementById('payment-method-select');
-            if (!select) return;
-            const activeMethods = window.appState.paymentMethods.filter(p => p.active !== false && p.id !== 'pay-cod');
-            select.innerHTML = activeMethods.map(p => `<option value="${p.id}">${p.provider} — ${p.accountTitle}</option>`).join('');
+        function populateCheckoutPaymentSelect() {
+            const sel = document.getElementById('payment-method-select');
+            if (!sel) return;
+            const onlineAccounts = window.appState.paymentMethods.filter(p =>
+                p.active !== false && !String(p.provider || '').toLowerCase().includes('cash on delivery')
+            );
+            sel.innerHTML = onlineAccounts.map(p =>
+                `<option value="${p.id}">${p.provider} — ${p.accountNumber}</option>`
+            ).join('');
             updateSelectedPaymentDetails();
-        };
+        }
 
         window.updateSelectedPaymentDetails = function() {
-            const select = document.getElementById('payment-method-select');
+            const sel = document.getElementById('payment-method-select');
             const box = document.getElementById('payment-account-box');
-            if (!select || !box) return;
-            const method = window.appState.paymentMethods.find(p => p.id === select.value);
-            if (!method) return;
-
+            if (!sel || !box) return;
+            const pay = window.appState.paymentMethods.find(p => p.id === sel.value);
+            if (!pay) {
+                box.innerHTML = `<p class="text-slate-600">Select an account above.</p>`;
+                return;
+            }
             box.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="font-bold text-slate-900">${method.provider}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-amber-200/70 text-amber-900 font-bold text-[10px]">Official Account</span>
-                </div>
-                <p class="text-slate-700"><strong>Account Title:</strong> ${method.accountTitle}</p>
-                <p class="text-slate-900 font-mono font-bold text-sm"><strong>Number / IBAN:</strong> ${method.accountNumber}</p>
-                <p class="text-slate-600 text-[11px] pt-1">${method.instructions || ''}</p>
+                <p class="font-bold text-slate-900">${pay.provider}</p>
+                <p class="text-slate-700">Title: <strong>${pay.accountTitle}</strong></p>
+                <p class="font-mono font-extrabold text-sm text-amber-800">${pay.accountNumber}</p>
+                <p class="text-slate-600 mt-1">${pay.instructions || ''}</p>
             `;
         };
 
@@ -1110,24 +1148,361 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
+                window.appState.pendingPaymentScreenshot = e.target.result;
+                const prev = document.getElementById('payment-screenshot-preview');
+                if (prev) {
+                    prev.src = e.target.result;
+                    prev.classList.remove('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.setAdminCatalogCategory = function(catId) {
+            window.appState.adminCatalogCategoryFilter = catId || 'all';
+            renderAdminDashboard();
+        };
+
+        function renderAdminCatalogTab(container) {
+            const selectedCatFilter = window.appState.adminCatalogCategoryFilter || 'all';
+            const selectedCatObj = window.appState.categories.find(c => c.id === selectedCatFilter);
+            const filteredServices = selectedCatFilter === 'all'
+                ? window.appState.services
+                : window.appState.services.filter(s => s.categoryId === selectedCatFilter);
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h2 class="font-display font-bold text-lg text-slate-900">Business Categories (${window.appState.categories.length})</h2>
+                                <p class="text-xs text-slate-500">Kisi bhi category par click karein uski services kholne ke liye, ya Edit / Delete karein</p>
+                            </div>
+                            <button onclick="openCategoryFormModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs flex items-center gap-1.5 transition self-start sm:self-auto">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Add Category
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div onclick="setAdminCatalogCategory('all')" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between gap-2 ${selectedCatFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 hover:bg-amber-50/60 border-slate-200 text-slate-900'}">
+                                <div>
+                                    <p class="font-bold text-xs">All Business Categories</p>
+                                    <p class="text-[10px] ${selectedCatFilter === 'all' ? 'text-amber-400' : 'text-slate-500'}">Show all ${window.appState.services.length} services</p>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${selectedCatFilter === 'all' ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 text-slate-700'}">ALL</span>
+                            </div>
+
+                            ${window.appState.categories.map(cat => {
+                                const isSelected = selectedCatFilter === cat.id;
+                                const srvCount = window.appState.services.filter(s => s.categoryId === cat.id).length;
+                                return `
+                                <div onclick="setAdminCatalogCategory('${cat.id}')" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between gap-2 ${isSelected ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/40' : 'bg-slate-50 hover:bg-amber-50/40 border-slate-200'}">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1.5">
+                                            <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
+                                            <span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">${srvCount}</span>
+                                        </div>
+                                        <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${cat.desc || 'Click to view services'}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                                        <button onclick="openCategoryFormModal('${cat.id}')" class="p-1.5 text-slate-700 hover:bg-amber-200/70 rounded-lg" title="Edit Category">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button onclick="deleteCategory('${cat.id}')" class="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg" title="Delete Category">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="font-display font-bold text-lg text-slate-900">
+                                        ${selectedCatObj ? `${selectedCatObj.name} — Services (${filteredServices.length})` : `All Services, Rates & Pictures (${filteredServices.length})`}
+                                    </h2>
+                                    ${selectedCatObj ? `<button onclick="setAdminCatalogCategory('all')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">Show All</button>` : ''}
+                                </div>
+                                <p class="text-xs text-slate-500">Kisi bhi service ki pic change karein (auto 3:2 uniform fit), rate edit karein, ya nayi service add karein</p>
+                            </div>
+                            <button onclick="openServiceFormModal(null, '${selectedCatFilter !== 'all' ? selectedCatFilter : ''}')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs self-start sm:self-auto">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Service
+                            </button>
+                        </div>
+
+                        ${!filteredServices.length ? `
+                            <div class="p-10 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2">
+                                <p class="text-sm font-bold text-slate-700">Is category mein abhi koi service nahi hai</p>
+                                <button onclick="openServiceFormModal(null, '${selectedCatFilter !== 'all' ? selectedCatFilter : ''}')" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">
+                                    + Pehli Service Add Karein
+                                </button>
+                            </div>
+                        ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${filteredServices.map(srv => {
+                                const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                                return `
+                                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+                                        <div class="flex items-start gap-3">
+                                            <img src="${srv.image}" class="w-24 h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-900">
+                                            <div class="min-w-0 flex-1">
+                                                <span class="text-[10px] font-bold uppercase text-amber-600">${cat ? cat.name : 'Category'}</span>
+                                                <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${srv.title}</h4>
+                                                <p class="text-xs font-extrabold mt-0.5 ${srv.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
+                                                    ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()}` : 'Just Quotation'}
+                                                </p>
+                                                <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${srv.note || ''}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center justify-end gap-2 border-t border-slate-200 pt-2">
+                                            <button onclick="openServiceFormModal('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-amber-500 hover:text-slate-950 font-bold text-xs transition">
+                                                Edit Rate / Pic
+                                            </button>
+                                            <button onclick="deleteService('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs">
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.openCategoryFormModal = function(catId = null) {
+            const cat = catId ? window.appState.categories.find(c => c.id === catId) : null;
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-lg">${cat ? 'Edit Business Category' : 'Add New Business Category'}</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Category Name *</label>
+                            <input type="text" id="new-cat-name" value="${cat ? cat.name : ''}" placeholder="e.g. Solar Energy / Catering" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Short Description</label>
+                            <input type="text" id="new-cat-desc" value="${cat ? (cat.desc || '') : ''}" placeholder="Category ki mukhtasar detail" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveNewCategory('${cat ? cat.id : ''}')" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
+                            ${cat ? 'Update Category' : 'Save Category'}
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveNewCategory = async function(existingCatId = '') {
+            const name = document.getElementById('new-cat-name').value.trim();
+            const desc = document.getElementById('new-cat-desc').value.trim();
+            if (!name) {
+                showToast('Category ka naam likhna zaroori hai!', 'error');
+                return;
+            }
+
+            const existingObj = existingCatId ? window.appState.categories.find(c => c.id === existingCatId) : null;
+            const catId = existingCatId || ('cat-' + Date.now());
+            const catData = {
+                id: catId,
+                name,
+                desc: desc || 'Professional services division',
+                icon: existingObj?.icon || 'briefcase',
+                color: existingObj?.color || 'from-amber-500 to-slate-900'
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId), catData, { merge: true });
+            } else {
+                const idx = window.appState.categories.findIndex(c => c.id === catId);
+                if (idx !== -1) window.appState.categories[idx] = catData;
+                else window.appState.categories.push(catData);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast(existingCatId ? 'Category update ho gayi!' : 'Nayi category add ho gayi!', 'success');
+        };
+
+        window.deleteCategory = async function(catId) {
+            if (window.appState.adminCatalogCategoryFilter === catId) {
+                window.appState.adminCatalogCategoryFilter = 'all';
+            }
+            if (useCloudStorage && currentUser && db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId));
+            } else {
+                window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            showToast('Category delete ho gayi', 'info');
+        };
+
+        window.openServiceFormModal = function(serviceId = null, preselectedCatId = '') {
+            const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
+            const defaultCatId = srv ? srv.categoryId : (preselectedCatId || (window.appState.categories[0]?.id || ''));
+            window.tempServiceImage = srv ? srv.image : getUnsplashPlaceholder('New Service', '0f172a');
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-lg">${srv ? 'Edit Service / Rate / Picture' : 'Add New Service'}</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Business Category *</label>
+                            <select id="srv-form-cat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                ${window.appState.categories.map(c => `<option value="${c.id}" ${defaultCatId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Service Title *</label>
+                            <input type="text" id="srv-form-title" value="${srv ? srv.title : ''}" placeholder="Service ka naam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Rate Type *</label>
+                                <select id="srv-form-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                    <option value="fixed" ${!srv || srv.priceType === 'fixed' ? 'selected' : ''}>Fixed Price (Rs.)</option>
+                                    <option value="quote" ${srv && srv.priceType === 'quote' ? 'selected' : ''}>Just Quotation</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1">Price (Rs.)</label>
+                                <input type="number" id="srv-form-price" value="${srv ? srv.price : 1}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Service Note / Description</label>
+                            <textarea id="srv-form-note" rows="2" placeholder="Rate details, terms ya service description..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${srv ? (srv.note || '') : ''}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Upload Picture (Camera / AI / HD — Auto 3:2 Center-Crop Fit)</label>
+                            <input type="file" accept="image/*" onchange="handleServiceImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white">
+                            <p class="text-[10px] text-slate-500 mt-1">Koi bhi resolution (HD/4K/Mobile) upload karein — system khud 600x400 uniform card size mein auto-fit & crop kar dega.</p>
+                            <div class="mt-2 w-full aspect-[3/2] max-h-48 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+                                <img id="srv-form-img-preview" src="${window.tempServiceImage}" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveServiceForm('${srv ? srv.id : ''}')" class="px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
+                            Save Service
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.handleServiceImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
+                    const targetW = 600;
+                    const targetH = 400;
+                    const targetRatio = targetW / targetH;
+                    const srcRatio = img.width / img.height;
+
+                    let cropW = img.width;
+                    let cropH = img.height;
+                    let cropX = 0;
+                    let cropY = 0;
+
+                    if (srcRatio > targetRatio) {
+                        cropW = img.height * targetRatio;
+                        cropX = (img.width - cropW) / 2;
+                    } else if (srcRatio < targetRatio) {
+                        cropH = img.width / targetRatio;
+                        cropY = (img.height - cropH) * 0.35;
+                    }
+
                     const canvas = document.createElement('canvas');
-                    const maxW = 600;
-                    const scale = Math.min(1, maxW / img.width);
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
+                    canvas.width = targetW;
+                    canvas.height = targetH;
                     const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-                    window.appState.pendingPaymentScreenshot = dataUrl;
-                    const prev = document.getElementById('payment-screenshot-preview');
-                    prev.src = dataUrl;
-                    prev.classList.remove('hidden');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
+
+                    const compressed = canvas.toDataURL('image/jpeg', 0.82);
+                    window.tempServiceImage = compressed;
+                    const prevEl = document.getElementById('srv-form-img-preview');
+                    if (prevEl) prevEl.src = compressed;
+                    showToast('Picture auto-crop & uniform 3:2 size mein fit ho gayi!', 'success');
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
+        };
+
+        window.saveServiceForm = async function(existingId) {
+            const categoryId = document.getElementById('srv-form-cat').value;
+            const title = document.getElementById('srv-form-title').value.trim();
+            const priceType = document.getElementById('srv-form-type').value;
+            const price = parseFloat(document.getElementById('srv-form-price').value) || 0;
+            const note = document.getElementById('srv-form-note').value.trim();
+
+            if (!title) {
+                showToast('Service ka naam likhna zaroori hai!', 'error');
+                return;
+            }
+
+            const srvId = existingId || ('srv-' + Date.now());
+            const payload = {
+                id: srvId,
+                categoryId,
+                title,
+                priceType,
+                price: priceType === 'fixed' ? price : 0,
+                note,
+                image: window.tempServiceImage
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId), payload);
+            } else {
+                const idx = window.appState.services.findIndex(s => s.id === srvId);
+                if (idx !== -1) window.appState.services[idx] = payload;
+                else window.appState.services.unshift(payload);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+
+            closeModal();
+            showToast('Service details save ho gayi!', 'success');
+        };
+
+        window.deleteService = async function(srvId) {
+            if (useCloudStorage && currentUser && db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId));
+            } else {
+                window.appState.services = window.appState.services.filter(s => s.id !== srvId);
+                persistLocalState();
+                renderAdminDashboard();
+            }
+            showToast('Service delete kar di gayi', 'info');
         };
 
         window.submitCustomerOrder = async function() {
@@ -2114,271 +2489,6 @@
 
             closeModal();
             showToast('Client record aur note update ho gaya!', 'success');
-        };
-
-        function renderAdminCatalogTab(container) {
-            container.innerHTML = `
-                <div class="space-y-6">
-                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h2 class="font-display font-bold text-lg text-slate-900">Business Categories (${window.appState.categories.length})</h2>
-                                <p class="text-xs text-slate-500">Nayi category add karein ya purani delete karein</p>
-                            </div>
-                            <button onclick="openCategoryFormModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
-                                <i data-lucide="plus" class="w-4 h-4"></i> Add Category
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                            ${window.appState.categories.map(cat => `
-                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                                    <div>
-                                        <p class="font-bold text-xs text-slate-900">${cat.name}</p>
-                                        <p class="text-[10px] text-slate-500 line-clamp-1">${cat.desc}</p>
-                                    </div>
-                                    <button onclick="deleteCategory('${cat.id}')" class="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg" title="Delete Category">
-                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    </button>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <h2 class="font-display font-bold text-lg text-slate-900">Services, Rates & Pictures (${window.appState.services.length})</h2>
-                                <p class="text-xs text-slate-500">Kisi bhi service ki pic change karein, rate Rs. 1 se edit karein, ya nayi service add karein</p>
-                            </div>
-                            <button onclick="openServiceFormModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs">
-                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Service
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            ${window.appState.services.map(srv => {
-                                const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-                                return `
-                                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
-                                        <div class="flex items-start gap-3">
-                                            <img src="${srv.image}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0">
-                                            <div class="min-w-0 flex-1">
-                                                <span class="text-[10px] font-bold uppercase text-amber-600">${cat ? cat.name : 'Category'}</span>
-                                                <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${srv.title}</h4>
-                                                <p class="text-xs font-extrabold mt-0.5 ${srv.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
-                                                    ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()}` : 'Just Quotation'}
-                                                </p>
-                                                <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${srv.note || ''}</p>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex items-center justify-end gap-2 border-t border-slate-200 pt-2">
-                                            <button onclick="openServiceFormModal('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-amber-500 hover:text-slate-950 font-bold text-xs transition">
-                                                Edit Rate / Pic
-                                            </button>
-                                            <button onclick="deleteService('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs">
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        window.openCategoryFormModal = function() {
-            openModal(`
-                <div class="p-6 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-display font-bold text-lg">Add New Business Category</h3>
-                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
-                    </div>
-                    <div class="space-y-3">
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Category Name *</label>
-                            <input type="text" id="new-cat-name" placeholder="e.g. Solar Energy / Catering" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Short Description</label>
-                            <input type="text" id="new-cat-desc" placeholder="Category ki mukhtasar detail" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-                        </div>
-                    </div>
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-                        <button onclick="saveNewCategory()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save Category</button>
-                    </div>
-                </div>
-            `);
-        };
-
-        window.saveNewCategory = async function() {
-            const name = document.getElementById('new-cat-name').value.trim();
-            const desc = document.getElementById('new-cat-desc').value.trim();
-            if (!name) return;
-
-            const newCat = {
-                id: 'cat-' + Date.now(),
-                name,
-                desc: desc || 'Professional services division',
-                icon: 'briefcase',
-                color: 'from-amber-500 to-slate-900'
-            };
-
-            if (useCloudStorage && currentUser && db) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', newCat.id), newCat);
-            } else {
-                window.appState.categories.push(newCat);
-                persistLocalState();
-                renderAdminDashboard();
-            }
-            closeModal();
-            showToast('Nayi category add ho gayi!', 'success');
-        };
-
-        window.deleteCategory = async function(catId) {
-            if (useCloudStorage && currentUser && db) {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId));
-            } else {
-                window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
-                persistLocalState();
-                renderAdminDashboard();
-            }
-            showToast('Category delete ho gayi', 'info');
-        };
-
-        window.openServiceFormModal = function(serviceId = null) {
-            const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
-            window.tempServiceImage = srv ? srv.image : getUnsplashPlaceholder('New Service', '0f172a');
-
-            openModal(`
-                <div class="p-6 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-display font-bold text-lg">${srv ? 'Edit Service / Rate / Picture' : 'Add New Service'}</h3>
-                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
-                    </div>
-
-                    <div class="space-y-3">
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Business Category *</label>
-                            <select id="srv-form-cat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-                                ${window.appState.categories.map(c => `<option value="${c.id}" ${srv && srv.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Service Title *</label>
-                            <input type="text" id="srv-form-title" value="${srv ? srv.title : ''}" placeholder="Service ka naam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold mb-1">Rate Type *</label>
-                                <select id="srv-form-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-                                    <option value="fixed" ${!srv || srv.priceType === 'fixed' ? 'selected' : ''}>Fixed Price (Rs.)</option>
-                                    <option value="quote" ${srv && srv.priceType === 'quote' ? 'selected' : ''}>Just Quotation</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold mb-1">Price (Rs.)</label>
-                                <input type="number" id="srv-form-price" value="${srv ? srv.price : 1}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Service Note / Description</label>
-                            <textarea id="srv-form-note" rows="2" placeholder="Rate details, terms ya service description..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${srv ? (srv.note || '') : ''}</textarea>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Upload Picture (Mobile/PC se select karein)</label>
-                            <input type="file" accept="image/*" onchange="handleServiceImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white">
-                            <img id="srv-form-img-preview" src="${window.tempServiceImage}" class="mt-2 h-28 w-full object-cover rounded-2xl border border-slate-200">
-                        </div>
-                    </div>
-
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-                        <button onclick="saveServiceForm('${srv ? srv.id : ''}')" class="px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
-                            Save Service
-                        </button>
-                    </div>
-                </div>
-            `);
-        };
-
-        window.handleServiceImageUpload = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxW = 600;
-                    const scale = Math.min(1, maxW / img.width);
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.7);
-                    window.tempServiceImage = compressed;
-                    document.getElementById('srv-form-img-preview').src = compressed;
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        };
-
-        window.saveServiceForm = async function(existingId) {
-            const categoryId = document.getElementById('srv-form-cat').value;
-            const title = document.getElementById('srv-form-title').value.trim();
-            const priceType = document.getElementById('srv-form-type').value;
-            const price = parseFloat(document.getElementById('srv-form-price').value) || 0;
-            const note = document.getElementById('srv-form-note').value.trim();
-
-            if (!title) {
-                showToast('Service ka naam likhna zaroori hai!', 'error');
-                return;
-            }
-
-            const srvId = existingId || ('srv-' + Date.now());
-            const payload = {
-                id: srvId,
-                categoryId,
-                title,
-                priceType,
-                price: priceType === 'fixed' ? price : 0,
-                note,
-                image: window.tempServiceImage
-            };
-
-            if (useCloudStorage && currentUser && db) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId), payload);
-            } else {
-                const idx = window.appState.services.findIndex(s => s.id === srvId);
-                if (idx !== -1) window.appState.services[idx] = payload;
-                else window.appState.services.unshift(payload);
-                persistLocalState();
-                renderAdminDashboard();
-            }
-
-            closeModal();
-            showToast('Service details save ho gayi!', 'success');
-        };
-
-        window.deleteService = async function(srvId) {
-            if (useCloudStorage && currentUser && db) {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId));
-            } else {
-                window.appState.services = window.appState.services.filter(s => s.id !== srvId);
-                persistLocalState();
-                renderAdminDashboard();
-            }
-            showToast('Service delete kar di gayi', 'info');
         };
 
         function renderAdminPaymentsTab(container) {
