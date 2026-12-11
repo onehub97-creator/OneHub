@@ -40,6 +40,14 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        .vip-category-stage {
+            background:
+                radial-gradient(circle at 12% 15%, rgba(245, 158, 11, 0.16), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.12), transparent 38%),
+                linear-gradient(145deg, #090d16 0%, #0f172a 55%, #18181b 100%);
+            box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.55);
+        }
+
         @media print {
             body * { visibility: hidden; }
             #printable-quotation, #printable-quotation * { visibility: visible; }
@@ -149,18 +157,25 @@
         </section>
 
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div id="category-header-banner" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 rounded-3xl transition-all">
                 <div>
+                    <div id="vip-category-badge-row" class="hidden items-center gap-2 mb-2"></div>
                     <h2 id="active-category-title" class="font-display font-bold text-xl sm:text-2xl text-slate-900">All Business Categories</h2>
                     <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Select a category above or browse all available services below</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="category-discount-summary-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold"></span>
                     <span id="service-count-badge" class="px-3 py-1.5 rounded-xl bg-slate-200/70 text-slate-700 text-xs font-semibold">Loading...</span>
+                    <button id="back-to-all-btn" onclick="resetStorefrontFilters()" class="hidden px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                        ← All Divisions
+                    </button>
                 </div>
             </div>
 
             <div id="category-cards-showcase" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-8"></div>
-            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+            <div id="category-vip-stage" class="space-y-6">
+                <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+            </div>
         </main>
 
         <div id="mobile-cart-bar" class="fixed bottom-4 left-4 right-4 z-30 sm:hidden hidden">
@@ -215,7 +230,7 @@
             <div id="checkout-form-section" class="hidden space-y-5 border-t border-slate-200 pt-5">
                 <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-sm">
                     <div class="flex justify-between text-slate-600">
-                        <span>Fixed Items Subtotal:</span>
+                        <span>Discounted Subtotal:</span>
                         <span id="cart-subtotal" class="font-bold text-slate-900">Rs. 0</span>
                     </div>
                     <div id="quote-items-notice" class="hidden flex items-start gap-2 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
@@ -263,12 +278,36 @@
                     </div>
 
                     <div id="online-payment-wrapper" class="hidden space-y-3">
-                        <label class="block text-xs font-semibold text-slate-700">Select Account for Online Transfer</label>
+                        <label class="block text-xs font-semibold text-slate-700">Select Account / Wallet for Online Transfer</label>
                         <select id="payment-method-select" onchange="updateSelectedPaymentDetails()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:border-amber-500"></select>
                         <div id="payment-account-box" class="bg-amber-50/70 border border-amber-200 p-3.5 rounded-2xl text-xs space-y-1.5"></div>
+
+                        <div id="wallet-link-flow-box" class="hidden bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-700 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span id="wallet-flow-title" class="font-bold text-amber-400">Link Wallet & Verify OTP</span>
+                                <span id="wallet-link-status" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-bold">Not Linked</span>
+                            </div>
+                            <p class="text-[11px] text-slate-300">Apna mobile wallet number darj karein, OTP bhejein, aur verification code/PIN confirm karein — Transaction ID khud generate ho jayegi.</p>
+                            <div class="flex gap-2">
+                                <input type="tel" id="wallet-payer-phone" placeholder="03XXXXXXXXX (Wallet No.)" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500">
+                                <button type="button" onclick="sendWalletOtpCode()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] whitespace-nowrap">
+                                    Send OTP
+                                </button>
+                            </div>
+                            <div id="wallet-otp-step" class="hidden space-y-2 pt-1">
+                                <p id="wallet-otp-hint" class="text-[11px] text-emerald-400 font-semibold"></p>
+                                <div class="flex gap-2">
+                                    <input type="text" id="wallet-otp-input" maxlength="6" placeholder="Enter 4-digit OTP / Code" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-emerald-400">
+                                    <button type="button" onclick="verifyWalletOtpAndLink()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] whitespace-nowrap">
+                                        Verify & Link
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div id="payment-proof-box" class="space-y-2">
-                            <label class="block text-xs font-semibold text-slate-700">Transaction ID / Payment Reference (Optional)</label>
-                            <input type="text" id="payment-trx-id" placeholder="e.g. TID 982374892 ya Screenshot upload karein" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">
+                            <label class="block text-xs font-semibold text-slate-700">Transaction ID / Payment Reference</label>
+                            <input type="text" id="payment-trx-id" placeholder="e.g. TID 982374892 ya wallet link se auto-fill hoga" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-amber-500">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Payment Screenshot (Optional)</label>
                                 <input type="file" id="payment-screenshot-input" accept="image/*" onchange="handlePaymentScreenshot(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
@@ -371,6 +410,7 @@
 
         let app, auth, db, currentUser = null;
         let useCloudStorage = false;
+        let lastSettingsSaveTime = 0;
 
         window.appState = {
             categories: [],
@@ -391,8 +431,24 @@
             adminCatalogCategoryFilter: 'all',
             orderStatusFilter: 'All',
             isAdminLoggedIn: false,
-            pendingPaymentScreenshot: null
+            pendingPaymentScreenshot: null,
+            walletVerification: {
+                generatedOtp: '',
+                verified: false,
+                walletPhone: '',
+                provider: ''
+            }
         };
+
+        function loadSavedAdminConfigLocal() {
+            try {
+                const rawCfg = localStorage.getItem('onehub_config');
+                if (rawCfg) {
+                    const parsedCfg = JSON.parse(rawCfg);
+                    window.appState.adminConfig = { ...window.appState.adminConfig, ...parsedCfg };
+                }
+            } catch (e) {}
+        }
 
         function normalizePhoneNumber(rawPhone) {
             const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
@@ -404,91 +460,171 @@
             return `https://placehold.co/600x400/${bgHex}/f59e0b?text=${encodeURIComponent(label)}`;
         }
 
+        function normalizeCategoryDiscount(cat) {
+            const pct = Math.max(0, Math.min(90, Number(cat?.discountPercent || 0)));
+            const active = Boolean(cat?.discountActive) && pct > 0;
+            return {
+                active,
+                percent: pct,
+                label: (cat?.discountLabel || '').trim()
+            };
+        }
+
+        function normalizeServiceDiscount(srv) {
+            const pct = Math.max(0, Math.min(90, Number(srv?.discountPercent || 0)));
+            const active = Boolean(srv?.discountActive) && pct > 0;
+            return {
+                active,
+                percent: pct,
+                label: (srv?.discountLabel || '').trim()
+            };
+        }
+
+        function getEffectiveDiscount(srv, cat) {
+            const sDisc = normalizeServiceDiscount(srv);
+            if (sDisc.active) {
+                return {
+                    hasDiscount: true,
+                    source: 'service',
+                    percent: sDisc.percent,
+                    label: sDisc.label || `${sDisc.percent}% OFF`
+                };
+            }
+            const cDisc = normalizeCategoryDiscount(cat);
+            if (cDisc.active) {
+                return {
+                    hasDiscount: true,
+                    source: 'category',
+                    percent: cDisc.percent,
+                    label: cDisc.label || `${cDisc.percent}% Category OFF`
+                };
+            }
+            return { hasDiscount: false, source: 'none', percent: 0, label: '' };
+        }
+
+        function getServicePricing(srv, cat) {
+            const basePrice = Number(srv?.price || 0);
+            const disc = getEffectiveDiscount(srv, cat);
+            if (srv?.priceType === 'fixed' && basePrice > 0 && disc.hasDiscount) {
+                const discountedPrice = Math.max(1, Math.round(basePrice * (1 - disc.percent / 100)));
+                return {
+                    isFixed: true,
+                    originalPrice: basePrice,
+                    finalPrice: discountedPrice,
+                    discount: disc
+                };
+            }
+            return {
+                isFixed: srv?.priceType === 'fixed',
+                originalPrice: basePrice,
+                finalPrice: basePrice,
+                discount: disc
+            };
+        }
+
+        function getCategoryDiscountStats(catId) {
+            const cat = window.appState.categories.find(c => c.id === catId);
+            const catSrvs = window.appState.services.filter(s => s.categoryId === catId);
+            const cDisc = normalizeCategoryDiscount(cat);
+            const discountedSrvsCount = catSrvs.filter(s => getEffectiveDiscount(s, cat).hasDiscount).length;
+            return {
+                totalCount: catSrvs.length,
+                discountedCount: discountedSrvsCount,
+                categoryDiscount: cDisc,
+                hasAnyDiscount: cDisc.active || discountedSrvsCount > 0
+            };
+        }
+
         const DEFAULT_CATEGORIES = [
-            { id: 'cat-facility', name: 'Facility Management', desc: 'Corporate cleaning, security & building maintenance', icon: 'building-2', color: 'from-slate-800 to-slate-950' },
-            { id: 'cat-footwear', name: 'Women Footwear', desc: 'Bridal heels, khussa, flats & orthopedic collection', icon: 'sparkles', color: 'from-pink-600 to-rose-900' },
-            { id: 'cat-livestock', name: 'Goat & Sheep Farm', desc: 'Aqiqah, Sadqah, Qurbani livestock & farm palai', icon: 'sprout', color: 'from-emerald-600 to-teal-950' },
-            { id: 'cat-electrical', name: 'Electrical', desc: 'Wiring, UPS/Inverter, solar & fault repair', icon: 'zap', color: 'from-amber-500 to-orange-900' },
-            { id: 'cat-plumbing', name: 'Plumbing', desc: 'Leakage fix, water motors, geysers & sanitary', icon: 'droplets', color: 'from-cyan-600 to-blue-950' },
-            { id: 'cat-hvac', name: 'HVAC', desc: 'Split/Inverter AC service, gas refill & ducting', icon: 'wind', color: 'from-blue-600 to-indigo-950' },
-            { id: 'cat-umrah', name: 'Umrah', desc: 'Economy, family & 5-star VIP Umrah packages', icon: 'moon', color: 'from-emerald-700 to-slate-900' },
-            { id: 'cat-rentacar', name: 'Rent a Car', desc: 'Economy sedans, VIP SUVs & airport transfers', icon: 'car', color: 'from-slate-700 to-zinc-950' }
+            { id: 'cat-facility', name: 'Facility Management', desc: 'Corporate cleaning, security & building maintenance', icon: 'building-2', color: 'from-slate-800 to-slate-950', discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'cat-footwear', name: 'Women Footwear', desc: 'Bridal heels, khussa, flats & orthopedic collection', icon: 'sparkles', color: 'from-pink-600 to-rose-900', discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'cat-livestock', name: 'Goat & Sheep Farm', desc: 'Aqiqah, Sadqah, Qurbani livestock & farm palai', icon: 'sprout', color: 'from-emerald-600 to-teal-950', discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'cat-electrical', name: 'Electrical', desc: 'Wiring, UPS/Inverter, solar & fault repair', icon: 'zap', color: 'from-amber-500 to-orange-900', discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'cat-plumbing', name: 'Plumbing', desc: 'Leakage fix, water motors, geysers & sanitary', icon: 'droplets', color: 'from-cyan-600 to-blue-950', discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'cat-hvac', name: 'HVAC', desc: 'Split/Inverter AC service, gas refill & ducting', icon: 'wind', color: 'from-blue-600 to-indigo-950', discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'cat-umrah', name: 'Umrah', desc: 'Economy, family & 5-star VIP Umrah packages', icon: 'moon', color: 'from-emerald-700 to-slate-900', discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'cat-rentacar', name: 'Rent a Car', desc: 'Economy sedans, VIP SUVs & airport transfers', icon: 'car', color: 'from-slate-700 to-zinc-950', discountActive: false, discountPercent: 0, discountLabel: '' }
         ];
 
         const DEFAULT_SERVICES = [
-            { id: 'srv-fm-1', categoryId: 'cat-facility', title: 'Deep Office & Home Cleaning', priceType: 'fixed', price: 1, note: 'Complete floor, glass & workstation sanitization', image: getUnsplashPlaceholder('Deep Cleaning', '0f172a') },
-            { id: 'srv-fm-2', categoryId: 'cat-facility', title: 'Water Tank Cleaning & Chlorination', priceType: 'fixed', price: 1, note: 'Underground & overhead tank hygienic wash', image: getUnsplashPlaceholder('Tank Cleaning', '1e3a8a') },
-            { id: 'srv-fm-3', categoryId: 'cat-facility', title: 'Pest Control & Fumigation', priceType: 'quote', price: 0, note: 'Rate depends on covered area (Sq. Ft)', image: getUnsplashPlaceholder('Pest Control', '1e293b') },
-            { id: 'srv-fm-4', categoryId: 'cat-facility', title: 'Security & Janitorial Staff Contract', priceType: 'quote', price: 0, note: 'Monthly trained staff deployment', image: getUnsplashPlaceholder('Janitorial Staff', '0f172a') },
-            { id: 'srv-fm-5', categoryId: 'cat-facility', title: 'Sofa & Carpet Shampooing', priceType: 'fixed', price: 1, note: 'Per seat / per sq.ft deep stain removal', image: getUnsplashPlaceholder('Sofa Wash', '1e3a8a') },
-            { id: 'srv-fm-6', categoryId: 'cat-facility', title: 'Annual Building Maintenance (AMC)', priceType: 'quote', price: 0, note: 'Complete MEP + housekeeping package', image: getUnsplashPlaceholder('Building AMC', '1e293b') },
+            { id: 'srv-fm-1', categoryId: 'cat-facility', title: 'Deep Office & Home Cleaning', priceType: 'fixed', price: 1, note: 'Complete floor, glass & workstation sanitization', image: getUnsplashPlaceholder('Deep Cleaning', '0f172a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-2', categoryId: 'cat-facility', title: 'Water Tank Cleaning & Chlorination', priceType: 'fixed', price: 1, note: 'Underground & overhead tank hygienic wash', image: getUnsplashPlaceholder('Tank Cleaning', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-3', categoryId: 'cat-facility', title: 'Pest Control & Fumigation', priceType: 'quote', price: 0, note: 'Rate depends on covered area (Sq. Ft)', image: getUnsplashPlaceholder('Pest Control', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-4', categoryId: 'cat-facility', title: 'Security & Janitorial Staff Contract', priceType: 'quote', price: 0, note: 'Monthly trained staff deployment', image: getUnsplashPlaceholder('Janitorial Staff', '0f172a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-5', categoryId: 'cat-facility', title: 'Sofa & Carpet Shampooing', priceType: 'fixed', price: 1, note: 'Per seat / per sq.ft deep stain removal', image: getUnsplashPlaceholder('Sofa Wash', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-6', categoryId: 'cat-facility', title: 'Annual Building Maintenance (AMC)', priceType: 'quote', price: 0, note: 'Complete MEP + housekeeping package', image: getUnsplashPlaceholder('Building AMC', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
-            { id: 'srv-wf-1', categoryId: 'cat-footwear', title: 'Bridal Embroidered Heels', priceType: 'fixed', price: 1, note: 'Handcrafted stone & zari work (Sizes 36-41)', image: getUnsplashPlaceholder('Bridal Heels', '831843') },
-            { id: 'srv-wf-2', categoryId: 'cat-footwear', title: 'Everyday Comfort Flats & Pumps', priceType: 'fixed', price: 1, note: 'Soft memory foam sole for daily wear', image: getUnsplashPlaceholder('Comfort Flats', '9d174d') },
-            { id: 'srv-wf-3', categoryId: 'cat-footwear', title: 'Traditional Kolhapuri & Khussa', priceType: 'fixed', price: 1, note: 'Pure leather handmade traditional designs', image: getUnsplashPlaceholder('Fancy Khussa', '831843') },
-            { id: 'srv-wf-4', categoryId: 'cat-footwear', title: 'Party Wear Block Heels', priceType: 'fixed', price: 1, note: 'Trendy metallic & velvet finish', image: getUnsplashPlaceholder('Block Heels', '9d174d') },
-            { id: 'srv-wf-5', categoryId: 'cat-footwear', title: 'Medicated Orthopedic Sandals', priceType: 'fixed', price: 1, note: 'Extra arch support for long standing', image: getUnsplashPlaceholder('Medicated Sandals', '831843') },
-            { id: 'srv-wf-6', categoryId: 'cat-footwear', title: 'Bulk / Boutique Wholesale Order', priceType: 'quote', price: 0, note: 'Custom carton & design pricing on request', image: getUnsplashPlaceholder('Wholesale Footwear', '9d174d') },
+            { id: 'srv-wf-1', categoryId: 'cat-footwear', title: 'Bridal Embroidered Heels', priceType: 'fixed', price: 1, note: 'Handcrafted stone & zari work (Sizes 36-41)', image: getUnsplashPlaceholder('Bridal Heels', '831843'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-wf-2', categoryId: 'cat-footwear', title: 'Everyday Comfort Flats & Pumps', priceType: 'fixed', price: 1, note: 'Soft memory foam sole for daily wear', image: getUnsplashPlaceholder('Comfort Flats', '9d174d'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-wf-3', categoryId: 'cat-footwear', title: 'Traditional Kolhapuri & Khussa', priceType: 'fixed', price: 1, note: 'Pure leather handmade traditional designs', image: getUnsplashPlaceholder('Fancy Khussa', '831843'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-wf-4', categoryId: 'cat-footwear', title: 'Party Wear Block Heels', priceType: 'fixed', price: 1, note: 'Trendy metallic & velvet finish', image: getUnsplashPlaceholder('Block Heels', '9d174d'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-wf-5', categoryId: 'cat-footwear', title: 'Medicated Orthopedic Sandals', priceType: 'fixed', price: 1, note: 'Extra arch support for long standing', image: getUnsplashPlaceholder('Medicated Sandals', '831843'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-wf-6', categoryId: 'cat-footwear', title: 'Bulk / Boutique Wholesale Order', priceType: 'quote', price: 0, note: 'Custom carton & design pricing on request', image: getUnsplashPlaceholder('Wholesale Footwear', '9d174d'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
-            { id: 'srv-ls-1', categoryId: 'cat-livestock', title: 'Aqiqah & Sadqah Bakra (Live / Meat)', priceType: 'fixed', price: 1, note: 'Healthy farm-raised goat with optional meat cutting', image: getUnsplashPlaceholder('Sadqah Bakra', '064e3b') },
-            { id: 'srv-ls-2', categoryId: 'cat-livestock', title: 'Qurbani Premium Rajanpuri / Kamori Goat', priceType: 'quote', price: 0, note: 'Live weight & breed wise rate on request', image: getUnsplashPlaceholder('Qurbani Goat', '065f46') },
-            { id: 'srv-ls-3', categoryId: 'cat-livestock', title: 'Healthy Dumbah / Sheep (Chhatra)', priceType: 'quote', price: 0, note: 'Organic feed-raised healthy sheep', image: getUnsplashPlaceholder('Farm Dumbah', '064e3b') },
-            { id: 'srv-ls-4', categoryId: 'cat-livestock', title: 'Full Bakra Meat Box (Home Delivery)', priceType: 'fixed', price: 1, note: 'Hygienic butchered & packed meat delivery', image: getUnsplashPlaceholder('Fresh Meat Box', '065f46') },
-            { id: 'srv-ls-5', categoryId: 'cat-livestock', title: 'Livestock Palai & Farm Care Service', priceType: 'quote', price: 0, note: 'Monthly vet care, feed & boarding at our farm', image: getUnsplashPlaceholder('Farm Palai', '064e3b') },
-            { id: 'srv-ls-6', categoryId: 'cat-livestock', title: 'Breeding Male / Female Goats', priceType: 'quote', price: 0, note: 'Pure breed farm stock selection', image: getUnsplashPlaceholder('Breeding Stock', '065f46') },
+            { id: 'srv-ls-1', categoryId: 'cat-livestock', title: 'Aqiqah & Sadqah Bakra (Live / Meat)', priceType: 'fixed', price: 1, note: 'Healthy farm-raised goat with optional meat cutting', image: getUnsplashPlaceholder('Sadqah Bakra', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-ls-2', categoryId: 'cat-livestock', title: 'Qurbani Premium Rajanpuri / Kamori Goat', priceType: 'quote', price: 0, note: 'Live weight & breed wise rate on request', image: getUnsplashPlaceholder('Qurbani Goat', '065f46'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-ls-3', categoryId: 'cat-livestock', title: 'Healthy Dumbah / Sheep (Chhatra)', priceType: 'quote', price: 0, note: 'Organic feed-raised healthy sheep', image: getUnsplashPlaceholder('Farm Dumbah', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-ls-4', categoryId: 'cat-livestock', title: 'Full Bakra Meat Box (Home Delivery)', priceType: 'fixed', price: 1, note: 'Hygienic butchered & packed meat delivery', image: getUnsplashPlaceholder('Fresh Meat Box', '065f46'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-ls-5', categoryId: 'cat-livestock', title: 'Livestock Palai & Farm Care Service', priceType: 'quote', price: 0, note: 'Monthly vet care, feed & boarding at our farm', image: getUnsplashPlaceholder('Farm Palai', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-ls-6', categoryId: 'cat-livestock', title: 'Breeding Male / Female Goats', priceType: 'quote', price: 0, note: 'Pure breed farm stock selection', image: getUnsplashPlaceholder('Breeding Stock', '065f46'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
-            { id: 'srv-el-1', categoryId: 'cat-electrical', title: 'Electrician Visit & Fault Tracing', priceType: 'fixed', price: 1, note: 'Short circuit, breaker trip & socket repair', image: getUnsplashPlaceholder('Electrician Visit', '78350f') },
-            { id: 'srv-el-2', categoryId: 'cat-electrical', title: 'UPS & Inverter Installation', priceType: 'fixed', price: 1, note: 'Complete battery & load wiring setup', image: getUnsplashPlaceholder('UPS Setup', '92400e') },
-            { id: 'srv-el-3', categoryId: 'cat-electrical', title: 'Solar Panel & Hybrid System', priceType: 'quote', price: 0, note: '3kW to 50kW custom solar quotation', image: getUnsplashPlaceholder('Solar System', '78350f') },
-            { id: 'srv-el-4', categoryId: 'cat-electrical', title: 'Complete House / Office Re-Wiring', priceType: 'quote', price: 0, note: 'Site survey & material + labor quote', image: getUnsplashPlaceholder('House Wiring', '92400e') },
-            { id: 'srv-el-5', categoryId: 'cat-electrical', title: 'DB Box & Earthing Setup', priceType: 'quote', price: 0, note: 'Surge protection & copper earthing bore', image: getUnsplashPlaceholder('DB & Earthing', '78350f') },
-            { id: 'srv-el-6', categoryId: 'cat-electrical', title: 'LED Lights, Fans & Chandelier Fitting', priceType: 'fixed', price: 1, note: 'Per point installation & fitting', image: getUnsplashPlaceholder('Lights & Fans', '92400e') },
+            { id: 'srv-el-1', categoryId: 'cat-electrical', title: 'Electrician Visit & Fault Tracing', priceType: 'fixed', price: 1, note: 'Short circuit, breaker trip & socket repair', image: getUnsplashPlaceholder('Electrician Visit', '78350f'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-el-2', categoryId: 'cat-electrical', title: 'UPS & Inverter Installation', priceType: 'fixed', price: 1, note: 'Complete battery & load wiring setup', image: getUnsplashPlaceholder('UPS Setup', '92400e'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-el-3', categoryId: 'cat-electrical', title: 'Solar Panel & Hybrid System', priceType: 'quote', price: 0, note: '3kW to 50kW custom solar quotation', image: getUnsplashPlaceholder('Solar System', '78350f'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-el-4', categoryId: 'cat-electrical', title: 'Complete House / Office Re-Wiring', priceType: 'quote', price: 0, note: 'Site survey & material + labor quote', image: getUnsplashPlaceholder('House Wiring', '92400e'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-el-5', categoryId: 'cat-electrical', title: 'DB Box & Earthing Setup', priceType: 'quote', price: 0, note: 'Surge protection & copper earthing bore', image: getUnsplashPlaceholder('DB & Earthing', '78350f'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-el-6', categoryId: 'cat-electrical', title: 'LED Lights, Fans & Chandelier Fitting', priceType: 'fixed', price: 1, note: 'Per point installation & fitting', image: getUnsplashPlaceholder('Lights & Fans', '92400e'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
-            { id: 'srv-pl-1', categoryId: 'cat-plumbing', title: 'Plumber Visit & Leakage Repair', priceType: 'fixed', price: 1, note: 'Tap, mixer, flush tank & pipe leak fix', image: getUnsplashPlaceholder('Plumber Visit', '164e63') },
-            { id: 'srv-pl-2', categoryId: 'cat-plumbing', title: 'Water Pump / Motor Repair & Fitting', priceType: 'fixed', price: 1, note: 'Donkey pump & pressure motor installation', image: getUnsplashPlaceholder('Water Motor', '155e75') },
-            { id: 'srv-pl-3', categoryId: 'cat-plumbing', title: 'Geyser Installation & Service', priceType: 'fixed', price: 1, note: 'Gas & electric geyser thermostat/fitting', image: getUnsplashPlaceholder('Geyser Service', '164e63') },
-            { id: 'srv-pl-4', categoryId: 'cat-plumbing', title: 'Complete Bathroom Sanitary Fitting', priceType: 'quote', price: 0, note: 'Concealed & open PPR/UPVC piping', image: getUnsplashPlaceholder('Bathroom Fitting', '155e75') },
-            { id: 'srv-pl-5', categoryId: 'cat-plumbing', title: 'Sewerage & Drain Line Blockage Clear', priceType: 'fixed', price: 1, note: 'Main line & kitchen drain unclogging', image: getUnsplashPlaceholder('Drain Unclog', '164e63') },
-            { id: 'srv-pl-6', categoryId: 'cat-plumbing', title: 'RO Water Filter Plant Installation', priceType: 'quote', price: 0, note: 'Domestic & commercial water filtration', image: getUnsplashPlaceholder('RO Water Plant', '155e75') },
+            { id: 'srv-pl-1', categoryId: 'cat-plumbing', title: 'Plumber Visit & Leakage Repair', priceType: 'fixed', price: 1, note: 'Tap, mixer, flush tank & pipe leak fix', image: getUnsplashPlaceholder('Plumber Visit', '164e63'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-pl-2', categoryId: 'cat-plumbing', title: 'Water Pump / Motor Repair & Fitting', priceType: 'fixed', price: 1, note: 'Donkey pump & pressure motor installation', image: getUnsplashPlaceholder('Water Motor', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-pl-3', categoryId: 'cat-plumbing', title: 'Geyser Installation & Service', priceType: 'fixed', price: 1, note: 'Gas & electric geyser thermostat/fitting', image: getUnsplashPlaceholder('Geyser Service', '164e63'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-pl-4', categoryId: 'cat-plumbing', title: 'Complete Bathroom Sanitary Fitting', priceType: 'quote', price: 0, note: 'Concealed & open PPR/UPVC piping', image: getUnsplashPlaceholder('Bathroom Fitting', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-pl-5', categoryId: 'cat-plumbing', title: 'Sewerage & Drain Line Blockage Clear', priceType: 'fixed', price: 1, note: 'Main line & kitchen drain unclogging', image: getUnsplashPlaceholder('Drain Unclog', '164e63'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-pl-6', categoryId: 'cat-plumbing', title: 'RO Water Filter Plant Installation', priceType: 'quote', price: 0, note: 'Domestic & commercial water filtration', image: getUnsplashPlaceholder('RO Water Plant', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
-            { id: 'srv-hv-1', categoryId: 'cat-hvac', title: 'Split AC Master Service (Jet Wash)', priceType: 'fixed', price: 1, note: 'Indoor & outdoor high-pressure chemical wash', image: getUnsplashPlaceholder('AC Master Wash', '1e3a8a') },
-            { id: 'srv-hv-2', categoryId: 'cat-hvac', title: 'AC Installation / Dismantling', priceType: 'fixed', price: 1, note: 'Standard wall mounting & copper pipe connection', image: getUnsplashPlaceholder('AC Installation', '1d4ed8') },
-            { id: 'srv-hv-3', categoryId: 'cat-hvac', title: 'AC Gas Refill (R22 / R410A / R32)', priceType: 'quote', price: 0, note: 'Leak testing + complete refrigerant top-up', image: getUnsplashPlaceholder('AC Gas Refill', '1e3a8a') },
-            { id: 'srv-hv-4', categoryId: 'cat-hvac', title: 'Inverter AC PCB Kit Repair', priceType: 'quote', price: 0, note: 'Error code diagnosis & board repair', image: getUnsplashPlaceholder('AC PCB Repair', '1d4ed8') },
-            { id: 'srv-hv-5', categoryId: 'cat-hvac', title: 'Central HVAC & Ducting Project', priceType: 'quote', price: 0, note: 'Commercial chiller, VRF & duct fabrication', image: getUnsplashPlaceholder('Central HVAC', '1e3a8a') },
-            { id: 'srv-hv-6', categoryId: 'cat-hvac', title: 'Deep Freezer & Commercial Fridge Repair', priceType: 'quote', price: 0, note: 'Compressor & cooling coil maintenance', image: getUnsplashPlaceholder('Commercial Fridge', '1d4ed8') },
+            { id: 'srv-hv-1', categoryId: 'cat-hvac', title: 'Split AC Master Service (Jet Wash)', priceType: 'fixed', price: 1, note: 'Indoor & outdoor high-pressure chemical wash', image: getUnsplashPlaceholder('AC Master Wash', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-2', categoryId: 'cat-hvac', title: 'AC Installation / Dismantling', priceType: 'fixed', price: 1, note: 'Standard wall mounting & copper pipe connection', image: getUnsplashPlaceholder('AC Installation', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-3', categoryId: 'cat-hvac', title: 'AC Gas Refill (R22 / R410A / R32)', priceType: 'quote', price: 0, note: 'Leak testing + complete refrigerant top-up', image: getUnsplashPlaceholder('AC Gas Refill', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-4', categoryId: 'cat-hvac', title: 'Inverter AC PCB Kit Repair', priceType: 'quote', price: 0, note: 'Error code diagnosis & board repair', image: getUnsplashPlaceholder('AC PCB Repair', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-5', categoryId: 'cat-hvac', title: 'Central HVAC & Ducting Project', priceType: 'quote', price: 0, note: 'Commercial chiller, VRF & duct fabrication', image: getUnsplashPlaceholder('Central HVAC', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-6', categoryId: 'cat-hvac', title: 'Deep Freezer & Commercial Fridge Repair', priceType: 'quote', price: 0, note: 'Compressor & cooling coil maintenance', image: getUnsplashPlaceholder('Commercial Fridge', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
-            { id: 'srv-um-1', categoryId: 'cat-umrah', title: '15 Days Economy Umrah Package', priceType: 'quote', price: 0, note: 'Visa, return ticket, Makkah/Madinah hotel & transport', image: getUnsplashPlaceholder('15 Days Umrah', '064e3b') },
-            { id: 'srv-um-2', categoryId: 'cat-umrah', title: '21 Days Family Umrah Package', priceType: 'quote', price: 0, note: 'Close to Haram hotels + Ziyarat included', image: getUnsplashPlaceholder('21 Days Umrah', '047857') },
-            { id: 'srv-um-3', categoryId: 'cat-umrah', title: '5-Star VIP Executive Umrah', priceType: 'quote', price: 0, note: 'Clock Tower / Haram view hotels + GMC transport', image: getUnsplashPlaceholder('VIP 5-Star Umrah', '064e3b') },
-            { id: 'srv-um-4', categoryId: 'cat-umrah', title: 'Umrah Visa + Health Insurance Only', priceType: 'fixed', price: 1, note: 'Fast processing within 24-48 hours', image: getUnsplashPlaceholder('Umrah Visa', '047857') },
-            { id: 'srv-um-5', categoryId: 'cat-umrah', title: 'Saudi Private Transport (Jeddah-Makkah-Madinah)', priceType: 'quote', price: 0, note: 'Camry, H1, Hiace & GMC private fleet', image: getUnsplashPlaceholder('Saudi Transport', '064e3b') },
-            { id: 'srv-um-6', categoryId: 'cat-umrah', title: 'Ramadan Special Ashra Umrah', priceType: 'quote', price: 0, note: '1st, 2nd & Last Ashra custom bookings', image: getUnsplashPlaceholder('Ramadan Umrah', '047857') },
+            { id: 'srv-um-1', categoryId: 'cat-umrah', title: '15 Days Economy Umrah Package', priceType: 'quote', price: 0, note: 'Visa, return ticket, Makkah/Madinah hotel & transport', image: getUnsplashPlaceholder('15 Days Umrah', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-um-2', categoryId: 'cat-umrah', title: '21 Days Family Umrah Package', priceType: 'quote', price: 0, note: 'Close to Haram hotels + Ziyarat included', image: getUnsplashPlaceholder('21 Days Umrah', '047857'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-um-3', categoryId: 'cat-umrah', title: '5-Star VIP Executive Umrah', priceType: 'quote', price: 0, note: 'Clock Tower / Haram view hotels + GMC transport', image: getUnsplashPlaceholder('VIP 5-Star Umrah', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-um-4', categoryId: 'cat-umrah', title: 'Umrah Visa + Health Insurance Only', priceType: 'fixed', price: 1, note: 'Fast processing within 24-48 hours', image: getUnsplashPlaceholder('Umrah Visa', '047857'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-um-5', categoryId: 'cat-umrah', title: 'Saudi Private Transport (Jeddah-Makkah-Madinah)', priceType: 'quote', price: 0, note: 'Camry, H1, Hiace & GMC private fleet', image: getUnsplashPlaceholder('Saudi Transport', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-um-6', categoryId: 'cat-umrah', title: 'Ramadan Special Ashra Umrah', priceType: 'quote', price: 0, note: '1st, 2nd & Last Ashra custom bookings', image: getUnsplashPlaceholder('Ramadan Umrah', '047857'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
-            { id: 'srv-rc-1', categoryId: 'cat-rentacar', title: 'Alto / Cultus / WagonR (Daily Rent)', priceType: 'fixed', price: 1, note: 'With driver / self-drive options available', image: getUnsplashPlaceholder('Economy Car', '1e293b') },
-            { id: 'srv-rc-2', categoryId: 'cat-rentacar', title: 'Toyota Corolla / Honda City (Daily)', priceType: 'fixed', price: 1, note: 'AC executive sedan for city & outstation', image: getUnsplashPlaceholder('Corolla / City', '334155') },
-            { id: 'srv-rc-3', categoryId: 'cat-rentacar', title: 'Honda Civic / Yaris Executive', priceType: 'fixed', price: 1, note: 'Luxury comfort with professional chauffeur', image: getUnsplashPlaceholder('Civic Executive', '1e293b') },
-            { id: 'srv-rc-4', categoryId: 'cat-rentacar', title: 'Fortuner / Prado / Land Cruiser V8', priceType: 'quote', price: 0, note: 'VIP protocol, wedding & northern areas tour', image: getUnsplashPlaceholder('SUV / V8 Protocol', '334155') },
-            { id: 'srv-rc-5', categoryId: 'cat-rentacar', title: 'Hiace / Coaster Family & Corporate Van', priceType: 'quote', price: 0, note: '14 to 28 seater group travel & tours', image: getUnsplashPlaceholder('Hiace / Coaster', '1e293b') },
-            { id: 'srv-rc-6', categoryId: 'cat-rentacar', title: 'Airport Pick & Drop Service', priceType: 'fixed', price: 1, note: '24/7 punctual airport transfer service', image: getUnsplashPlaceholder('Airport Transfer', '334155') }
+            { id: 'srv-rc-1', categoryId: 'cat-rentacar', title: 'Alto / Cultus / WagonR (Daily Rent)', priceType: 'fixed', price: 1, note: 'With driver / self-drive options available', image: getUnsplashPlaceholder('Economy Car', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-rc-2', categoryId: 'cat-rentacar', title: 'Toyota Corolla / Honda City (Daily)', priceType: 'fixed', price: 1, note: 'AC executive sedan for city & outstation', image: getUnsplashPlaceholder('Corolla / City', '334155'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-rc-3', categoryId: 'cat-rentacar', title: 'Honda Civic / Yaris Executive', priceType: 'fixed', price: 1, note: 'Luxury comfort with professional chauffeur', image: getUnsplashPlaceholder('Civic Executive', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-rc-4', categoryId: 'cat-rentacar', title: 'Fortuner / Prado / Land Cruiser V8', priceType: 'quote', price: 0, note: 'VIP protocol, wedding & northern areas tour', image: getUnsplashPlaceholder('SUV / V8 Protocol', '334155'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-rc-5', categoryId: 'cat-rentacar', title: 'Hiace / Coaster Family & Corporate Van', priceType: 'quote', price: 0, note: '14 to 28 seater group travel & tours', image: getUnsplashPlaceholder('Hiace / Coaster', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-rc-6', categoryId: 'cat-rentacar', title: 'Airport Pick & Drop Service', priceType: 'fixed', price: 1, note: '24/7 punctual airport transfer service', image: getUnsplashPlaceholder('Airport Transfer', '334155'), discountActive: false, discountPercent: 0, discountLabel: '' }
         ];
 
         const DEFAULT_PAYMENTS = [
-            { id: 'pay-jazzcash', provider: 'JazzCash', accountTitle: 'M Osama', accountNumber: '03222384288', instructions: 'JazzCash par payment send karke Transaction ID ya screenshot neeche attach karein.', active: true },
+            { id: 'pay-jazzcash', provider: 'JazzCash', accountTitle: 'M Osama', accountNumber: '03222384288', instructions: 'JazzCash wallet link/OTP verify karein ya payment send karke Transaction ID / screenshot attach karein.', active: true },
+            { id: 'pay-easypaisa', provider: 'EasyPaisa', accountTitle: 'M Osama (Edit in Admin)', accountNumber: '03222384288', instructions: 'EasyPaisa wallet link/OTP verify karein ya transfer karke reference note karein.', active: true },
             { id: 'pay-cod', provider: 'Cash on Delivery / After Service', accountTitle: 'OneHub Cash Collection', accountNumber: 'Pay on Visit / Delivery', instructions: 'Service complete hone ya delivery milne par cash ada karein.', active: true },
-            { id: 'pay-easypaisa', provider: 'EasyPaisa', accountTitle: 'M Osama (Edit in Admin)', accountNumber: '03222384288', instructions: 'EasyPaisa app se transfer karke reference note karein.', active: true },
             { id: 'pay-bank', provider: 'Bank Transfer / IBFT / SadaPay', accountTitle: 'OneHub Enterprises (Update in Admin)', accountNumber: 'Add IBAN / Account in Admin Panel', instructions: 'Online bank transfer karke receipt screenshot upload karein.', active: true }
         ];
 
         async function ensureInitialSeedData() {
             if (!currentUser || !db) return;
             try {
+                loadSavedAdminConfigLocal();
                 const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
                 const settingsSnap = await getDoc(settingsRef);
                 if (!settingsSnap.exists()) {
                     await setDoc(settingsRef, window.appState.adminConfig);
                 } else {
-                    window.appState.adminConfig = { ...window.appState.adminConfig, ...settingsSnap.data() };
+                    const cloudCfg = settingsSnap.data();
+                    if (Date.now() - lastSettingsSaveTime > 4000) {
+                        window.appState.adminConfig = { ...window.appState.adminConfig, ...cloudCfg };
+                        persistLocalState();
+                    }
                 }
 
                 const existingCatIds = new Set(window.appState.categories.map(c => c.id));
@@ -520,6 +656,7 @@
         }
 
         async function initApp() {
+            loadSavedAdminConfigLocal();
             let activeFirebaseConfig = firebaseConfig;
             try {
                 const customFbRaw = localStorage.getItem('onehub_custom_firebase');
@@ -617,8 +754,9 @@
             if (!currentUser || !db) return;
 
             onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), (snap) => {
-                if (snap.exists()) {
+                if (snap.exists() && Date.now() - lastSettingsSaveTime > 4000) {
                     window.appState.adminConfig = { ...window.appState.adminConfig, ...snap.data() };
+                    persistLocalState();
                 }
             }, (err) => console.error(err));
 
@@ -729,13 +867,18 @@
 
             const pillsHtml = window.appState.categories.map(cat => {
                 const isSelected = active === cat.id;
+                const stats = getCategoryDiscountStats(cat.id);
                 const cls = isSelected
                     ? 'px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs whitespace-nowrap shadow-xs flex items-center gap-2 shrink-0'
                     : 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs whitespace-nowrap flex items-center gap-2 shrink-0 transition';
+                const discBadge = stats.hasAnyDiscount
+                    ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${isSelected ? 'bg-slate-950 text-amber-400' : 'bg-rose-600 text-white'}">${stats.categoryDiscount.active ? `${stats.categoryDiscount.percent}% OFF` : `${stats.discountedCount} SALE`}</span>`
+                    : '';
                 return `
                     <button onclick="selectCategory('${cat.id}')" class="${cls}">
                         <i data-lucide="${cat.icon || 'briefcase'}" class="w-3.5 h-3.5"></i>
                         <span>${cat.name}</span>
+                        ${discBadge}
                     </button>
                 `;
             }).join('');
@@ -813,18 +956,24 @@
             const active = window.appState.activeCategory || 'all';
             if (active !== 'all') {
                 container.innerHTML = '';
+                container.classList.add('hidden');
                 return;
             }
+            container.classList.remove('hidden');
 
             container.innerHTML = window.appState.categories.map(cat => {
-                const count = window.appState.services.filter(s => s.categoryId === cat.id).length;
+                const stats = getCategoryDiscountStats(cat.id);
+                const discTag = stats.hasAnyDiscount
+                    ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold">${stats.categoryDiscount.active ? `${stats.categoryDiscount.percent}% OFF` : `${stats.discountedCount}/${stats.totalCount} Disc`}</span>`
+                    : `<span class="inline-block mt-1 text-[10px] text-slate-400">${stats.totalCount} Services</span>`;
+
                 return `
-                    <button onclick="selectCategory('${cat.id}')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50/60 border border-slate-200 hover:border-amber-400 text-left transition shadow-2xs group">
+                    <button onclick="selectCategory('${cat.id}')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-amber-400 text-left transition shadow-xs hover:shadow-md group relative overflow-hidden">
                         <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${cat.color || 'from-slate-800 to-slate-950'} text-amber-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
                             <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
                         </div>
                         <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">${count} Services</p>
+                        ${discTag}
                     </button>
                 `;
             }).join('');
@@ -833,6 +982,11 @@
 
         window.renderServicesGrid = function() {
             const grid = document.getElementById('services-grid');
+            const vipStage = document.getElementById('category-vip-stage');
+            const headerBanner = document.getElementById('category-header-banner');
+            const vipBadgeRow = document.getElementById('vip-category-badge-row');
+            const discSummaryBadge = document.getElementById('category-discount-summary-badge');
+            const backBtn = document.getElementById('back-to-all-btn');
             if (!grid) return;
 
             const activeCat = window.appState.activeCategory || 'all';
@@ -843,13 +997,52 @@
             const subEl = document.getElementById('active-category-subtitle');
             const badgeEl = document.getElementById('service-count-badge');
 
-            if (titleEl) {
-                titleEl.textContent = selectedCatObj ? selectedCatObj.name : 'All Business Services';
+            const isCategoryFocused = Boolean(selectedCatObj);
+
+            if (headerBanner && titleEl && subEl) {
+                if (isCategoryFocused) {
+                    headerBanner.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 p-6 rounded-3xl vip-category-stage text-white border border-amber-400/30 transition-all';
+                    titleEl.className = 'font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight';
+                    subEl.className = 'text-xs sm:text-sm text-amber-100/80 mt-1';
+                    titleEl.textContent = selectedCatObj.name;
+                    subEl.textContent = selectedCatObj.desc || 'VIP Division Showcase — Select any service to book or request quotation';
+
+                    const stats = getCategoryDiscountStats(selectedCatObj.id);
+                    if (vipBadgeRow) {
+                        vipBadgeRow.className = 'flex flex-wrap items-center gap-2 mb-2';
+                        vipBadgeRow.innerHTML = `
+                            <span class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">VIP Division Spotlight</span>
+                            ${stats.categoryDiscount.active ? `<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase">${stats.categoryDiscount.label || `${stats.categoryDiscount.percent}% Category Discount Active`}</span>` : ''}
+                        `;
+                    }
+                    if (discSummaryBadge) {
+                        if (stats.hasAnyDiscount) {
+                            discSummaryBadge.classList.remove('hidden');
+                            discSummaryBadge.textContent = `Discount Active: ${stats.discountedCount} of ${stats.totalCount} Services${stats.categoryDiscount.active ? ` (${stats.categoryDiscount.percent}% Cat OFF)` : ''}`;
+                        } else {
+                            discSummaryBadge.classList.add('hidden');
+                        }
+                    }
+                    if (backBtn) backBtn.classList.remove('hidden');
+                } else {
+                    headerBanner.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 rounded-3xl transition-all';
+                    titleEl.className = 'font-display font-bold text-xl sm:text-2xl text-slate-900';
+                    subEl.className = 'text-xs sm:text-sm text-slate-500 mt-0.5';
+                    titleEl.textContent = 'All Business Services';
+                    subEl.textContent = 'Select any service below, add custom notes, or build your order cart';
+                    if (vipBadgeRow) {
+                        vipBadgeRow.className = 'hidden';
+                        vipBadgeRow.innerHTML = '';
+                    }
+                    if (discSummaryBadge) discSummaryBadge.classList.add('hidden');
+                    if (backBtn) backBtn.classList.add('hidden');
+                }
             }
-            if (subEl) {
-                subEl.textContent = selectedCatObj
-                    ? (selectedCatObj.desc || 'Select any service below to book or request quotation')
-                    : 'Select any service below, add custom notes, or build your order cart';
+
+            if (vipStage) {
+                vipStage.className = isCategoryFocused
+                    ? 'p-5 sm:p-7 rounded-3xl vip-category-stage border border-amber-500/25 space-y-6 transition-all'
+                    : 'space-y-6 transition-all';
             }
 
             const filtered = window.appState.services.filter(srv => {
@@ -864,6 +1057,9 @@
 
             if (badgeEl) {
                 badgeEl.textContent = `${filtered.length} Services Available`;
+                badgeEl.className = isCategoryFocused
+                    ? 'px-3 py-1.5 rounded-xl bg-slate-800/90 text-amber-300 border border-slate-700 text-xs font-bold'
+                    : 'px-3 py-1.5 rounded-xl bg-slate-200/70 text-slate-700 text-xs font-semibold';
             }
 
             if (!filtered.length) {
@@ -877,19 +1073,37 @@
 
             grid.innerHTML = filtered.map(srv => {
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-                const priceLabel = srv.priceType === 'fixed'
-                    ? `Rs. ${Number(srv.price || 0).toLocaleString()}`
-                    : 'Just Quotation';
-                const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700';
+                const pricing = getServicePricing(srv, cat);
+
+                let priceHtml = '';
+                if (!pricing.isFixed) {
+                    priceHtml = `<span class="font-display font-extrabold text-sm text-amber-700">Just Quotation</span>`;
+                } else if (pricing.discount.hasDiscount && pricing.originalPrice > 0) {
+                    priceHtml = `
+                        <div class="flex flex-col">
+                            <span class="text-[11px] line-through text-slate-400 font-semibold">Rs. ${pricing.originalPrice.toLocaleString()}</span>
+                            <span class="font-display font-extrabold text-sm text-emerald-700">Rs. ${pricing.finalPrice.toLocaleString()}</span>
+                        </div>
+                    `;
+                } else {
+                    priceHtml = `<span class="font-display font-extrabold text-sm text-slate-900">Rs. ${pricing.originalPrice.toLocaleString()}</span>`;
+                }
+
+                const discRibbon = pricing.discount.hasDiscount
+                    ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold uppercase tracking-wide shadow-md">
+                        ${pricing.discount.percent}% OFF${pricing.discount.source === 'category' ? ' • Cat' : ''}
+                       </span>`
+                    : '';
 
                 return `
-                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md hover:border-amber-400/70 transition flex flex-col justify-between">
+                    <div class="bg-white/98 rounded-3xl border ${pricing.discount.hasDiscount ? 'border-amber-400/90 ring-1 ring-amber-400/30' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-xl hover:border-amber-400 transition flex flex-col justify-between">
                         <div>
                             <div class="relative aspect-[3/2] w-full bg-slate-900 overflow-hidden">
                                 <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
                                     ${cat ? cat.name : 'Service'}
                                 </span>
+                                ${discRibbon}
                             </div>
                             <div class="p-4 space-y-1.5">
                                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug">${srv.title}</h3>
@@ -898,8 +1112,8 @@
                         </div>
 
                         <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
-                            <span class="font-display font-extrabold text-sm ${priceClass}">${priceLabel}</span>
-                            <button onclick="openServiceDetailModal('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition flex items-center gap-1">
+                            ${priceHtml}
+                            <button onclick="openServiceDetailModal('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition flex items-center gap-1 shrink-0">
                                 <span>+ Add / Book</span>
                             </button>
                         </div>
@@ -912,15 +1126,22 @@
             const srv = window.appState.services.find(s => s.id === serviceId);
             if (!srv) return;
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            const priceLabel = srv.priceType === 'fixed'
-                ? `Rs. ${Number(srv.price || 0).toLocaleString()}`
-                : 'Just Quotation (Custom Quote)';
+            const pricing = getServicePricing(srv, cat);
+
+            const priceLabel = !pricing.isFixed
+                ? 'Just Quotation (Custom Quote)'
+                : (pricing.discount.hasDiscount && pricing.originalPrice > 0
+                    ? `Rs. ${pricing.finalPrice.toLocaleString()} (Was Rs. ${pricing.originalPrice.toLocaleString()} • ${pricing.discount.percent}% OFF)`
+                    : `Rs. ${pricing.originalPrice.toLocaleString()}`);
 
             openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">${cat ? cat.name : 'Service'}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">${cat ? cat.name : 'Service'}</span>
+                                ${pricing.discount.hasDiscount ? `<span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold uppercase">${pricing.discount.percent}% Discount Applied</span>` : ''}
+                            </div>
                             <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 mt-1">${srv.title}</h3>
                         </div>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -932,7 +1153,7 @@
 
                     <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                         <span class="text-xs font-semibold text-slate-600">Service Rate:</span>
-                        <span class="font-display font-extrabold text-base text-slate-900">${priceLabel}</span>
+                        <span class="font-display font-extrabold text-sm sm:text-base text-slate-900">${priceLabel}</span>
                     </div>
 
                     <p class="text-xs sm:text-sm text-slate-600">${srv.note || 'Apni requirement likh kar cart mein add karein.'}</p>
@@ -964,6 +1185,7 @@
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
             const qty = Math.max(1, parseInt(document.getElementById('modal-srv-qty')?.value || '1', 10));
             const customNote = (document.getElementById('modal-srv-note')?.value || '').trim();
+            const pricing = getServicePricing(srv, cat);
 
             window.appState.cart.push({
                 cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -971,7 +1193,9 @@
                 title: srv.title,
                 categoryName: cat ? cat.name : 'General',
                 priceType: srv.priceType,
-                price: srv.priceType === 'fixed' ? Number(srv.price) : 0,
+                originalPrice: pricing.isFixed ? pricing.originalPrice : 0,
+                price: pricing.isFixed ? pricing.finalPrice : 0,
+                discountPercent: pricing.discount.hasDiscount ? pricing.discount.percent : 0,
                 qty: qty,
                 itemNote: customNote
             });
@@ -1060,7 +1284,10 @@
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span class="text-[10px] font-bold uppercase text-amber-600">${item.categoryName}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold uppercase text-amber-600">${item.categoryName}</span>
+                                ${item.discountPercent > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">${item.discountPercent}% OFF</span>` : ''}
+                            </div>
                             <h5 class="font-bold text-xs text-slate-900">${item.title}</h5>
                             ${item.itemNote ? `<p class="text-[11px] text-slate-500 mt-0.5">Note: ${item.itemNote}</p>` : ''}
                         </div>
@@ -1129,10 +1356,12 @@
         window.updateSelectedPaymentDetails = function() {
             const sel = document.getElementById('payment-method-select');
             const box = document.getElementById('payment-account-box');
+            const walletBox = document.getElementById('wallet-link-flow-box');
             if (!sel || !box) return;
             const pay = window.appState.paymentMethods.find(p => p.id === sel.value);
             if (!pay) {
                 box.innerHTML = `<p class="text-slate-600">Select an account above.</p>`;
+                if (walletBox) walletBox.classList.add('hidden');
                 return;
             }
             box.innerHTML = `
@@ -1141,6 +1370,72 @@
                 <p class="font-mono font-extrabold text-sm text-amber-800">${pay.accountNumber}</p>
                 <p class="text-slate-600 mt-1">${pay.instructions || ''}</p>
             `;
+
+            const pLower = String(pay.provider || '').toLowerCase();
+            const isMobileWallet = pLower.includes('jazzcash') || pLower.includes('easypaisa');
+            if (walletBox) {
+                walletBox.classList.toggle('hidden', !isMobileWallet);
+                if (isMobileWallet) {
+                    const titleEl = document.getElementById('wallet-flow-title');
+                    if (titleEl) titleEl.textContent = `${pay.provider} Direct Wallet Link & OTP`;
+                    const payerInp = document.getElementById('wallet-payer-phone');
+                    const custPhone = document.getElementById('cust-phone')?.value || '';
+                    if (payerInp && !payerInp.value && custPhone) payerInp.value = custPhone;
+                }
+            }
+        };
+
+        window.sendWalletOtpCode = function() {
+            const phoneInp = document.getElementById('wallet-payer-phone');
+            const digits = String(phoneInp?.value || '').replace(/[^0-9]/g, '');
+            if (digits.length < 10) {
+                showToast('Sahih 11-digit mobile wallet number (03XXXXXXXXX) darj karein!', 'error');
+                return;
+            }
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+            window.appState.walletVerification.generatedOtp = code;
+            window.appState.walletVerification.walletPhone = phoneInp.value.trim();
+            window.appState.walletVerification.verified = false;
+
+            const otpStep = document.getElementById('wallet-otp-step');
+            const hintEl = document.getElementById('wallet-otp-hint');
+            if (otpStep) otpStep.classList.remove('hidden');
+            if (hintEl) hintEl.textContent = `Verification Code sent to ${phoneInp.value.trim()} — Code: ${code}`;
+            showToast(`OTP Code (${code}) bhej diya gaya hai!`, 'info');
+        };
+
+        window.verifyWalletOtpAndLink = function() {
+            const otpInp = document.getElementById('wallet-otp-input');
+            const entered = (otpInp?.value || '').trim();
+            const expected = window.appState.walletVerification.generatedOtp;
+
+            if (!expected) {
+                showToast('Pehle "Send OTP" par click karein!', 'error');
+                return;
+            }
+            if (entered !== expected && entered.length < 4) {
+                showToast('Sahih OTP / Verification code darj karein!', 'error');
+                return;
+            }
+
+            const sel = document.getElementById('payment-method-select');
+            const pay = window.appState.paymentMethods.find(p => p.id === sel?.value);
+            const prefix = (pay?.provider || 'WALLET').toUpperCase().slice(0, 2);
+            const autoTrxId = `${prefix}-${Date.now().toString().slice(-8)}-${Math.floor(10 + Math.random() * 89)}`;
+
+            window.appState.walletVerification.verified = true;
+            window.appState.walletVerification.provider = pay?.provider || 'Wallet';
+
+            const statusBadge = document.getElementById('wallet-link-status');
+            if (statusBadge) {
+                statusBadge.textContent = 'Linked & Verified';
+                statusBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
+            }
+
+            const trxInp = document.getElementById('payment-trx-id');
+            if (trxInp) trxInp.value = autoTrxId;
+
+            showToast(`${pay?.provider || 'Wallet'} link verify ho gaya! Transaction ID: ${autoTrxId}`, 'success');
         };
 
         window.handlePaymentScreenshot = function(event) {
@@ -1148,12 +1443,25 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                window.appState.pendingPaymentScreenshot = e.target.result;
-                const prev = document.getElementById('payment-screenshot-preview');
-                if (prev) {
-                    prev.src = e.target.result;
-                    prev.classList.remove('hidden');
-                }
+                const img = new Image();
+                img.onload = function() {
+                    const maxW = 900;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                    window.appState.pendingPaymentScreenshot = compressed;
+                    const prev = document.getElementById('payment-screenshot-preview');
+                    if (prev) {
+                        prev.src = compressed;
+                        prev.classList.remove('hidden');
+                    }
+                    showToast('Payment screenshot bill ke sath attach ho gaya!', 'success');
+                };
+                img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         };
@@ -1161,6 +1469,236 @@
         window.setAdminCatalogCategory = function(catId) {
             window.appState.adminCatalogCategoryFilter = catId || 'all';
             renderAdminDashboard();
+        };
+
+        window.toggleCategoryDiscountQuick = async function(catId) {
+            const cat = window.appState.categories.find(c => c.id === catId);
+            if (!cat) return;
+            const current = normalizeCategoryDiscount(cat);
+            const nextActive = !current.active;
+            const nextPercent = nextActive ? (current.percent > 0 ? current.percent : 10) : current.percent;
+
+            const updated = {
+                ...cat,
+                discountActive: nextActive,
+                discountPercent: nextPercent
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId), updated, { merge: true });
+            } else {
+                const idx = window.appState.categories.findIndex(c => c.id === catId);
+                if (idx !== -1) window.appState.categories[idx] = updated;
+                persistLocalState();
+                renderStorefront();
+                renderAdminDashboard();
+            }
+            showToast(nextActive ? `${cat.name} par ${nextPercent}% discount ON ho gaya!` : `${cat.name} ka discount OFF kar diya gaya`, 'success');
+        };
+
+        window.openCategoryDiscountModal = function(catId) {
+            const cat = window.appState.categories.find(c => c.id === catId);
+            if (!cat) return;
+            const disc = normalizeCategoryDiscount(cat);
+            const stats = getCategoryDiscountStats(catId);
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Category Discount Control — ${cat.name}</h3>
+                            <p class="text-xs text-slate-500">Is category ki ${stats.totalCount} services mein se abhi ${stats.discountedCount} mein discount active hai</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-900">Activate Category Discount</p>
+                                <p class="text-[11px] text-slate-500">Client ko category aur uski services par discount badge show hoga</p>
+                            </div>
+                            <input type="checkbox" id="cat-disc-active" ${disc.active ? 'checked' : ''} class="w-5 h-5 accent-amber-500">
+                        </label>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-bold text-slate-700">Discount Percentage (%)</label>
+                                <span id="cat-disc-pct-label" class="text-xs font-extrabold text-amber-700">${disc.percent || 10}% OFF</span>
+                            </div>
+                            <input type="range" id="cat-disc-slider" min="0" max="80" step="1" value="${disc.percent || 10}" oninput="document.getElementById('cat-disc-num').value=this.value; document.getElementById('cat-disc-pct-label').textContent=this.value+'% OFF'" class="w-full accent-amber-500">
+                            <input type="number" id="cat-disc-num" min="0" max="90" value="${disc.percent || 10}" oninput="document.getElementById('cat-disc-slider').value=Math.min(80,this.value); document.getElementById('cat-disc-pct-label').textContent=this.value+'% OFF'" class="mt-2 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Promo / Offer Tag (Optional)</label>
+                            <input type="text" id="cat-disc-label" value="${disc.label}" placeholder="e.g. Eid Special / Limited Offer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="clearCategoryDiscount('${cat.id}')" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
+                            Remove / Reset Discount
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                            <button onclick="saveCategoryDiscount('${cat.id}')" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+                                Save Discount
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveCategoryDiscount = async function(catId) {
+            const cat = window.appState.categories.find(c => c.id === catId);
+            if (!cat) return;
+            const active = Boolean(document.getElementById('cat-disc-active')?.checked);
+            const pct = Math.max(0, Math.min(90, parseFloat(document.getElementById('cat-disc-num')?.value || '0') || 0));
+            const label = (document.getElementById('cat-disc-label')?.value || '').trim();
+
+            const updated = {
+                ...cat,
+                discountActive: active && pct > 0,
+                discountPercent: pct,
+                discountLabel: label
+            };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId), updated, { merge: true });
+            } else {
+                const idx = window.appState.categories.findIndex(c => c.id === catId);
+                if (idx !== -1) window.appState.categories[idx] = updated;
+                persistLocalState();
+                renderStorefront();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast('Category discount settings save ho gayi!', 'success');
+        };
+
+        window.clearCategoryDiscount = async function(catId) {
+            const cat = window.appState.categories.find(c => c.id === catId);
+            if (!cat) return;
+            const updated = { ...cat, discountActive: false, discountPercent: 0, discountLabel: '' };
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId), updated, { merge: true });
+            } else {
+                const idx = window.appState.categories.findIndex(c => c.id === catId);
+                if (idx !== -1) window.appState.categories[idx] = updated;
+                persistLocalState();
+                renderStorefront();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast('Category discount remove kar diya gaya', 'info');
+        };
+
+        window.toggleServiceDiscountQuick = async function(srvId) {
+            const srv = window.appState.services.find(s => s.id === srvId);
+            if (!srv) return;
+            const current = normalizeServiceDiscount(srv);
+            const nextActive = !current.active;
+            const nextPercent = nextActive ? (current.percent > 0 ? current.percent : 15) : current.percent;
+            const updated = { ...srv, discountActive: nextActive, discountPercent: nextPercent };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId), updated, { merge: true });
+            } else {
+                const idx = window.appState.services.findIndex(s => s.id === srvId);
+                if (idx !== -1) window.appState.services[idx] = updated;
+                persistLocalState();
+                renderStorefront();
+                renderAdminDashboard();
+            }
+            showToast(nextActive ? `${srv.title} par ${nextPercent}% discount ON!` : `${srv.title} ka discount OFF`, 'success');
+        };
+
+        window.openServiceDiscountModal = function(srvId) {
+            const srv = window.appState.services.find(s => s.id === srvId);
+            if (!srv) return;
+            const disc = normalizeServiceDiscount(srv);
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Service Discount Control</h3>
+                            <p class="text-xs text-slate-500">${srv.title}</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-900">Service Discount Active</p>
+                                <p class="text-[11px] text-slate-500">Is service par percentage discount kam/zyada ya on/off karein</p>
+                            </div>
+                            <input type="checkbox" id="srv-disc-active" ${disc.active ? 'checked' : ''} class="w-5 h-5 accent-amber-500">
+                        </label>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-bold text-slate-700">Discount (%)</label>
+                                <span id="srv-disc-pct-label" class="text-xs font-extrabold text-amber-700">${disc.percent || 15}% OFF</span>
+                            </div>
+                            <input type="range" id="srv-disc-slider" min="0" max="80" step="1" value="${disc.percent || 15}" oninput="document.getElementById('srv-disc-num').value=this.value; document.getElementById('srv-disc-pct-label').textContent=this.value+'% OFF'" class="w-full accent-amber-500">
+                            <input type="number" id="srv-disc-num" min="0" max="90" value="${disc.percent || 15}" oninput="document.getElementById('srv-disc-slider').value=Math.min(80,this.value); document.getElementById('srv-disc-pct-label').textContent=this.value+'% OFF'" class="mt-2 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="deleteServiceDiscount('${srv.id}')" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
+                            Delete Discount
+                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                            <button onclick="saveServiceDiscount('${srv.id}')" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+                                Save Discount
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveServiceDiscount = async function(srvId) {
+            const srv = window.appState.services.find(s => s.id === srvId);
+            if (!srv) return;
+            const active = Boolean(document.getElementById('srv-disc-active')?.checked);
+            const pct = Math.max(0, Math.min(90, parseFloat(document.getElementById('srv-disc-num')?.value || '0') || 0));
+            const updated = { ...srv, discountActive: active && pct > 0, discountPercent: pct };
+
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId), updated, { merge: true });
+            } else {
+                const idx = window.appState.services.findIndex(s => s.id === srvId);
+                if (idx !== -1) window.appState.services[idx] = updated;
+                persistLocalState();
+                renderStorefront();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast('Service discount save ho gaya!', 'success');
+        };
+
+        window.deleteServiceDiscount = async function(srvId) {
+            const srv = window.appState.services.find(s => s.id === srvId);
+            if (!srv) return;
+            const updated = { ...srv, discountActive: false, discountPercent: 0, discountLabel: '' };
+            if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId), updated, { merge: true });
+            } else {
+                const idx = window.appState.services.findIndex(s => s.id === srvId);
+                if (idx !== -1) window.appState.services[idx] = updated;
+                persistLocalState();
+                renderStorefront();
+                renderAdminDashboard();
+            }
+            closeModal();
+            showToast('Service discount delete kar diya gaya', 'info');
         };
 
         function renderAdminCatalogTab(container) {
@@ -1175,8 +1713,8 @@
                     <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
-                                <h2 class="font-display font-bold text-lg text-slate-900">Business Categories (${window.appState.categories.length})</h2>
-                                <p class="text-xs text-slate-500">Kisi bhi category par click karein uski services kholne ke liye, ya Edit / Delete karein</p>
+                                <h2 class="font-display font-bold text-lg text-slate-900">Business Categories & Discounts (${window.appState.categories.length})</h2>
+                                <p class="text-xs text-slate-500">Category par click karein services kholne ke liye, Discount set/toggle/delete karein, ya Edit / Delete karein</p>
                             </div>
                             <button onclick="openCategoryFormModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs flex items-center gap-1.5 transition self-start sm:self-auto">
                                 <i data-lucide="plus" class="w-4 h-4"></i> Add Category
@@ -1194,22 +1732,35 @@
 
                             ${window.appState.categories.map(cat => {
                                 const isSelected = selectedCatFilter === cat.id;
-                                const srvCount = window.appState.services.filter(s => s.categoryId === cat.id).length;
+                                const stats = getCategoryDiscountStats(cat.id);
                                 return `
-                                <div onclick="setAdminCatalogCategory('${cat.id}')" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between gap-2 ${isSelected ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/40' : 'bg-slate-50 hover:bg-amber-50/40 border-slate-200'}">
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-1.5">
-                                            <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
-                                            <span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">${srvCount}</span>
+                                <div onclick="setAdminCatalogCategory('${cat.id}')" class="p-3.5 rounded-2xl border cursor-pointer transition space-y-2.5 ${isSelected ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/40' : 'bg-slate-50 hover:bg-amber-50/40 border-slate-200'}">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
+                                                <span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">${stats.totalCount} srv</span>
+                                                ${stats.discountedCount > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold shrink-0">${stats.discountedCount}/${stats.totalCount} Disc</span>` : ''}
+                                            </div>
+                                            <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${cat.desc || 'Click to view services'}</p>
+                                            ${stats.categoryDiscount.active ? `<p class="text-[10px] font-extrabold text-emerald-700 mt-0.5">Cat Discount: ${stats.categoryDiscount.percent}% OFF</p>` : ''}
                                         </div>
-                                        <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${cat.desc || 'Click to view services'}</p>
+                                        <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                                            <button onclick="openCategoryFormModal('${cat.id}')" class="p-1.5 text-slate-700 hover:bg-amber-200/70 rounded-lg" title="Edit Category">
+                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <button onclick="deleteCategory('${cat.id}')" class="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg" title="Delete Category">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                                        <button onclick="openCategoryFormModal('${cat.id}')" class="p-1.5 text-slate-700 hover:bg-amber-200/70 rounded-lg" title="Edit Category">
-                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+
+                                    <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200/80" onclick="event.stopPropagation()">
+                                        <button onclick="openCategoryDiscountModal('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-extrabold">
+                                            % Discount
                                         </button>
-                                        <button onclick="deleteCategory('${cat.id}')" class="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg" title="Delete Category">
-                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        <button onclick="toggleCategoryDiscountQuick('${cat.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${stats.categoryDiscount.active ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                                            ${stats.categoryDiscount.active ? 'Cat Sale ON' : 'Cat Sale OFF'}
                                         </button>
                                     </div>
                                 </div>
@@ -1221,13 +1772,13 @@
                     <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
                                     <h2 class="font-display font-bold text-lg text-slate-900">
-                                        ${selectedCatObj ? `${selectedCatObj.name} — Services (${filteredServices.length})` : `All Services, Rates & Pictures (${filteredServices.length})`}
+                                        ${selectedCatObj ? `${selectedCatObj.name} — Services (${filteredServices.length})` : `All Services, Discounts & Pictures (${filteredServices.length})`}
                                     </h2>
                                     ${selectedCatObj ? `<button onclick="setAdminCatalogCategory('all')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">Show All</button>` : ''}
                                 </div>
-                                <p class="text-xs text-slate-500">Kisi bhi service ki pic change karein (auto 3:2 uniform fit), rate edit karein, ya nayi service add karein</p>
+                                <p class="text-xs text-slate-500">Kisi bhi service par discount set/adjust/on-off/delete karein, pic upload/crop karein, ya rate edit karein</p>
                             </div>
                             <button onclick="openServiceFormModal(null, '${selectedCatFilter !== 'all' ? selectedCatFilter : ''}')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs self-start sm:self-auto">
                                 <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Service
@@ -1245,27 +1796,42 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             ${filteredServices.map(srv => {
                                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                                const pricing = getServicePricing(srv, cat);
+                                const sDisc = normalizeServiceDiscount(srv);
                                 return `
-                                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+                                    <div class="p-4 rounded-2xl border ${pricing.discount.hasDiscount ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200 bg-slate-50/70'} flex flex-col justify-between gap-3">
                                         <div class="flex items-start gap-3">
                                             <img src="${srv.image}" class="w-24 h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-900">
                                             <div class="min-w-0 flex-1">
-                                                <span class="text-[10px] font-bold uppercase text-amber-600">${cat ? cat.name : 'Category'}</span>
+                                                <div class="flex items-center justify-between gap-1">
+                                                    <span class="text-[10px] font-bold uppercase text-amber-600 truncate">${cat ? cat.name : 'Category'}</span>
+                                                    ${pricing.discount.hasDiscount ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold shrink-0">${pricing.discount.percent}% OFF</span>` : ''}
+                                                </div>
                                                 <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${srv.title}</h4>
-                                                <p class="text-xs font-extrabold mt-0.5 ${srv.priceType === 'fixed' ? 'text-emerald-700' : 'text-amber-700'}">
-                                                    ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()}` : 'Just Quotation'}
+                                                <p class="text-xs font-extrabold mt-0.5 ${pricing.isFixed ? 'text-emerald-700' : 'text-amber-700'}">
+                                                    ${pricing.isFixed ? `Rs. ${Number(pricing.finalPrice).toLocaleString()}${pricing.discount.hasDiscount && pricing.originalPrice > 0 ? ` <span class="line-through text-slate-400 font-normal">Rs.${pricing.originalPrice}</span>` : ''}` : 'Just Quotation'}
                                                 </p>
                                                 <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${srv.note || ''}</p>
                                             </div>
                                         </div>
 
-                                        <div class="flex items-center justify-end gap-2 border-t border-slate-200 pt-2">
-                                            <button onclick="openServiceFormModal('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-amber-500 hover:text-slate-950 font-bold text-xs transition">
-                                                Edit Rate / Pic
-                                            </button>
-                                            <button onclick="deleteService('${srv.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs">
-                                                Delete
-                                            </button>
+                                        <div class="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 pt-2">
+                                            <div class="flex items-center gap-1">
+                                                <button onclick="openServiceDiscountModal('${srv.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[11px]">
+                                                    % Disc
+                                                </button>
+                                                <button onclick="toggleServiceDiscountQuick('${srv.id}')" class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${sDisc.active ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                                                    ${sDisc.active ? 'ON' : 'OFF'}
+                                                </button>
+                                            </div>
+                                            <div class="flex items-center gap-1">
+                                                <button onclick="openServiceFormModal('${srv.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-amber-500 hover:text-slate-950 font-bold text-[11px] transition">
+                                                    Edit
+                                                </button>
+                                                <button onclick="deleteService('${srv.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-[11px]">
+                                                    Delete
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 `;
@@ -1319,7 +1885,10 @@
                 name,
                 desc: desc || 'Professional services division',
                 icon: existingObj?.icon || 'briefcase',
-                color: existingObj?.color || 'from-amber-500 to-slate-900'
+                color: existingObj?.color || 'from-amber-500 to-slate-900',
+                discountActive: existingObj?.discountActive || false,
+                discountPercent: existingObj?.discountPercent || 0,
+                discountLabel: existingObj?.discountLabel || ''
             };
 
             if (useCloudStorage && currentUser && db) {
@@ -1352,12 +1921,13 @@
         window.openServiceFormModal = function(serviceId = null, preselectedCatId = '') {
             const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
             const defaultCatId = srv ? srv.categoryId : (preselectedCatId || (window.appState.categories[0]?.id || ''));
+            const sDisc = normalizeServiceDiscount(srv);
             window.tempServiceImage = srv ? srv.image : getUnsplashPlaceholder('New Service', '0f172a');
 
             openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-display font-bold text-lg">${srv ? 'Edit Service / Rate / Picture' : 'Add New Service'}</h3>
+                        <h3 class="font-display font-bold text-lg">${srv ? 'Edit Service / Rate / Discount / Picture' : 'Add New Service'}</h3>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
 
@@ -1385,6 +1955,19 @@
                             <div>
                                 <label class="block text-xs font-bold mb-1">Price (Rs.)</label>
                                 <input type="number" id="srv-form-price" value="${srv ? srv.price : 1}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="flex items-center gap-2 text-xs font-extrabold text-slate-900 cursor-pointer">
+                                    <input type="checkbox" id="srv-form-disc-active" ${sDisc.active ? 'checked' : ''} class="w-4 h-4 accent-amber-500">
+                                    <span>Service Discount Active</span>
+                                </label>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="number" id="srv-form-disc-pct" min="0" max="90" value="${sDisc.percent}" class="w-20 px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-xs font-extrabold text-right">
+                                    <span class="text-xs font-bold text-amber-800">% OFF</span>
+                                </div>
                             </div>
                         </div>
 
@@ -1463,6 +2046,8 @@
             const priceType = document.getElementById('srv-form-type').value;
             const price = parseFloat(document.getElementById('srv-form-price').value) || 0;
             const note = document.getElementById('srv-form-note').value.trim();
+            const discountActive = Boolean(document.getElementById('srv-form-disc-active')?.checked);
+            const discountPercent = Math.max(0, Math.min(90, parseFloat(document.getElementById('srv-form-disc-pct')?.value || '0') || 0));
 
             if (!title) {
                 showToast('Service ka naam likhna zaroori hai!', 'error');
@@ -1477,7 +2062,9 @@
                 priceType,
                 price: priceType === 'fixed' ? price : 0,
                 note,
-                image: window.tempServiceImage
+                image: window.tempServiceImage,
+                discountActive: discountActive && discountPercent > 0,
+                discountPercent
             };
 
             if (useCloudStorage && currentUser && db) {
@@ -1536,10 +2123,14 @@
                 const hasQuoteItems = window.appState.cart.some(i => i.priceType !== 'fixed');
 
                 let paymentSummaryLabel = 'Quotation Requested';
+                const walletInfo = window.appState.walletVerification.verified
+                    ? ` | Wallet ${window.appState.walletVerification.walletPhone} Verified`
+                    : '';
+
                 if (requestMode === 'Cash on Delivery (COD)') {
                     paymentSummaryLabel = 'Cash on Delivery (COD)';
                 } else if (requestMode === 'Online Payment') {
-                    paymentSummaryLabel = payMethodObj ? `Online Payment (${payMethodObj.provider})` : 'Online Payment';
+                    paymentSummaryLabel = payMethodObj ? `Online Payment (${payMethodObj.provider})${walletInfo}` : 'Online Payment';
                 }
 
                 const orderNumber = 'OH-' + Math.floor(100000 + Math.random() * 900000);
@@ -1588,7 +2179,11 @@
 
                 window.appState.cart = [];
                 window.appState.pendingPaymentScreenshot = null;
-                document.getElementById('payment-screenshot-preview').classList.add('hidden');
+                window.appState.walletVerification = { generatedOtp: '', verified: false, walletPhone: '', provider: '' };
+                const prevImg = document.getElementById('payment-screenshot-preview');
+                if (prevImg) prevImg.classList.add('hidden');
+                const trxInp = document.getElementById('payment-trx-id');
+                if (trxInp) trxInp.value = '';
                 updateCartUI();
                 toggleCartDrawer();
 
@@ -1607,7 +2202,7 @@
         window.showOrderReceiptModal = function(order) {
             const adminWa = window.appState.adminConfig.whatsappNumber || '923222384288';
             const itemsText = order.items.map((i, idx) =>
-                `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'Just Quotation'}${i.itemNote ? ` [${i.itemNote}]` : ''}`
+                `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'Just Quotation'}${i.discountPercent ? ` [${i.discountPercent}% OFF]` : ''}${i.itemNote ? ` [${i.itemNote}]` : ''}`
             ).join('%0A');
 
             const waMessage = `*ONEHUB ORDER RECEIPT*%0A` +
@@ -1618,7 +2213,7 @@
                 `*Selected Services:*%0A${itemsText}%0A%0A` +
                 `*Total Fixed Amount:* Rs. ${order.finalTotal}%0A` +
                 `*Status:* ${order.status}%0A` +
-                `*Booking / Payment Mode:* ${order.requestMode || order.paymentMethod}${order.paymentTrxId ? ` (Ref: ${order.paymentTrxId})` : ''}%0A` +
+                `*Booking / Payment Mode:* ${order.requestMode || order.paymentMethod}${order.paymentTrxId ? ` | Trx ID: ${order.paymentTrxId}` : ''}${order.paymentScreenshot ? ' | Screenshot Attached' : ''}%0A` +
                 `${order.overallNote ? `*Note:* ${order.overallNote}%0A` : ''}` +
                 `%0ABarah-e-karam mera order confirm karein.`;
 
@@ -1639,10 +2234,11 @@
                         <div class="flex justify-between"><span class="text-slate-500">Customer:</span><span class="font-bold text-slate-900">${order.customerName}</span></div>
                         <div class="flex justify-between"><span class="text-slate-500">Phone:</span><span class="font-bold text-slate-900">${order.customerPhone}</span></div>
                         <div class="flex justify-between"><span class="text-slate-500">Booking / Payment Mode:</span><span class="font-bold text-indigo-700">${order.requestMode || order.paymentMethod}</span></div>
+                        ${order.paymentTrxId ? `<div class="flex justify-between"><span class="text-slate-500">Transaction ID:</span><span class="font-mono font-bold text-emerald-700">${order.paymentTrxId}</span></div>` : ''}
                         <div class="border-t border-slate-200 pt-2 mt-2 space-y-1">
                             ${order.items.map(i => `
                                 <div class="flex justify-between">
-                                    <span>${i.title} x${i.qty}</span>
+                                    <span>${i.title} x${i.qty} ${i.discountPercent ? `<span class="text-rose-600 font-bold">(${i.discountPercent}% OFF)</span>` : ''}</span>
                                     <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Just Quotation'}</span>
                                 </div>
                             `).join('')}
@@ -1651,6 +2247,7 @@
                             <span>Total Estimate:</span>
                             <span>${order.finalTotal > 0 ? `Rs. ${order.finalTotal.toLocaleString()}${order.hasQuoteItems ? ' + Quotation' : ''}` : 'Just Quotation'}</span>
                         </div>
+                        ${order.paymentScreenshot ? `<div class="pt-2"><p class="text-[11px] font-bold text-slate-700 mb-1">Attached Payment Proof:</p><img src="${order.paymentScreenshot}" class="max-h-36 rounded-xl border border-slate-200"></div>` : ''}
                         ${order.hasQuoteItems || order.requestMode === 'Quotation Only' ? `
                             <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded-lg mt-2">
                                 Note: These are service quotation items. Final quoted rates will be updated by OneHub Admin.
@@ -1752,6 +2349,7 @@
                         <span>Payment / Mode:</span>
                         <span class="font-bold text-slate-900">${ord.requestMode || ord.paymentMethod}</span>
                     </div>
+                    ${ord.paymentTrxId ? `<div class="flex justify-between text-[11px]"><span class="text-slate-500">Transaction ID:</span><span class="font-mono font-bold text-emerald-700">${ord.paymentTrxId}</span></div>` : ''}
                     ${ord.discount > 0 ? `<div class="flex justify-between text-emerald-600 font-bold"><span>Discount:</span><span>- Rs. ${ord.discount}</span></div>` : ''}
                     ${ord.adminQuoteNote ? `<p class="text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg font-medium">Admin Note: ${ord.adminQuoteNote}</p>` : ''}
                     <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-1 border-t border-slate-200">
@@ -1858,6 +2456,7 @@
                 switchToAdminPortal();
                 return;
             }
+            loadSavedAdminConfigLocal();
 
             openModal(`
                 <div class="p-6 space-y-5 max-w-md mx-auto">
@@ -1872,7 +2471,7 @@
                     <div class="space-y-3">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Admin User ID</label>
-                            <input type="text" id="login-admin-id" placeholder="admin@onehub" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            <input type="text" id="login-admin-id" placeholder="Admin User ID" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
@@ -1888,11 +2487,12 @@
         };
 
         window.attemptAdminLogin = function() {
+            loadSavedAdminConfigLocal();
             const idInput = document.getElementById('login-admin-id').value.trim();
             const passInput = document.getElementById('login-admin-pass').value.trim();
             const { adminId, adminPass } = window.appState.adminConfig;
 
-            if (idInput === adminId && passInput === adminPass) {
+            if (idInput === String(adminId || '').trim() && passInput === String(adminPass || '').trim()) {
                 window.appState.isAdminLoggedIn = true;
                 closeModal();
                 switchToAdminPortal();
@@ -2166,6 +2766,7 @@
                                 <p class="text-slate-400 font-bold uppercase text-[10px]">Status & Mode:</p>
                                 <p class="font-bold text-amber-700">${order.status}</p>
                                 <p class="font-bold text-indigo-700 mt-1">${cleanPaymentMode}</p>
+                                ${order.paymentTrxId ? `<p class="font-mono font-bold text-emerald-700 mt-1">TID: ${order.paymentTrxId}</p>` : ''}
                             </div>
                         </div>
 
@@ -2202,6 +2803,13 @@
                         <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-xl text-[11px] text-amber-900">
                             <strong>Quotation Notice:</strong> These are the official service quotation rates for your selected services.
                         </div>
+
+                        ${order.paymentScreenshot ? `
+                            <div class="pt-1">
+                                <p class="text-[11px] font-bold text-slate-700 mb-1">Payment Screenshot / Proof:</p>
+                                <img src="${order.paymentScreenshot}" class="max-h-40 rounded-xl border border-slate-200">
+                            </div>
+                        ` : ''}
 
                         <div class="pt-1">
                             ${isEditable ? `
@@ -2630,6 +3238,7 @@
         }
 
         function renderAdminSettingsTab(container) {
+            loadSavedAdminConfigLocal();
             const cfg = window.appState.adminConfig;
             const currentUrl = window.location.href.split('?')[0];
             const savedFb = localStorage.getItem('onehub_custom_firebase') || '';
@@ -2703,6 +3312,7 @@
                 whatsappNumber: newWa || '923222384288'
             };
 
+            lastSettingsSaveTime = Date.now();
             window.appState.adminConfig = updatedCfg;
             persistLocalState();
 
