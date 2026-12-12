@@ -123,18 +123,18 @@
                     <div class="max-w-2xl">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-3">
                             <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                            One Destination • Endless Solutions & Tailored Quotes
+                            One Destination • Products & Tailored Service Quotes
                         </div>
                         <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
-                            Services Ka HUB — <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-500">OneHub</span>
+                            Services & Products Ka HUB — <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-500">OneHub</span>
                         </h1>
                         <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
-                            Apni category select karein, services cart mein add karein, apna custom note likhein aur bina login kiye foran booking ya quotation hasil karein.
+                            Apni category select karein, fixed-price products ya quotation services cart mein add karein, aur bina login kiye foran booking ya quotation hasil karein.
                         </p>
                     </div>
 
                     <div class="w-full lg:w-96 bg-slate-800/80 backdrop-blur-md p-4 rounded-2xl border border-slate-700 shadow-xl">
-                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Service Search Karein</label>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Product / Service Search Karein</label>
                         <div class="relative">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
                             <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="e.g. AC Repair, Umrah, Car, Bridal..." class="w-full pl-10 pr-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
@@ -161,7 +161,7 @@
                 <div>
                     <div id="vip-category-badge-row" class="hidden items-center gap-2 mb-2"></div>
                     <h2 id="active-category-title" class="font-display font-bold text-xl sm:text-2xl text-slate-900">All Business Categories</h2>
-                    <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Select a category above or browse all available services below</p>
+                    <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Select a category above or browse all available products & services below</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="category-discount-summary-badge" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold"></span>
@@ -182,7 +182,7 @@
             <button onclick="toggleCartDrawer()" class="w-full bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border border-amber-500/40 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span id="mobile-cart-count" class="bg-amber-500 text-slate-950 font-extrabold w-7 h-7 rounded-lg flex items-center justify-center text-sm">0</span>
-                    <span class="font-semibold text-sm">View Selected Services</span>
+                    <span class="font-semibold text-sm">View Selected Items</span>
                 </div>
                 <span id="mobile-cart-total" class="font-bold text-amber-400 text-sm">Rs. 0</span>
             </button>
@@ -211,7 +211,7 @@
         <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-400"></i>
-                <h3 class="font-display font-bold text-lg">Your Request / Order Cart</h3>
+                <h3 class="font-display font-bold text-lg">Your Order & Quote Cart</h3>
             </div>
             <button onclick="toggleCartDrawer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
                 <i data-lucide="x" class="w-5 h-5"></i>
@@ -221,21 +221,32 @@
         <div class="flex-1 overflow-y-auto p-5 space-y-6">
             <div>
                 <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Selected Services</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Selected Products & Services</h4>
                     <button onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Clear All</button>
                 </div>
-                <div id="cart-items-container" class="space-y-3"></div>
+                <div id="cart-items-container" class="space-y-4"></div>
             </div>
 
             <div id="checkout-form-section" class="hidden space-y-5 border-t border-slate-200 pt-5">
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-sm">
-                    <div class="flex justify-between text-slate-600">
-                        <span>Discounted Subtotal:</span>
-                        <span id="cart-subtotal" class="font-bold text-slate-900">Rs. 0</span>
+                <!-- Smart Split Summary Box -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5 text-xs">
+                    <div id="fixed-summary-row" class="flex justify-between text-slate-700">
+                        <span class="font-semibold">Fixed Products Bill Total:</span>
+                        <span id="cart-subtotal" class="font-extrabold text-sm text-emerald-700">Rs. 0</span>
                     </div>
-                    <div id="quote-items-notice" class="hidden flex items-start gap-2 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                    <div id="quote-summary-row" class="hidden flex justify-between text-amber-800">
+                        <span class="font-semibold">Quotation Services:</span>
+                        <span id="cart-quote-count" class="font-extrabold">0 Services (Rate on Visit/Quote)</span>
+                    </div>
+
+                    <div id="mixed-split-notice" class="hidden flex items-start gap-2 text-[11px] text-indigo-900 bg-indigo-50 p-3 rounded-xl border border-indigo-200 leading-relaxed">
+                        <i data-lucide="git-branch" class="w-4 h-4 shrink-0 mt-0.5 text-indigo-600"></i>
+                        <span><strong>Smart Dual-Receipt Active:</strong> Aapke cart mein Fixed-Rate Products aur Quotation Services dono hain. Submit karne par dono ke <strong>2 alag bills</strong> banenge taake Products ka order foran process ho aur Quotation service ka rate visit/inspection ke baad alag quote ho sake!</span>
+                    </div>
+
+                    <div id="quote-only-notice" class="hidden flex items-start gap-2 text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
                         <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
-                        <span>Aapke cart mein kuch <strong>"Quotation Only"</strong> services hain jinka final rate admin quotation mein bhejega.</span>
+                        <span>Yeh <strong>Quotation Service</strong> request hai — abhi koi payment required nahi, visit/details confirm karke official rate quote bheja jayega.</span>
                     </div>
                 </div>
 
@@ -250,31 +261,32 @@
                         <input type="tel" id="cust-phone" required placeholder="03XX-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Complete Address / Location *</label>
-                        <textarea id="cust-address" rows="2" required placeholder="Ghar/Office ka address ya city likhein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500"></textarea>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Complete Address / Site Location *</label>
+                        <textarea id="cust-address" rows="2" required placeholder="Ghar/Office ka address ya site location likhein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500"></textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Overall Order / Requirement Note (Optional)</label>
-                        <textarea id="cust-note" rows="2" placeholder="Apni khas requirement, timing, ya sawal yahan likhein..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500"></textarea>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Overall Order / Site Visit Note (Optional)</label>
+                        <textarea id="cust-note" rows="2" placeholder="Visit timing, measurement details, ya koi khaas baat..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500"></textarea>
                     </div>
                 </div>
 
-                <div class="space-y-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Booking / Payment Option</h4>
+                <!-- Payment Section: Only shown when Fixed Products exist in Cart -->
+                <div id="fixed-payment-section" class="space-y-3">
+                    <h4 id="payment-section-heading" class="text-xs font-bold uppercase tracking-wider text-slate-500">Payment Option for Fixed Products</h4>
                     <select id="request-mode-select" onchange="this.dataset.userTouched='1'; updateCheckoutModeUI()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white text-slate-900 focus:outline-none focus:border-amber-500">
-                        <option value="Quotation Only">Request Quotation Only (Rate Quote Chahiye)</option>
-                        <option value="Cash on Delivery (COD)">Cash on Delivery / Pay After Service (COD)</option>
+                        <option value="Cash on Delivery (COD)">Cash on Delivery / Pay on Delivery (COD)</option>
                         <option value="Online Payment">Online Payment (JazzCash / EasyPaisa / Bank)</option>
+                        <option value="Quotation Only">Request Quotation Only</option>
                     </select>
 
-                    <div id="quotation-only-info-box" class="bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl text-xs text-indigo-900 space-y-1">
+                    <div id="quotation-only-info-box" class="hidden bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl text-xs text-indigo-900 space-y-1">
                         <p class="font-bold">Quotation Request Mode</p>
-                        <p>Abhi koi payment required nahi hai. Admin aapki selected services ke official quotation rates bhejega.</p>
+                        <p>Abhi koi payment required nahi hai. Admin visit/details ke mutabiq official quotation bhejega.</p>
                     </div>
 
-                    <div id="cod-info-box" class="hidden bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-xs text-emerald-900 space-y-1">
-                        <p class="font-bold">Cash on Delivery / Pay After Service (COD)</p>
-                        <p>Service complete hone ya delivery milne par cash ada karein.</p>
+                    <div id="cod-info-box" class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl text-xs text-emerald-900 space-y-1">
+                        <p class="font-bold">Cash on Delivery (COD)</p>
+                        <p>Fixed-price products ki delivery milne par cash ada karein.</p>
                     </div>
 
                     <div id="online-payment-wrapper" class="hidden space-y-3">
@@ -322,7 +334,7 @@
         <div id="cart-drawer-footer" class="p-4 border-t border-slate-200 bg-slate-50 hidden">
             <button onclick="submitCustomerOrder()" id="submit-order-btn" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition">
                 <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                <span>Confirm Booking & Generate Receipt</span>
+                <span id="submit-order-btn-label">Confirm Booking & Generate Receipt</span>
             </button>
         </div>
     </aside>
@@ -354,7 +366,7 @@
 
             <div class="bg-slate-900 border-t border-slate-800">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar py-2">
-                    <button onclick="switchAdminTab('orders')" data-tab="orders" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-500 text-slate-950">Orders & Requests</button>
+                    <button onclick="switchAdminTab('orders')" data-tab="orders" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-500 text-slate-950">Orders & Quotations</button>
                     <button onclick="switchAdminTab('clients')" data-tab="clients" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Clients & Reorders CRM</button>
                     <button onclick="switchAdminTab('catalog')" data-tab="catalog" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Categories & Services</button>
                     <button onclick="switchAdminTab('payments')" data-tab="payments" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Payment Accounts</button>
@@ -367,7 +379,7 @@
         <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <p class="text-xs font-semibold text-slate-500">Total Requests / Orders</p>
+                    <p class="text-xs font-semibold text-slate-500">Total Bills / Quotes</p>
                     <p id="kpi-total-orders" class="font-display font-extrabold text-2xl text-slate-900 mt-1">0</p>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
@@ -379,7 +391,7 @@
                     <p id="kpi-clients" class="font-display font-extrabold text-2xl text-emerald-600 mt-1">0</p>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                    <p class="text-xs font-semibold text-slate-500">Active Services</p>
+                    <p class="text-xs font-semibold text-slate-500">Active Products & Services</p>
                     <p id="kpi-services" class="font-display font-extrabold text-2xl text-indigo-600 mt-1">48</p>
                 </div>
             </div>
@@ -452,6 +464,7 @@
             activeAdminTab: 'orders',
             adminCatalogCategoryFilter: 'all',
             orderStatusFilter: 'All',
+            orderTypeFilter: 'All',
             isAdminLoggedIn: readAdminSessionPersisted(),
             pendingPaymentScreenshot: null,
             walletVerification: {
@@ -571,10 +584,10 @@
         const DEFAULT_SERVICES = [
             { id: 'srv-fm-1', categoryId: 'cat-facility', title: 'Deep Office & Home Cleaning', priceType: 'fixed', price: 1, note: 'Complete floor, glass & workstation sanitization', image: getUnsplashPlaceholder('Deep Cleaning', '0f172a'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-fm-2', categoryId: 'cat-facility', title: 'Water Tank Cleaning & Chlorination', priceType: 'fixed', price: 1, note: 'Underground & overhead tank hygienic wash', image: getUnsplashPlaceholder('Tank Cleaning', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-fm-3', categoryId: 'cat-facility', title: 'Pest Control & Fumigation', priceType: 'quote', price: 0, note: 'Rate depends on covered area (Sq. Ft)', image: getUnsplashPlaceholder('Pest Control', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-fm-4', categoryId: 'cat-facility', title: 'Security & Janitorial Staff Contract', priceType: 'quote', price: 0, note: 'Monthly trained staff deployment', image: getUnsplashPlaceholder('Janitorial Staff', '0f172a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-3', categoryId: 'cat-facility', title: 'Pest Control & Fumigation', priceType: 'quote', price: 0, note: 'Rate depends on covered area (Sq. Ft) — Site visit & quote', image: getUnsplashPlaceholder('Pest Control', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-4', categoryId: 'cat-facility', title: 'Security & Janitorial Staff Contract', priceType: 'quote', price: 0, note: 'Monthly trained staff deployment — Quote after survey', image: getUnsplashPlaceholder('Janitorial Staff', '0f172a'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-fm-5', categoryId: 'cat-facility', title: 'Sofa & Carpet Shampooing', priceType: 'fixed', price: 1, note: 'Per seat / per sq.ft deep stain removal', image: getUnsplashPlaceholder('Sofa Wash', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-fm-6', categoryId: 'cat-facility', title: 'Annual Building Maintenance (AMC)', priceType: 'quote', price: 0, note: 'Complete MEP + housekeeping package', image: getUnsplashPlaceholder('Building AMC', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-fm-6', categoryId: 'cat-facility', title: 'Annual Building Maintenance (AMC)', priceType: 'quote', price: 0, note: 'Complete MEP + housekeeping package — Custom quote', image: getUnsplashPlaceholder('Building AMC', '1e293b'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
             { id: 'srv-wf-1', categoryId: 'cat-footwear', title: 'Bridal Embroidered Heels', priceType: 'fixed', price: 1, note: 'Handcrafted stone & zari work (Sizes 36-41)', image: getUnsplashPlaceholder('Bridal Heels', '831843'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-wf-2', categoryId: 'cat-footwear', title: 'Everyday Comfort Flats & Pumps', priceType: 'fixed', price: 1, note: 'Soft memory foam sole for daily wear', image: getUnsplashPlaceholder('Comfort Flats', '9d174d'), discountActive: false, discountPercent: 0, discountLabel: '' },
@@ -585,14 +598,14 @@
 
             { id: 'srv-ls-1', categoryId: 'cat-livestock', title: 'Aqiqah & Sadqah Bakra (Live / Meat)', priceType: 'fixed', price: 1, note: 'Healthy farm-raised goat with optional meat cutting', image: getUnsplashPlaceholder('Sadqah Bakra', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-ls-2', categoryId: 'cat-livestock', title: 'Qurbani Premium Rajanpuri / Kamori Goat', priceType: 'quote', price: 0, note: 'Live weight & breed wise rate on request', image: getUnsplashPlaceholder('Qurbani Goat', '065f46'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-ls-3', categoryId: 'cat-livestock', title: 'Healthy Dumbah / Sheep (Chhatra)', priceType: 'quote', price: 0, note: 'Organic feed-raised healthy sheep', image: getUnsplashPlaceholder('Farm Dumbah', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-ls-3', categoryId: 'cat-livestock', title: 'Healthy Dumbah / Sheep (Chhatra)', priceType: 'quote', price: 0, note: 'Organic feed-raised healthy sheep — Quote by weight', image: getUnsplashPlaceholder('Farm Dumbah', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-ls-4', categoryId: 'cat-livestock', title: 'Full Bakra Meat Box (Home Delivery)', priceType: 'fixed', price: 1, note: 'Hygienic butchered & packed meat delivery', image: getUnsplashPlaceholder('Fresh Meat Box', '065f46'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-ls-5', categoryId: 'cat-livestock', title: 'Livestock Palai & Farm Care Service', priceType: 'quote', price: 0, note: 'Monthly vet care, feed & boarding at our farm', image: getUnsplashPlaceholder('Farm Palai', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-ls-6', categoryId: 'cat-livestock', title: 'Breeding Male / Female Goats', priceType: 'quote', price: 0, note: 'Pure breed farm stock selection', image: getUnsplashPlaceholder('Breeding Stock', '065f46'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
             { id: 'srv-el-1', categoryId: 'cat-electrical', title: 'Electrician Visit & Fault Tracing', priceType: 'fixed', price: 1, note: 'Short circuit, breaker trip & socket repair', image: getUnsplashPlaceholder('Electrician Visit', '78350f'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-el-2', categoryId: 'cat-electrical', title: 'UPS & Inverter Installation', priceType: 'fixed', price: 1, note: 'Complete battery & load wiring setup', image: getUnsplashPlaceholder('UPS Setup', '92400e'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-el-3', categoryId: 'cat-electrical', title: 'Solar Panel & Hybrid System', priceType: 'quote', price: 0, note: '3kW to 50kW custom solar quotation', image: getUnsplashPlaceholder('Solar System', '78350f'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-el-3', categoryId: 'cat-electrical', title: 'Solar Panel & Hybrid System', priceType: 'quote', price: 0, note: '3kW to 50kW custom solar quotation after site survey', image: getUnsplashPlaceholder('Solar System', '78350f'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-el-4', categoryId: 'cat-electrical', title: 'Complete House / Office Re-Wiring', priceType: 'quote', price: 0, note: 'Site survey & material + labor quote', image: getUnsplashPlaceholder('House Wiring', '92400e'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-el-5', categoryId: 'cat-electrical', title: 'DB Box & Earthing Setup', priceType: 'quote', price: 0, note: 'Surge protection & copper earthing bore', image: getUnsplashPlaceholder('DB & Earthing', '78350f'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-el-6', categoryId: 'cat-electrical', title: 'LED Lights, Fans & Chandelier Fitting', priceType: 'fixed', price: 1, note: 'Per point installation & fitting', image: getUnsplashPlaceholder('Lights & Fans', '92400e'), discountActive: false, discountPercent: 0, discountLabel: '' },
@@ -600,16 +613,16 @@
             { id: 'srv-pl-1', categoryId: 'cat-plumbing', title: 'Plumber Visit & Leakage Repair', priceType: 'fixed', price: 1, note: 'Tap, mixer, flush tank & pipe leak fix', image: getUnsplashPlaceholder('Plumber Visit', '164e63'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-pl-2', categoryId: 'cat-plumbing', title: 'Water Pump / Motor Repair & Fitting', priceType: 'fixed', price: 1, note: 'Donkey pump & pressure motor installation', image: getUnsplashPlaceholder('Water Motor', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-pl-3', categoryId: 'cat-plumbing', title: 'Geyser Installation & Service', priceType: 'fixed', price: 1, note: 'Gas & electric geyser thermostat/fitting', image: getUnsplashPlaceholder('Geyser Service', '164e63'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-pl-4', categoryId: 'cat-plumbing', title: 'Complete Bathroom Sanitary Fitting', priceType: 'quote', price: 0, note: 'Concealed & open PPR/UPVC piping', image: getUnsplashPlaceholder('Bathroom Fitting', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-pl-4', categoryId: 'cat-plumbing', title: 'Complete Bathroom Sanitary Fitting', priceType: 'quote', price: 0, note: 'Concealed & open PPR/UPVC piping — Site visit quote', image: getUnsplashPlaceholder('Bathroom Fitting', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-pl-5', categoryId: 'cat-plumbing', title: 'Sewerage & Drain Line Blockage Clear', priceType: 'fixed', price: 1, note: 'Main line & kitchen drain unclogging', image: getUnsplashPlaceholder('Drain Unclog', '164e63'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-pl-6', categoryId: 'cat-plumbing', title: 'RO Water Filter Plant Installation', priceType: 'quote', price: 0, note: 'Domestic & commercial water filtration', image: getUnsplashPlaceholder('RO Water Plant', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-pl-6', categoryId: 'cat-plumbing', title: 'RO Water Filter Plant Installation', priceType: 'quote', price: 0, note: 'Domestic & commercial water filtration quote', image: getUnsplashPlaceholder('RO Water Plant', '155e75'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
             { id: 'srv-hv-1', categoryId: 'cat-hvac', title: 'Split AC Master Service (Jet Wash)', priceType: 'fixed', price: 1, note: 'Indoor & outdoor high-pressure chemical wash', image: getUnsplashPlaceholder('AC Master Wash', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-hv-2', categoryId: 'cat-hvac', title: 'AC Installation / Dismantling', priceType: 'fixed', price: 1, note: 'Standard wall mounting & copper pipe connection', image: getUnsplashPlaceholder('AC Installation', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-hv-3', categoryId: 'cat-hvac', title: 'AC Gas Refill (R22 / R410A / R32)', priceType: 'quote', price: 0, note: 'Leak testing + complete refrigerant top-up', image: getUnsplashPlaceholder('AC Gas Refill', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-hv-4', categoryId: 'cat-hvac', title: 'Inverter AC PCB Kit Repair', priceType: 'quote', price: 0, note: 'Error code diagnosis & board repair', image: getUnsplashPlaceholder('AC PCB Repair', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-3', categoryId: 'cat-hvac', title: 'AC Gas Refill (R22 / R410A / R32)', priceType: 'quote', price: 0, note: 'Leak testing + complete refrigerant top-up after checkup', image: getUnsplashPlaceholder('AC Gas Refill', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-4', categoryId: 'cat-hvac', title: 'Inverter AC PCB Kit Repair', priceType: 'quote', price: 0, note: 'Error code diagnosis & board repair quote', image: getUnsplashPlaceholder('AC PCB Repair', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-hv-5', categoryId: 'cat-hvac', title: 'Central HVAC & Ducting Project', priceType: 'quote', price: 0, note: 'Commercial chiller, VRF & duct fabrication', image: getUnsplashPlaceholder('Central HVAC', '1e3a8a'), discountActive: false, discountPercent: 0, discountLabel: '' },
-            { id: 'srv-hv-6', categoryId: 'cat-hvac', title: 'Deep Freezer & Commercial Fridge Repair', priceType: 'quote', price: 0, note: 'Compressor & cooling coil maintenance', image: getUnsplashPlaceholder('Commercial Fridge', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
+            { id: 'srv-hv-6', categoryId: 'cat-hvac', title: 'Deep Freezer & Commercial Fridge Repair', priceType: 'quote', price: 0, note: 'Compressor & cooling coil maintenance quote', image: getUnsplashPlaceholder('Commercial Fridge', '1d4ed8'), discountActive: false, discountPercent: 0, discountLabel: '' },
 
             { id: 'srv-um-1', categoryId: 'cat-umrah', title: '15 Days Economy Umrah Package', priceType: 'quote', price: 0, note: 'Visa, return ticket, Makkah/Madinah hotel & transport', image: getUnsplashPlaceholder('15 Days Umrah', '064e3b'), discountActive: false, discountPercent: 0, discountLabel: '' },
             { id: 'srv-um-2', categoryId: 'cat-umrah', title: '21 Days Family Umrah Package', priceType: 'quote', price: 0, note: 'Close to Haram hotels + Ziyarat included', image: getUnsplashPlaceholder('21 Days Umrah', '047857'), discountActive: false, discountPercent: 0, discountLabel: '' },
@@ -801,7 +814,7 @@
                     localStorage.setItem('onehub_orders', JSON.stringify(window.appState.orders));
                 } catch (quotaErr) {
                     const slimOrders = window.appState.orders.map((o, idx) =>
-                        idx === 0 ? o : { ...o, paymentScreenshot: '' }
+                        idx <= 1 ? o : { ...o, paymentScreenshot: '' }
                     );
                     localStorage.setItem('onehub_orders', JSON.stringify(slimOrders));
                 }
@@ -1055,7 +1068,7 @@
                 const stats = getCategoryDiscountStats(cat.id);
                 const discTag = stats.hasAnyDiscount
                     ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold">${stats.categoryDiscount.active ? `${stats.categoryDiscount.percent}% OFF` : `${stats.discountedCount}/${stats.totalCount} Disc`}</span>`
-                    : `<span class="inline-block mt-1 text-[10px] text-slate-400">${stats.totalCount} Services</span>`;
+                    : `<span class="inline-block mt-1 text-[10px] text-slate-400">${stats.totalCount} Items</span>`;
 
                 return `
                     <button onclick="selectCategory('${cat.id}')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-amber-400 text-left transition shadow-xs hover:shadow-md group relative overflow-hidden">
@@ -1095,7 +1108,7 @@
                     titleEl.className = 'font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight';
                     subEl.className = 'text-xs sm:text-sm text-amber-100/80 mt-1';
                     titleEl.textContent = selectedCatObj.name;
-                    subEl.textContent = selectedCatObj.desc || 'VIP Division Showcase — Select any service to book or request quotation';
+                    subEl.textContent = selectedCatObj.desc || 'VIP Division Showcase — Select any product or service below';
 
                     const stats = getCategoryDiscountStats(selectedCatObj.id);
                     if (vipBadgeRow) {
@@ -1108,7 +1121,7 @@
                     if (discSummaryBadge) {
                         if (stats.hasAnyDiscount) {
                             discSummaryBadge.classList.remove('hidden');
-                            discSummaryBadge.textContent = `Discount Active: ${stats.discountedCount} of ${stats.totalCount} Services${stats.categoryDiscount.active ? ` (${stats.categoryDiscount.percent}% Cat OFF)` : ''}`;
+                            discSummaryBadge.textContent = `Discount Active: ${stats.discountedCount} of ${stats.totalCount} Items${stats.categoryDiscount.active ? ` (${stats.categoryDiscount.percent}% Cat OFF)` : ''}`;
                         } else {
                             discSummaryBadge.classList.add('hidden');
                         }
@@ -1118,8 +1131,8 @@
                     headerBanner.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 rounded-3xl transition-all';
                     titleEl.className = 'font-display font-bold text-xl sm:text-2xl text-slate-900';
                     subEl.className = 'text-xs sm:text-sm text-slate-500 mt-0.5';
-                    titleEl.textContent = 'All Business Services';
-                    subEl.textContent = 'Select any service below, add custom notes, or build your order cart';
+                    titleEl.textContent = 'All Products & Business Services';
+                    subEl.textContent = 'Fixed-price products aur quotation services ek hi jagah — cart mein add karein';
                     if (vipBadgeRow) {
                         vipBadgeRow.className = 'hidden';
                         vipBadgeRow.innerHTML = '';
@@ -1146,7 +1159,7 @@
             });
 
             if (badgeEl) {
-                badgeEl.textContent = `${filtered.length} Services Available`;
+                badgeEl.textContent = `${filtered.length} Items Available`;
                 badgeEl.className = isCategoryFocused
                     ? 'px-3 py-1.5 rounded-xl bg-slate-800/90 text-amber-300 border border-slate-700 text-xs font-bold'
                     : 'px-3 py-1.5 rounded-xl bg-slate-200/70 text-slate-700 text-xs font-semibold';
@@ -1155,7 +1168,7 @@
             if (!filtered.length) {
                 grid.innerHTML = `
                     <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 text-xs sm:text-sm text-slate-500">
-                        Koi service nahi mili. Doosri category ya search try karein.
+                        Koi product ya service nahi mili. Doosri category ya search try karein.
                     </div>
                 `;
                 return;
@@ -1167,7 +1180,12 @@
 
                 let priceHtml = '';
                 if (!pricing.isFixed) {
-                    priceHtml = `<span class="font-display font-extrabold text-sm text-amber-700">Just Quotation</span>`;
+                    priceHtml = `
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-bold uppercase text-amber-600">Service Quote</span>
+                            <span class="font-display font-extrabold text-xs sm:text-sm text-amber-800">Rate After Visit/Details</span>
+                        </div>
+                    `;
                 } else if (pricing.discount.hasDiscount && pricing.originalPrice > 0) {
                     priceHtml = `
                         <div class="flex flex-col">
@@ -1176,7 +1194,12 @@
                         </div>
                     `;
                 } else {
-                    priceHtml = `<span class="font-display font-extrabold text-sm text-slate-900">Rs. ${pricing.originalPrice.toLocaleString()}</span>`;
+                    priceHtml = `
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-bold uppercase text-emerald-600">Fixed Price</span>
+                            <span class="font-display font-extrabold text-sm text-slate-900">Rs. ${pricing.originalPrice.toLocaleString()}</span>
+                        </div>
+                    `;
                 }
 
                 const discRibbon = pricing.discount.hasDiscount
@@ -1191,7 +1214,7 @@
                             <div class="relative aspect-[3/2] w-full bg-slate-900 overflow-hidden">
                                 <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
-                                    ${cat ? cat.name : 'Service'}
+                                    ${cat ? cat.name : 'Division'}
                                 </span>
                                 ${discRibbon}
                             </div>
@@ -1204,7 +1227,7 @@
                         <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
                             ${priceHtml}
                             <button onclick="openServiceDetailModal('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition flex items-center gap-1 shrink-0">
-                                <span>+ Add / Book</span>
+                                <span>${pricing.isFixed ? '+ Add to Cart' : '+ Request Quote'}</span>
                             </button>
                         </div>
                     </div>
@@ -1219,20 +1242,23 @@
             const pricing = getServicePricing(srv, cat);
 
             const priceLabel = !pricing.isFixed
-                ? 'Just Quotation (Custom Quote)'
+                ? 'Quotation Service (Rate confirmed after visit/details)'
                 : (pricing.discount.hasDiscount && pricing.originalPrice > 0
                     ? `Rs. ${pricing.finalPrice.toLocaleString()} (Was Rs. ${pricing.originalPrice.toLocaleString()} • ${pricing.discount.percent}% OFF)`
-                    : `Rs. ${pricing.originalPrice.toLocaleString()}`);
+                    : `Rs. ${pricing.originalPrice.toLocaleString()} (Fixed Product Rate)`);
 
             openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">${cat ? cat.name : 'Service'}</span>
-                                ${pricing.discount.hasDiscount ? `<span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold uppercase">${pricing.discount.percent}% Discount Applied</span>` : ''}
+                                <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">${cat ? cat.name : 'Division'}</span>
+                                <span class="px-2.5 py-0.5 rounded-md ${pricing.isFixed ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} text-[10px] font-extrabold uppercase">
+                                    ${pricing.isFixed ? 'Fixed Price Product' : 'Quotation Service'}
+                                </span>
+                                ${pricing.discount.hasDiscount ? `<span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold uppercase">${pricing.discount.percent}% Discount</span>` : ''}
                             </div>
-                            <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 mt-1">${srv.title}</h3>
+                            <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 mt-1.5">${srv.title}</h3>
                         </div>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
@@ -1242,20 +1268,20 @@
                     </div>
 
                     <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                        <span class="text-xs font-semibold text-slate-600">Service Rate:</span>
-                        <span class="font-display font-extrabold text-sm sm:text-base text-slate-900">${priceLabel}</span>
+                        <span class="text-xs font-semibold text-slate-600">Pricing Type:</span>
+                        <span class="font-display font-extrabold text-xs sm:text-sm text-slate-900">${priceLabel}</span>
                     </div>
 
                     <p class="text-xs sm:text-sm text-slate-600">${srv.note || 'Apni requirement likh kar cart mein add karein.'}</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Quantity</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Quantity / Units</label>
                             <input type="number" id="modal-srv-qty" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
                         </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Custom Note / Specification (Optional)</label>
-                            <input type="text" id="modal-srv-note" placeholder="e.g. Size, weight, timing, ya koi khaas baat..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">${pricing.isFixed ? 'Product Note / Size / Color (Optional)' : 'Site / Service Details for Quotation (Recommended)'}</label>
+                            <input type="text" id="modal-srv-note" placeholder="${pricing.isFixed ? 'e.g. Size, color, ya delivery instruction...' : 'e.g. Area sq.ft, AC ton, fault details, ya visit time...'}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                         </div>
                     </div>
 
@@ -1292,7 +1318,7 @@
 
             closeModal();
             updateCartUI();
-            showToast(`"${srv.title}" cart mein add ho gayi!`, 'success');
+            showToast(`"${srv.title}" cart mein add ho gaya!`, 'success');
         };
 
         window.toggleCartDrawer = function() {
@@ -1331,11 +1357,45 @@
             updateCartUI();
         };
 
+        function renderCartItemCard(item) {
+            const isFixed = item.priceType === 'fixed';
+            return `
+                <div class="p-3 rounded-2xl bg-white border ${isFixed ? 'border-emerald-200' : 'border-amber-200'} space-y-2 shadow-2xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold uppercase text-slate-500">${item.categoryName}</span>
+                                ${item.discountPercent > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">${item.discountPercent}% OFF</span>` : ''}
+                            </div>
+                            <h5 class="font-bold text-xs text-slate-900">${item.title}</h5>
+                            ${item.itemNote ? `<p class="text-[11px] text-slate-500 mt-0.5">Note: ${item.itemNote}</p>` : ''}
+                        </div>
+                        <button onclick="removeCartItem('${item.cartItemId}')" class="text-rose-500 hover:bg-rose-100 p-1 rounded-lg text-xs font-bold">✕</button>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateCartItemQty('${item.cartItemId}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 border border-slate-300 font-bold text-xs">-</button>
+                            <span class="text-xs font-extrabold">${item.qty}</span>
+                            <button onclick="updateCartItemQty('${item.cartItemId}', 1)" class="w-6 h-6 rounded-lg bg-slate-100 border border-slate-300 font-bold text-xs">+</button>
+                        </div>
+                        <span class="font-extrabold text-xs ${isFixed ? 'text-emerald-700' : 'text-amber-700'}">
+                            ${isFixed ? `Rs. ${(item.price * item.qty).toLocaleString()}` : 'Quote After Visit'}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
         window.updateCartUI = function() {
             const cart = window.appState.cart;
+            const fixedItems = cart.filter(i => i.priceType === 'fixed');
+            const quoteItems = cart.filter(i => i.priceType !== 'fixed');
+
             const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-            const subtotal = cart.reduce((sum, i) => sum + (i.priceType === 'fixed' ? i.price * i.qty : 0), 0);
-            const hasQuote = cart.some(i => i.priceType !== 'fixed');
+            const subtotal = fixedItems.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            const hasFixed = fixedItems.length > 0;
+            const hasQuote = quoteItems.length > 0;
+            const isMixed = hasFixed && hasQuote;
 
             const badge = document.getElementById('cart-badge');
             if (badge) badge.textContent = totalQty;
@@ -1347,7 +1407,11 @@
                 if (totalQty > 0) {
                     mobileBar.classList.remove('hidden');
                     if (mobileCount) mobileCount.textContent = totalQty;
-                    if (mobileTotal) mobileTotal.textContent = subtotal > 0 ? `Rs. ${subtotal.toLocaleString()}` : 'Quotation';
+                    if (mobileTotal) {
+                        mobileTotal.textContent = isMixed
+                            ? `Rs. ${subtotal.toLocaleString()} + ${quoteItems.length} Quote`
+                            : (hasFixed ? `Rs. ${subtotal.toLocaleString()}` : `${quoteItems.length} Quote Req`);
+                    }
                 } else {
                     mobileBar.classList.add('hidden');
                 }
@@ -1362,7 +1426,7 @@
             if (!cart.length) {
                 itemsContainer.innerHTML = `
                     <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-500">
-                        Aapka cart abhi khali hai. Kisi bhi service par "+ Add / Book" click karein.
+                        Aapka cart abhi khali hai. Kisi bhi product ya service par click karke add karein.
                     </div>
                 `;
                 if (formSection) formSection.classList.add('hidden');
@@ -1370,54 +1434,90 @@
                 return;
             }
 
-            itemsContainer.innerHTML = cart.map(item => `
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-bold uppercase text-amber-600">${item.categoryName}</span>
-                                ${item.discountPercent > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-extrabold">${item.discountPercent}% OFF</span>` : ''}
-                            </div>
-                            <h5 class="font-bold text-xs text-slate-900">${item.title}</h5>
-                            ${item.itemNote ? `<p class="text-[11px] text-slate-500 mt-0.5">Note: ${item.itemNote}</p>` : ''}
+            let sectionsHtml = '';
+            if (hasFixed) {
+                sectionsHtml += `
+                    <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                                <i data-lucide="package-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                Direct Purchase Products (${fixedItems.length})
+                            </span>
+                            <span class="text-[11px] font-extrabold text-emerald-800">Rs. ${subtotal.toLocaleString()}</span>
                         </div>
-                        <button onclick="removeCartItem('${item.cartItemId}')" class="text-rose-500 hover:bg-rose-100 p-1 rounded-lg text-xs font-bold">✕</button>
-                    </div>
-                    <div class="flex items-center justify-between pt-1">
-                        <div class="flex items-center gap-2">
-                            <button onclick="updateCartItemQty('${item.cartItemId}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs">-</button>
-                            <span class="text-xs font-extrabold">${item.qty}</span>
-                            <button onclick="updateCartItemQty('${item.cartItemId}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 font-bold text-xs">+</button>
+                        <div class="space-y-2">
+                            ${fixedItems.map(renderCartItemCard).join('')}
                         </div>
-                        <span class="font-extrabold text-xs ${item.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700'}">
-                            ${item.priceType === 'fixed' ? `Rs. ${(item.price * item.qty).toLocaleString()}` : 'Just Quotation'}
-                        </span>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }
+
+            if (hasQuote) {
+                sectionsHtml += `
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-amber-600"></i>
+                                Services Requiring Quotation (${quoteItems.length})
+                            </span>
+                            <span class="text-[10px] font-bold text-amber-700">Visit / Quote</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${quoteItems.map(renderCartItemCard).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            itemsContainer.innerHTML = sectionsHtml;
 
             if (formSection) formSection.classList.remove('hidden');
             if (footerSection) footerSection.classList.remove('hidden');
 
+            const fixedSummaryRow = document.getElementById('fixed-summary-row');
+            const quoteSummaryRow = document.getElementById('quote-summary-row');
             const subtotalEl = document.getElementById('cart-subtotal');
+            const quoteCountEl = document.getElementById('cart-quote-count');
+            const mixedNotice = document.getElementById('mixed-split-notice');
+            const quoteOnlyNotice = document.getElementById('quote-only-notice');
+            const paymentSection = document.getElementById('fixed-payment-section');
+            const submitBtnLabel = document.getElementById('submit-order-btn-label');
+
+            if (fixedSummaryRow) fixedSummaryRow.classList.toggle('hidden', !hasFixed);
             if (subtotalEl) subtotalEl.textContent = `Rs. ${subtotal.toLocaleString()}`;
 
-            const quoteNotice = document.getElementById('quote-items-notice');
-            if (quoteNotice) {
-                if (hasQuote) quoteNotice.classList.remove('hidden');
-                else quoteNotice.classList.add('hidden');
+            if (quoteSummaryRow) quoteSummaryRow.classList.toggle('hidden', !hasQuote);
+            if (quoteCountEl) quoteCountEl.textContent = `${quoteItems.length} Service${quoteItems.length > 1 ? 's' : ''} (Quote After Visit)`;
+
+            if (mixedNotice) mixedNotice.classList.toggle('hidden', !isMixed);
+            if (quoteOnlyNotice) quoteOnlyNotice.classList.toggle('hidden', !(!hasFixed && hasQuote));
+
+            if (paymentSection) {
+                paymentSection.classList.toggle('hidden', !hasFixed);
             }
 
             const modeSel = document.getElementById('request-mode-select');
             if (modeSel && !modeSel.dataset.userTouched) {
-                modeSel.value = hasQuote ? 'Quotation Only' : 'Cash on Delivery (COD)';
+                modeSel.value = hasFixed ? 'Cash on Delivery (COD)' : 'Quotation Only';
             }
+
+            if (submitBtnLabel) {
+                if (isMixed) {
+                    submitBtnLabel.textContent = 'Submit Product Order & Separate Quote Request';
+                } else if (hasFixed) {
+                    submitBtnLabel.textContent = 'Confirm Product Order & Generate Bill';
+                } else {
+                    submitBtnLabel.textContent = 'Submit Quotation Request (No Payment Now)';
+                }
+            }
+
             updateCheckoutModeUI();
             lucide.createIcons();
         };
 
         window.updateCheckoutModeUI = function() {
-            const mode = document.getElementById('request-mode-select')?.value || 'Quotation Only';
+            const hasFixed = window.appState.cart.some(i => i.priceType === 'fixed');
+            const mode = hasFixed ? (document.getElementById('request-mode-select')?.value || 'Cash on Delivery (COD)') : 'Quotation Only';
             const quoteBox = document.getElementById('quotation-only-info-box');
             const codBox = document.getElementById('cod-info-box');
             const onlineWrap = document.getElementById('online-payment-wrapper');
@@ -1597,7 +1697,7 @@
                     <div class="flex items-center justify-between">
                         <div>
                             <h3 class="font-display font-bold text-lg text-slate-900">Category Discount Control — ${cat.name}</h3>
-                            <p class="text-xs text-slate-500">Is category ki ${stats.totalCount} services mein se abhi ${stats.discountedCount} mein discount active hai</p>
+                            <p class="text-xs text-slate-500">Is category ki ${stats.totalCount} items mein se abhi ${stats.discountedCount} mein discount active hai</p>
                         </div>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
@@ -1606,7 +1706,7 @@
                         <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                             <div>
                                 <p class="text-xs font-extrabold text-slate-900">Activate Category Discount</p>
-                                <p class="text-[11px] text-slate-500">Client ko category aur uski services par discount badge show hoga</p>
+                                <p class="text-[11px] text-slate-500">Client ko category aur uski items par discount badge show hoga</p>
                             </div>
                             <input type="checkbox" id="cat-disc-active" ${disc.active ? 'checked' : ''} class="w-5 h-5 accent-amber-500">
                         </label>
@@ -1714,7 +1814,7 @@
                 <div class="p-6 space-y-4">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="font-display font-bold text-lg text-slate-900">Service Discount Control</h3>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Item Discount Control</h3>
                             <p class="text-xs text-slate-500">${srv.title}</p>
                         </div>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1723,8 +1823,8 @@
                     <div class="space-y-3">
                         <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                             <div>
-                                <p class="text-xs font-extrabold text-slate-900">Service Discount Active</p>
-                                <p class="text-[11px] text-slate-500">Is service par percentage discount kam/zyada ya on/off karein</p>
+                                <p class="text-xs font-extrabold text-slate-900">Discount Active</p>
+                                <p class="text-[11px] text-slate-500">Is item par percentage discount kam/zyada ya on/off karein</p>
                             </div>
                             <input type="checkbox" id="srv-disc-active" ${disc.active ? 'checked' : ''} class="w-5 h-5 accent-amber-500">
                         </label>
@@ -1771,7 +1871,7 @@
                 renderAdminDashboard();
             }
             closeModal();
-            showToast('Service discount save ho gaya!', 'success');
+            showToast('Discount save ho gaya!', 'success');
         };
 
         window.deleteServiceDiscount = async function(srvId) {
@@ -1788,7 +1888,7 @@
                 renderAdminDashboard();
             }
             closeModal();
-            showToast('Service discount delete kar diya gaya', 'info');
+            showToast('Discount delete kar diya gaya', 'info');
         };
 
         function renderAdminCatalogTab(container) {
@@ -1804,7 +1904,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <h2 class="font-display font-bold text-lg text-slate-900">Business Categories & Discounts (${window.appState.categories.length})</h2>
-                                <p class="text-xs text-slate-500">Category par click karein services kholne ke liye, Discount set/toggle/delete karein, ya Edit / Delete karein</p>
+                                <p class="text-xs text-slate-500">Category par click karein items kholne ke liye, Discount set/toggle/delete karein, ya Edit / Delete karein</p>
                             </div>
                             <button onclick="openCategoryFormModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs flex items-center gap-1.5 transition self-start sm:self-auto">
                                 <i data-lucide="plus" class="w-4 h-4"></i> Add Category
@@ -1815,7 +1915,7 @@
                             <div onclick="setAdminCatalogCategory('all')" class="p-3.5 rounded-2xl border cursor-pointer transition flex items-center justify-between gap-2 ${selectedCatFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 hover:bg-amber-50/60 border-slate-200 text-slate-900'}">
                                 <div>
                                     <p class="font-bold text-xs">All Business Categories</p>
-                                    <p class="text-[10px] ${selectedCatFilter === 'all' ? 'text-amber-400' : 'text-slate-500'}">Show all ${window.appState.services.length} services</p>
+                                    <p class="text-[10px] ${selectedCatFilter === 'all' ? 'text-amber-400' : 'text-slate-500'}">Show all ${window.appState.services.length} items</p>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${selectedCatFilter === 'all' ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 text-slate-700'}">ALL</span>
                             </div>
@@ -1829,10 +1929,10 @@
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
-                                                <span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">${stats.totalCount} srv</span>
+                                                <span class="px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">${stats.totalCount} items</span>
                                                 ${stats.discountedCount > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold shrink-0">${stats.discountedCount}/${stats.totalCount} Disc</span>` : ''}
                                             </div>
-                                            <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${cat.desc || 'Click to view services'}</p>
+                                            <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${cat.desc || 'Click to view items'}</p>
                                             ${stats.categoryDiscount.active ? `<p class="text-[10px] font-extrabold text-emerald-700 mt-0.5">Cat Discount: ${stats.categoryDiscount.percent}% OFF</p>` : ''}
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
@@ -1864,22 +1964,22 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h2 class="font-display font-bold text-lg text-slate-900">
-                                        ${selectedCatObj ? `${selectedCatObj.name} — Services (${filteredServices.length})` : `All Services, Discounts & Pictures (${filteredServices.length})`}
+                                        ${selectedCatObj ? `${selectedCatObj.name} — Products & Services (${filteredServices.length})` : `All Products & Services (${filteredServices.length})`}
                                     </h2>
                                     ${selectedCatObj ? `<button onclick="setAdminCatalogCategory('all')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">Show All</button>` : ''}
                                 </div>
-                                <p class="text-xs text-slate-500">Kisi bhi service par discount set/adjust/on-off/delete karein, pic upload/crop karein, ya rate edit karein</p>
+                                <p class="text-xs text-slate-500">Fixed-price items direct purchase ke liye aur "Quotation Service" items visit/inspection ke baad rate quote ke liye set karein</p>
                             </div>
                             <button onclick="openServiceFormModal(null, '${selectedCatFilter !== 'all' ? selectedCatFilter : ''}')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs self-start sm:self-auto">
-                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Service
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Product / Service
                             </button>
                         </div>
 
                         ${!filteredServices.length ? `
                             <div class="p-10 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2">
-                                <p class="text-sm font-bold text-slate-700">Is category mein abhi koi service nahi hai</p>
+                                <p class="text-sm font-bold text-slate-700">Is category mein abhi koi item nahi hai</p>
                                 <button onclick="openServiceFormModal(null, '${selectedCatFilter !== 'all' ? selectedCatFilter : ''}')" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">
-                                    + Pehli Service Add Karein
+                                    + Pehla Item Add Karein
                                 </button>
                             </div>
                         ` : `
@@ -1899,7 +1999,7 @@
                                                 </div>
                                                 <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${srv.title}</h4>
                                                 <p class="text-xs font-extrabold mt-0.5 ${pricing.isFixed ? 'text-emerald-700' : 'text-amber-700'}">
-                                                    ${pricing.isFixed ? `Rs. ${Number(pricing.finalPrice).toLocaleString()}${pricing.discount.hasDiscount && pricing.originalPrice > 0 ? ` <span class="line-through text-slate-400 font-normal">Rs.${pricing.originalPrice}</span>` : ''}` : 'Just Quotation'}
+                                                    ${pricing.isFixed ? `Fixed Product: Rs. ${Number(pricing.finalPrice).toLocaleString()}${pricing.discount.hasDiscount && pricing.originalPrice > 0 ? ` <span class="line-through text-slate-400 font-normal">Rs.${pricing.originalPrice}</span>` : ''}` : 'Quotation Service (Rate on Visit)'}
                                                 </p>
                                                 <p class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">${srv.note || ''}</p>
                                             </div>
@@ -1973,7 +2073,7 @@
             const catData = {
                 id: catId,
                 name,
-                desc: desc || 'Professional services division',
+                desc: desc || 'Professional services & products division',
                 icon: existingObj?.icon || 'briefcase',
                 color: existingObj?.color || 'from-amber-500 to-slate-900',
                 discountActive: existingObj?.discountActive || false,
@@ -2012,12 +2112,12 @@
             const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
             const defaultCatId = srv ? srv.categoryId : (preselectedCatId || (window.appState.categories[0]?.id || ''));
             const sDisc = normalizeServiceDiscount(srv);
-            window.tempServiceImage = srv ? srv.image : getUnsplashPlaceholder('New Service', '0f172a');
+            window.tempServiceImage = srv ? srv.image : getUnsplashPlaceholder('New Item', '0f172a');
 
             openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-display font-bold text-lg">${srv ? 'Edit Service / Rate / Discount / Picture' : 'Add New Service'}</h3>
+                        <h3 class="font-display font-bold text-lg">${srv ? 'Edit Product / Service' : 'Add New Product / Service'}</h3>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
 
@@ -2030,20 +2130,20 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold mb-1">Service Title *</label>
-                            <input type="text" id="srv-form-title" value="${srv ? srv.title : ''}" placeholder="Service ka naam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            <label class="block text-xs font-bold mb-1">Product / Service Title *</label>
+                            <input type="text" id="srv-form-title" value="${srv ? srv.title : ''}" placeholder="Product ya service ka naam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-bold mb-1">Rate Type *</label>
+                                <label class="block text-xs font-bold mb-1">Item Type *</label>
                                 <select id="srv-form-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-                                    <option value="fixed" ${!srv || srv.priceType === 'fixed' ? 'selected' : ''}>Fixed Price (Rs.)</option>
-                                    <option value="quote" ${srv && srv.priceType === 'quote' ? 'selected' : ''}>Just Quotation</option>
+                                    <option value="fixed" ${!srv || srv.priceType === 'fixed' ? 'selected' : ''}>Fixed Rate Product (Rs.)</option>
+                                    <option value="quote" ${srv && srv.priceType === 'quote' ? 'selected' : ''}>Quotation Service (Rate on Visit)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold mb-1">Price (Rs.)</label>
+                                <label class="block text-xs font-bold mb-1">Fixed Price (Rs.)</label>
                                 <input type="number" id="srv-form-price" value="${srv ? srv.price : 1}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
                             </div>
                         </div>
@@ -2052,7 +2152,7 @@
                             <div class="flex items-center justify-between">
                                 <label class="flex items-center gap-2 text-xs font-extrabold text-slate-900 cursor-pointer">
                                     <input type="checkbox" id="srv-form-disc-active" ${sDisc.active ? 'checked' : ''} class="w-4 h-4 accent-amber-500">
-                                    <span>Service Discount Active</span>
+                                    <span>Item Discount Active</span>
                                 </label>
                                 <div class="flex items-center gap-1.5">
                                     <input type="number" id="srv-form-disc-pct" min="0" max="90" value="${sDisc.percent}" class="w-20 px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-xs font-extrabold text-right">
@@ -2062,14 +2162,13 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold mb-1">Service Note / Description</label>
-                            <textarea id="srv-form-note" rows="2" placeholder="Rate details, terms ya service description..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${srv ? (srv.note || '') : ''}</textarea>
+                            <label class="block text-xs font-bold mb-1">Description / Visit Terms</label>
+                            <textarea id="srv-form-note" rows="2" placeholder="Product specs ya service visit/quotation details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${srv ? (srv.note || '') : ''}</textarea>
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold mb-1">Upload Picture (Camera / AI / HD — Auto 3:2 Center-Crop Fit)</label>
                             <input type="file" accept="image/*" onchange="handleServiceImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white">
-                            <p class="text-[10px] text-slate-500 mt-1">Koi bhi resolution (HD/4K/Mobile) upload karein — system khud 600x400 uniform card size mein auto-fit & crop kar dega.</p>
                             <div class="mt-2 w-full aspect-[3/2] max-h-48 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                                 <img id="srv-form-img-preview" src="${window.tempServiceImage}" class="w-full h-full object-cover">
                             </div>
@@ -2079,7 +2178,7 @@
                     <div class="flex justify-end gap-2 pt-2">
                         <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
                         <button onclick="saveServiceForm('${srv ? srv.id : ''}')" class="px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
-                            Save Service
+                            Save Item
                         </button>
                     </div>
                 </div>
@@ -2140,7 +2239,7 @@
             const discountPercent = Math.max(0, Math.min(90, parseFloat(document.getElementById('srv-form-disc-pct')?.value || '0') || 0));
 
             if (!title) {
-                showToast('Service ka naam likhna zaroori hai!', 'error');
+                showToast('Product ya service ka naam likhna zaroori hai!', 'error');
                 return;
             }
 
@@ -2168,7 +2267,7 @@
             }
 
             closeModal();
-            showToast('Service details save ho gayi!', 'success');
+            showToast('Details save ho gayi!', 'success');
         };
 
         window.deleteService = async function(srvId) {
@@ -2179,15 +2278,18 @@
                 persistLocalState();
                 renderAdminDashboard();
             }
-            showToast('Service delete kar di gayi', 'info');
+            showToast('Item delete kar diya gaya', 'info');
         };
 
+        // =====================================================================
+        // SMART SPLIT CHECKOUT: SEPARATE PRODUCT ORDER & QUOTATION REQUEST
+        // =====================================================================
         window.submitCustomerOrder = async function() {
             const name = document.getElementById('cust-name').value.trim();
             const phone = document.getElementById('cust-phone').value.trim().replace(/\s+/g, '');
             const address = document.getElementById('cust-address').value.trim();
             const overallNote = document.getElementById('cust-note').value.trim();
-            const requestMode = document.getElementById('request-mode-select')?.value || 'Quotation Only';
+            const requestMode = document.getElementById('request-mode-select')?.value || 'Cash on Delivery (COD)';
             const payMethodId = document.getElementById('payment-method-select').value;
             const trxId = document.getElementById('payment-trx-id').value.trim();
 
@@ -2208,63 +2310,116 @@
                 );
                 const isRepeatCustomer = previousOrders.length > 0;
 
-                const payMethodObj = window.appState.paymentMethods.find(p => p.id === payMethodId);
-                const subtotal = window.appState.cart.reduce((acc, i) => acc + (i.priceType === 'fixed' ? i.price * i.qty : 0), 0);
-                const hasQuoteItems = window.appState.cart.some(i => i.priceType !== 'fixed');
+                const fixedItems = window.appState.cart.filter(i => i.priceType === 'fixed').map(i => ({ ...i }));
+                const quoteItems = window.appState.cart.filter(i => i.priceType !== 'fixed').map(i => ({ ...i }));
 
-                let paymentSummaryLabel = 'Quotation Requested';
-                const walletInfo = window.appState.walletVerification.verified
-                    ? ` | Wallet ${window.appState.walletVerification.walletPhone} Verified`
-                    : '';
+                const hasFixed = fixedItems.length > 0;
+                const hasQuote = quoteItems.length > 0;
+                const isSplit = hasFixed && hasQuote;
 
-                if (requestMode === 'Cash on Delivery (COD)') {
-                    paymentSummaryLabel = 'Cash on Delivery (COD)';
-                } else if (requestMode === 'Online Payment') {
-                    paymentSummaryLabel = payMethodObj ? `Online Payment (${payMethodObj.provider})${walletInfo}` : 'Online Payment';
+                const baseCode = 'OH-' + Math.floor(100000 + Math.random() * 900000);
+                const createdRecords = [];
+
+                // 1) Create Product Order if Fixed-Rate Items exist
+                if (hasFixed) {
+                    const payMethodObj = window.appState.paymentMethods.find(p => p.id === payMethodId);
+                    const subtotal = fixedItems.reduce((acc, i) => acc + (i.price * i.qty), 0);
+
+                    let paymentSummaryLabel = 'Cash on Delivery (COD)';
+                    const walletInfo = window.appState.walletVerification.verified
+                        ? ` | Wallet ${window.appState.walletVerification.walletPhone} Verified`
+                        : '';
+
+                    if (requestMode === 'Online Payment') {
+                        paymentSummaryLabel = payMethodObj ? `Online Payment (${payMethodObj.provider})${walletInfo}` : 'Online Payment';
+                    } else if (requestMode === 'Quotation Only') {
+                        paymentSummaryLabel = 'Quotation Requested';
+                    }
+
+                    const prodOrderNumber = isSplit ? `${baseCode}-P` : baseCode;
+                    const linkedQuoteRef = isSplit ? `${baseCode}-Q` : '';
+
+                    const productOrderPayload = {
+                        id: 'ord-' + Date.now() + '-p',
+                        orderNumber: prodOrderNumber,
+                        orderKind: 'product',
+                        linkedOrderNumber: linkedQuoteRef,
+                        customerName: name,
+                        customerPhone: phone,
+                        normalizedPhone,
+                        customerAddress: address,
+                        overallNote,
+                        isRepeatCustomer,
+                        previousOrderCount: previousOrders.length,
+                        items: fixedItems,
+                        subtotal,
+                        discount: 0,
+                        finalTotal: subtotal,
+                        hasQuoteItems: false,
+                        requestMode: requestMode,
+                        adminQuoteNote: '',
+                        status: 'Pending',
+                        paymentMethod: paymentSummaryLabel,
+                        paymentAccountDetails: requestMode === 'Online Payment' && payMethodObj ? `${payMethodObj.provider} - ${payMethodObj.accountNumber}` : '',
+                        paymentTrxId: requestMode === 'Online Payment' ? trxId : '',
+                        paymentScreenshot: requestMode === 'Online Payment' ? (window.appState.pendingPaymentScreenshot || '') : '',
+                        createdAt: new Date().toISOString()
+                    };
+                    createdRecords.push(productOrderPayload);
                 }
 
-                const orderNumber = 'OH-' + Math.floor(100000 + Math.random() * 900000);
-                const orderPayload = {
-                    orderNumber,
-                    customerName: name,
-                    customerPhone: phone,
-                    normalizedPhone,
-                    customerAddress: address,
-                    overallNote,
-                    isRepeatCustomer,
-                    previousOrderCount: previousOrders.length,
-                    items: window.appState.cart.map(i => ({ ...i })),
-                    subtotal,
-                    discount: 0,
-                    finalTotal: subtotal,
-                    hasQuoteItems,
-                    requestMode,
-                    adminQuoteNote: '',
-                    status: 'Pending',
-                    paymentMethod: paymentSummaryLabel,
-                    paymentAccountDetails: requestMode === 'Online Payment' && payMethodObj ? `${payMethodObj.provider} - ${payMethodObj.accountNumber}` : '',
-                    paymentTrxId: requestMode === 'Online Payment' ? trxId : '',
-                    paymentScreenshot: requestMode === 'Online Payment' ? (window.appState.pendingPaymentScreenshot || '') : '',
-                    createdAt: new Date().toISOString()
-                };
+                // 2) Create Separate Quotation Request if Quote Items exist
+                if (hasQuote) {
+                    const quoteOrderNumber = isSplit ? `${baseCode}-Q` : baseCode;
+                    const linkedProdRef = isSplit ? `${baseCode}-P` : '';
+
+                    const quoteOrderPayload = {
+                        id: 'ord-' + (Date.now() + 1) + '-q',
+                        orderNumber: quoteOrderNumber,
+                        orderKind: 'quotation',
+                        linkedOrderNumber: linkedProdRef,
+                        customerName: name,
+                        customerPhone: phone,
+                        normalizedPhone,
+                        customerAddress: address,
+                        overallNote,
+                        isRepeatCustomer,
+                        previousOrderCount: previousOrders.length,
+                        items: quoteItems,
+                        subtotal: 0,
+                        discount: 0,
+                        finalTotal: 0,
+                        hasQuoteItems: true,
+                        requestMode: 'Quotation Only (Site/Details Check)',
+                        adminQuoteNote: '',
+                        status: 'Pending',
+                        paymentMethod: 'Quotation Only (Rate After Visit/Check)',
+                        paymentAccountDetails: '',
+                        paymentTrxId: '',
+                        paymentScreenshot: '',
+                        createdAt: new Date(Date.now() + 10).toISOString()
+                    };
+                    createdRecords.push(quoteOrderPayload);
+                }
 
                 try {
                     localStorage.setItem('onehub_last_customer', JSON.stringify({ name, phone, address }));
                 } catch (e) {}
 
-                orderPayload.id = 'ord-' + Date.now();
-                window.appState.orders = mergeOrdersSafely([orderPayload]);
+                window.appState.orders = mergeOrdersSafely(createdRecords);
                 persistLocalState();
 
                 if (useCloudStorage && currentUser && db) {
-                    try {
-                        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), orderPayload);
-                        orderPayload.id = docRef.id;
-                        window.appState.orders = mergeOrdersSafely([orderPayload]);
-                        persistLocalState();
-                    } catch (cloudErr) {
-                        console.warn("Cloud order write fallback to local:", cloudErr);
+                    for (const rec of createdRecords) {
+                        try {
+                            const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), rec);
+                            rec.id = docRef.id;
+                        } catch (cloudErr) {
+                            console.warn("Cloud order write fallback to local:", cloudErr);
+                        }
                     }
+                    window.appState.orders = mergeOrdersSafely(createdRecords);
+                    persistLocalState();
                 }
 
                 window.appState.cart = [];
@@ -2274,38 +2429,46 @@
                 if (prevImg) prevImg.classList.add('hidden');
                 const trxInp = document.getElementById('payment-trx-id');
                 if (trxInp) trxInp.value = '';
+                const modeSel = document.getElementById('request-mode-select');
+                if (modeSel) delete modeSel.dataset.userTouched;
                 updateCartUI();
                 toggleCartDrawer();
 
-                showOrderReceiptModal(orderPayload);
-                showToast('Aapka order / request kamyabi se submit ho gaya!', 'success');
+                showMultiOrderReceiptModal(createdRecords);
+                showToast(isSplit ? 'Product Order aur Service Quotation dono alag-alag generate ho gaye!' : 'Aapki request kamyabi se submit ho gayi!', 'success');
             } catch (err) {
                 console.error(err);
-                showToast('Order submit karne mein masla aaya, dobara try karein.', 'error');
+                showToast('Submit karne mein masla aaya, dobara try karein.', 'error');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i><span>Confirm Booking & Generate Receipt</span>`;
+                btn.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i><span id="submit-order-btn-label">Confirm Booking & Generate Receipt</span>`;
                 lucide.createIcons();
             }
         };
 
-        window.showOrderReceiptModal = function(order) {
+        window.showMultiOrderReceiptModal = function(records) {
+            if (!Array.isArray(records) || !records.length) return;
             const adminWa = window.appState.adminConfig.whatsappNumber || '923222384288';
-            const itemsText = order.items.map((i, idx) =>
-                `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'Just Quotation'}${i.discountPercent ? ` [${i.discountPercent}% OFF]` : ''}${i.itemNote ? ` [${i.itemNote}]` : ''}`
-            ).join('%0A');
+            const primary = records[0];
+            const isSplit = records.length > 1;
 
-            const waMessage = `*ONEHUB ORDER RECEIPT*%0A` +
-                `*Order ID:* ${order.orderNumber}%0A` +
-                `*Name:* ${order.customerName}%0A` +
-                `*Phone:* ${order.customerPhone}%0A` +
-                `*Address:* ${order.customerAddress}%0A%0A` +
-                `*Selected Services:*%0A${itemsText}%0A%0A` +
-                `*Total Fixed Amount:* Rs. ${order.finalTotal}%0A` +
-                `*Status:* ${order.status}%0A` +
-                `*Booking / Payment Mode:* ${order.requestMode || order.paymentMethod}${order.paymentTrxId ? ` | Trx ID: ${order.paymentTrxId}` : ''}${order.paymentScreenshot ? ' | Screenshot Attached' : ''}%0A` +
-                `${order.overallNote ? `*Note:* ${order.overallNote}%0A` : ''}` +
-                `%0ABarah-e-karam mera order confirm karein.`;
+            let waBlocks = records.map(rec => {
+                const isQuote = rec.orderKind === 'quotation' || rec.hasQuoteItems;
+                const itemsText = rec.items.map((i, idx) =>
+                    `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'Quotation Needed'}${i.itemNote ? ` [${i.itemNote}]` : ''}`
+                ).join('%0A');
+                return `*${isQuote ? 'SERVICE QUOTATION REF' : 'PRODUCT ORDER REF'}:* ${rec.orderNumber}%0A` +
+                    `${itemsText}%0A` +
+                    `${isQuote ? '*Payment:* Rate After Visit/Details' : `*Product Total:* Rs. ${rec.finalTotal} (${rec.requestMode})`}`;
+            }).join('%0A%0A--------------------%0A%0A');
+
+            const waMessage = `*ONEHUB OFFICIAL RECEIPT${isSplit ? ' (SPLIT ORDER + QUOTE)' : ''}*%0A` +
+                `*Name:* ${primary.customerName}%0A` +
+                `*Phone:* ${primary.customerPhone}%0A` +
+                `*Address:* ${primary.customerAddress}%0A%0A` +
+                `${waBlocks}%0A%0A` +
+                `${primary.overallNote ? `*Note:* ${primary.overallNote}%0A` : ''}` +
+                `Barah-e-karam confirm karein.`;
 
             const waUrl = `https://wa.me/${adminWa}?text=${waMessage}`;
 
@@ -2315,34 +2478,46 @@
                         <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
                             <i data-lucide="check-circle-2" class="w-8 h-8"></i>
                         </div>
-                        <span class="px-3 py-1 rounded-full bg-slate-900 text-amber-400 text-xs font-bold">Receipt #${order.orderNumber}</span>
-                        <h3 class="font-display font-extrabold text-xl text-slate-900 mt-2">Order / Request Confirmed!</h3>
-                        <p class="text-xs text-slate-500 mt-1">Apna phone number (${order.customerPhone}) yaad rakhein — aap kabhi bhi "Track / Past Orders" se status dekh sakte hain.</p>
+                        <span class="px-3 py-1 rounded-full bg-slate-900 text-amber-400 text-xs font-bold">
+                            ${isSplit ? '2 Separate Receipts Generated (Product + Quotation)' : `Receipt #${primary.orderNumber}`}
+                        </span>
+                        <h3 class="font-display font-extrabold text-xl text-slate-900 mt-2">
+                            ${isSplit ? 'Product Bill & Service Quote Separated!' : 'Request Confirmed!'}
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">Apna phone number (${primary.customerPhone}) yaad rakhein — "Track / Past Orders" mein dono records alag status ke sath dikhenge.</p>
                     </div>
 
-                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
-                        <div class="flex justify-between"><span class="text-slate-500">Customer:</span><span class="font-bold text-slate-900">${order.customerName}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Phone:</span><span class="font-bold text-slate-900">${order.customerPhone}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Booking / Payment Mode:</span><span class="font-bold text-indigo-700">${order.requestMode || order.paymentMethod}</span></div>
-                        ${order.paymentTrxId ? `<div class="flex justify-between"><span class="text-slate-500">Transaction ID:</span><span class="font-mono font-bold text-emerald-700">${order.paymentTrxId}</span></div>` : ''}
-                        <div class="border-t border-slate-200 pt-2 mt-2 space-y-1">
-                            ${order.items.map(i => `
-                                <div class="flex justify-between">
-                                    <span>${i.title} x${i.qty} ${i.discountPercent ? `<span class="text-rose-600 font-bold">(${i.discountPercent}% OFF)</span>` : ''}</span>
-                                    <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Just Quotation'}</span>
+                    <div class="space-y-4">
+                        ${records.map(rec => {
+                            const isQuote = rec.orderKind === 'quotation' || rec.hasQuoteItems;
+                            return `
+                                <div class="p-4 rounded-2xl border ${isQuote ? 'bg-amber-50/60 border-amber-300' : 'bg-emerald-50/50 border-emerald-300'} space-y-2 text-xs">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-0.5 rounded-lg font-extrabold ${isQuote ? 'bg-amber-500 text-slate-950' : 'bg-emerald-700 text-white'}">
+                                            ${isQuote ? 'SERVICE QUOTATION REQUEST' : 'FIXED PRODUCT ORDER'}
+                                        </span>
+                                        <span class="font-mono font-extrabold text-slate-900">#${rec.orderNumber}</span>
+                                    </div>
+                                    <div class="flex justify-between text-slate-600">
+                                        <span>Mode:</span>
+                                        <span class="font-bold text-slate-900">${rec.requestMode || rec.paymentMethod}</span>
+                                    </div>
+                                    ${rec.paymentTrxId ? `<div class="flex justify-between"><span class="text-slate-600">Transaction ID:</span><span class="font-mono font-bold text-emerald-700">${rec.paymentTrxId}</span></div>` : ''}
+                                    <div class="border-t border-slate-200/80 pt-2 space-y-1">
+                                        ${rec.items.map(i => `
+                                            <div class="flex justify-between">
+                                                <span>${i.title} x${i.qty}</span>
+                                                <span class="font-bold">${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Quote After Visit'}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div class="border-t border-slate-200/80 pt-2 flex justify-between font-extrabold text-sm text-slate-900">
+                                        <span>${isQuote ? 'Quotation Status:' : 'Product Bill Total:'}</span>
+                                        <span>${isQuote ? 'Pending Visit / Admin Quote' : `Rs. ${Number(rec.finalTotal).toLocaleString()}`}</span>
+                                    </div>
                                 </div>
-                            `).join('')}
-                        </div>
-                        <div class="border-t border-slate-200 pt-2 flex justify-between text-sm font-extrabold text-slate-900">
-                            <span>Total Estimate:</span>
-                            <span>${order.finalTotal > 0 ? `Rs. ${order.finalTotal.toLocaleString()}${order.hasQuoteItems ? ' + Quotation' : ''}` : 'Just Quotation'}</span>
-                        </div>
-                        ${order.paymentScreenshot ? `<div class="pt-2"><p class="text-[11px] font-bold text-slate-700 mb-1">Attached Payment Proof:</p><img src="${order.paymentScreenshot}" class="max-h-36 rounded-xl border border-slate-200"></div>` : ''}
-                        ${order.hasQuoteItems || order.requestMode === 'Quotation Only' ? `
-                            <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded-lg mt-2">
-                                Note: These are service quotation items. Final quoted rates will be updated by OneHub Admin.
-                            </p>
-                        ` : ''}
+                            `;
+                        }).join('')}
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3">
@@ -2369,8 +2544,8 @@
                 <div class="p-6 space-y-5">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="font-display font-bold text-lg text-slate-900">My Bills, Quotations & Order History</h3>
-                            <p class="text-xs text-slate-500">Apna mobile number darj karein — aapke tamam purane aur naye bills ek jagah dikhenge</p>
+                            <h3 class="font-display font-bold text-lg text-slate-900">My Product Bills & Service Quotations</h3>
+                            <p class="text-xs text-slate-500">Apna mobile number darj karein — aapke Product Orders aur Service Quotations alag status ke sath dikhenge</p>
                         </div>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
@@ -2413,50 +2588,52 @@
             );
 
             if (!matches.length) {
-                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Is number (${raw}) par abhi koi order maujood nahi hai.</p>`;
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Is number (${raw}) par abhi koi record maujood nahi hai.</p>`;
                 return;
             }
 
             container.innerHTML = `
                 <div class="flex items-center justify-between px-1 text-xs font-bold text-slate-600">
-                    <span>Total Orders Found: ${matches.length}</span>
+                    <span>Total Records Found: ${matches.length}</span>
                     <span class="text-emerald-700">Client: ${matches[0].customerName}</span>
                 </div>
-            ` + matches.map((ord, index) => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
+            ` + matches.map((ord) => {
+                const isQuoteType = ord.orderKind === 'quotation' || ord.hasQuoteItems || String(ord.orderNumber || '').endsWith('-Q');
+                return `
+                <div class="p-4 rounded-2xl bg-slate-50 border ${isQuoteType ? 'border-amber-300' : 'border-emerald-200'} space-y-2 text-xs">
+                    <div class="flex items-center justify-between flex-wrap gap-1.5">
+                        <div class="flex items-center gap-1.5">
                             <span class="font-extrabold text-slate-900">${ord.orderNumber}</span>
-                            ${index === 0 ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-400 text-[10px] font-bold">Latest</span>` : ''}
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${isQuoteType ? 'bg-amber-200 text-amber-950' : 'bg-emerald-200 text-emerald-950'}">
+                                ${isQuoteType ? 'Service Quote' : 'Product Bill'}
+                            </span>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">${ord.status}</span>
+                        <span class="px-2.5 py-0.5 rounded-full font-bold bg-slate-900 text-amber-400">${ord.status}</span>
                     </div>
                     <p class="text-slate-500">${new Date(ord.createdAt).toLocaleString()}</p>
                     <div class="border-t border-slate-200 pt-2 space-y-1">
-                        ${ord.items.map(i => `<div class="flex justify-between"><span>${i.title} x${i.qty}</span><span class="font-bold">${i.priceType === 'fixed' || i.price > 0 ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Just Quotation'}</span></div>`).join('')}
+                        ${ord.items.map(i => `<div class="flex justify-between"><span>${i.title} x${i.qty}</span><span class="font-bold">${i.priceType === 'fixed' || i.price > 0 ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Quote After Visit'}</span></div>`).join('')}
                     </div>
                     <div class="flex justify-between text-[11px] text-slate-600">
                         <span>Payment / Mode:</span>
                         <span class="font-bold text-slate-900">${ord.requestMode || ord.paymentMethod}</span>
                     </div>
-                    ${ord.paymentTrxId ? `<div class="flex justify-between text-[11px]"><span class="text-slate-500">Transaction ID:</span><span class="font-mono font-bold text-emerald-700">${ord.paymentTrxId}</span></div>` : ''}
-                    ${ord.discount > 0 ? `<div class="flex justify-between text-emerald-600 font-bold"><span>Discount:</span><span>- Rs. ${ord.discount}</span></div>` : ''}
                     ${ord.adminQuoteNote ? `<p class="text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg font-medium">Admin Note: ${ord.adminQuoteNote}</p>` : ''}
                     <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-1 border-t border-slate-200">
-                        <span>Final Bill Total:</span>
-                        <span>${Number(ord.finalTotal) > 0 ? `Rs. ${Number(ord.finalTotal).toLocaleString()}${ord.hasQuoteItems ? ' + Quotation' : ''}` : 'Just Quotation'}</span>
+                        <span>Total:</span>
+                        <span>${Number(ord.finalTotal) > 0 ? `Rs. ${Number(ord.finalTotal).toLocaleString()}` : 'Pending Admin Quote'}</span>
                     </div>
-                    ${ord.hasQuoteItems || ord.requestMode === 'Quotation Only' ? `<p class="text-[10px] text-amber-700 bg-amber-50 px-2 py-1 rounded-md">These are service quotation rates for your requested services.</p>` : ''}
                     <div class="pt-2 flex flex-wrap justify-end gap-2">
                         <button onclick='reorderPreviousOrder(${JSON.stringify(ord).replace(/'/g, "&#39;")})' class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">
-                            + Reorder Same Items
+                            + Reorder Items
                         </button>
                         <button onclick='openQuotationModal(${JSON.stringify(ord).replace(/'/g, "&#39;")}, false)' class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-400 font-bold text-[11px]">
                             View / Print Bill
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         };
 
         window.reorderPreviousOrder = function(ord) {
@@ -2478,8 +2655,8 @@
                 <div class="p-6 space-y-4">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="font-display font-bold text-lg text-slate-900">Direct Message / Custom Inquiry</h3>
-                            <p class="text-xs text-slate-500">Koi sawal, bulk requirement ya custom quote ke liye direct message bhejein</p>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Direct Message / Site Visit Inquiry</h3>
+                            <p class="text-xs text-slate-500">Koi sawal, site inspection ya custom quote ke liye direct message bhejein</p>
                         </div>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
@@ -2671,6 +2848,11 @@
             renderAdminDashboard();
         };
 
+        window.setOrderTypeFilter = function(typeVal) {
+            window.appState.orderTypeFilter = typeVal;
+            renderAdminDashboard();
+        };
+
         function normalizeOrderStatus(rawStatus) {
             const s = (rawStatus || 'Pending').toLowerCase();
             if (s.includes('cancel')) return 'Cancelled';
@@ -2680,45 +2862,76 @@
             return 'Pending';
         }
 
+        function isOrderQuotationKind(ord) {
+            return ord.orderKind === 'quotation' || ord.hasQuoteItems || String(ord.orderNumber || '').endsWith('-Q') || String(ord.requestMode || '').toLowerCase().includes('quotation');
+        }
+
         function renderAdminOrdersTab(container) {
             const allOrders = Array.isArray(window.appState.orders) ? window.appState.orders : [];
-            const activeFilter = window.appState.orderStatusFilter || 'All';
+            const activeStatusFilter = window.appState.orderStatusFilter || 'All';
+            const activeTypeFilter = window.appState.orderTypeFilter || 'All';
+
+            const typeFiltered = allOrders.filter(o => {
+                if (activeTypeFilter === 'Products') return !isOrderQuotationKind(o);
+                if (activeTypeFilter === 'Quotations') return isOrderQuotationKind(o);
+                return true;
+            });
 
             const counts = {
-                All: allOrders.length,
-                Pending: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Pending').length,
-                Quoted: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Quoted').length,
-                'In Progress': allOrders.filter(o => normalizeOrderStatus(o.status) === 'In Progress').length,
-                Completed: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Completed').length,
-                Cancelled: allOrders.filter(o => normalizeOrderStatus(o.status) === 'Cancelled').length
+                All: typeFiltered.length,
+                Pending: typeFiltered.filter(o => normalizeOrderStatus(o.status) === 'Pending').length,
+                Quoted: typeFiltered.filter(o => normalizeOrderStatus(o.status) === 'Quoted').length,
+                'In Progress': typeFiltered.filter(o => normalizeOrderStatus(o.status) === 'In Progress').length,
+                Completed: typeFiltered.filter(o => normalizeOrderStatus(o.status) === 'Completed').length,
+                Cancelled: typeFiltered.filter(o => normalizeOrderStatus(o.status) === 'Cancelled').length
             };
 
-            const filteredOrders = activeFilter === 'All' ? allOrders : allOrders.filter(o => normalizeOrderStatus(o.status) === activeFilter);
+            const filteredOrders = activeStatusFilter === 'All' ? typeFiltered : typeFiltered.filter(o => normalizeOrderStatus(o.status) === activeStatusFilter);
             const filterTabs = ['All', 'Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'];
+
+            const productTotalCount = allOrders.filter(o => !isOrderQuotationKind(o)).length;
+            const quoteTotalCount = allOrders.filter(o => isOrderQuotationKind(o)).length;
 
             container.innerHTML = `
                 <div class="space-y-4">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <h2 class="font-display font-bold text-xl text-slate-900">Incoming Client Requests & Orders</h2>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            ${filterTabs.map(ft => `
-                                <button onclick="setOrderStatusFilter('${ft}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeFilter === ft ? 'bg-slate-900 text-amber-400 shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
-                                    <span>${ft}</span>
-                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] ${activeFilter === ft ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-700'}">${counts[ft]}</span>
-                                </button>
-                            `).join('')}
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-xl text-slate-900">Product Orders & Service Quotations</h2>
+                            <p class="text-xs text-slate-500">Fixed-rate Product Orders aur Site-Visit Service Quotations alag-alag manage karein</p>
                         </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="setOrderTypeFilter('All')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${activeTypeFilter === 'All' ? 'bg-slate-900 text-amber-400 border-slate-900' : 'bg-white text-slate-700 border-slate-200'}">
+                                All (${allOrders.length})
+                            </button>
+                            <button onclick="setOrderTypeFilter('Products')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${activeTypeFilter === 'Products' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-emerald-800 border-emerald-200'}">
+                                Fixed Product Bills (${productTotalCount})
+                            </button>
+                            <button onclick="setOrderTypeFilter('Quotations')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${activeTypeFilter === 'Quotations' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-amber-800 border-amber-200'}">
+                                Service Quotations (${quoteTotalCount})
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        ${filterTabs.map(ft => `
+                            <button onclick="setOrderStatusFilter('${ft}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeStatusFilter === ft ? 'bg-slate-900 text-amber-400 shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                                <span>${ft}</span>
+                                <span class="px-1.5 py-0.5 rounded-md text-[10px] ${activeStatusFilter === ft ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-700'}">${counts[ft]}</span>
+                            </button>
+                        `).join('')}
                     </div>
 
                     ${!filteredOrders.length ? `
                         <div class="bg-white rounded-3xl p-12 text-center border border-slate-200">
-                            <h3 class="font-display font-bold text-lg text-slate-800">"${activeFilter}" category mein koi order nahi hai</h3>
-                            <p class="text-xs text-slate-500 mt-1">Upar diye gaye filters se doosre orders check karein.</p>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Is filter mein koi record nahi hai</h3>
+                            <p class="text-xs text-slate-500 mt-1">Upar diye gaye filters se doosre orders ya quotations check karein.</p>
                         </div>
                     ` : `
                     <div class="grid grid-cols-1 gap-4">
                         ${filteredOrders.map(ord => {
                             const normSt = normalizeOrderStatus(ord.status);
+                            const isQuoteKind = isOrderQuotationKind(ord);
                             const badgeColors = {
                                 'Pending': 'bg-amber-100 text-amber-800 border-amber-200',
                                 'Quoted': 'bg-indigo-100 text-indigo-800 border-indigo-200',
@@ -2727,14 +2940,18 @@
                                 'Cancelled': 'bg-rose-100 text-rose-800 border-rose-200'
                             };
                             return `
-                            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
+                            <div class="bg-white rounded-3xl p-5 border ${isQuoteKind ? 'border-amber-300/80' : 'border-emerald-200'} shadow-xs space-y-4">
                                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="px-3 py-1 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs">${ord.orderNumber}</span>
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${isQuoteKind ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-emerald-100 text-emerald-900 border border-emerald-300'}">
+                                            ${isQuoteKind ? 'Service Quotation' : 'Fixed Product Order'}
+                                        </span>
+                                        ${ord.linkedOrderNumber ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">Linked: ${ord.linkedOrderNumber}</span>` : ''}
                                         <span class="font-bold text-base text-slate-900">${ord.customerName}</span>
                                         <span class="text-xs text-slate-500 font-mono">(${ord.customerPhone})</span>
                                         <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${badgeColors[normSt]}">${normSt}</span>
-                                        ${ord.isRepeatCustomer ? `<span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-extrabold text-[10px] uppercase">★ REPEAT CLIENT</span>` : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] uppercase">New Client</span>`}
+                                        ${ord.isRepeatCustomer ? `<span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-extrabold text-[10px] uppercase">★ REPEAT CLIENT</span>` : ''}
                                     </div>
 
                                     <div class="flex flex-wrap items-center gap-1.5">
@@ -2748,7 +2965,7 @@
 
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                                     <div class="bg-slate-50 p-3 rounded-2xl space-y-1">
-                                        <p class="font-bold text-slate-700">Client Address & Note:</p>
+                                        <p class="font-bold text-slate-700">Client Address / Site Location:</p>
                                         <p class="text-slate-600">${ord.customerAddress}</p>
                                         ${ord.overallNote ? `<p class="text-amber-700 font-medium pt-1">Client Note: ${ord.overallNote}</p>` : ''}
                                         ${ord.adminQuoteNote ? `<p class="text-indigo-700 font-semibold pt-1">Admin Quote Note: ${ord.adminQuoteNote}</p>` : ''}
@@ -2756,11 +2973,11 @@
                                     </div>
 
                                     <div class="bg-slate-50 p-3 rounded-2xl space-y-1.5">
-                                        <p class="font-bold text-slate-700">Requested Services:</p>
+                                        <p class="font-bold text-slate-700">${isQuoteKind ? 'Services to Visit & Quote:' : 'Purchased Fixed-Rate Products:'}</p>
                                         ${ord.items.map(i => `
                                             <div class="flex justify-between border-b border-slate-200/60 pb-1">
                                                 <span>${i.title} <span class="text-slate-400">x${i.qty}</span></span>
-                                                <span class="font-bold">${i.priceType === 'fixed' || i.price > 0 ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Just Quotation'}</span>
+                                                <span class="font-bold">${i.priceType === 'fixed' || i.price > 0 ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Quote After Visit'}</span>
                                             </div>
                                             ${i.itemNote ? `<p class="text-[10px] text-slate-500 italic">↳ ${i.itemNote}</p>` : ''}
                                         `).join('')}
@@ -2773,8 +2990,8 @@
                                         ${ord.paymentTrxId ? `<p class="font-mono text-emerald-700 font-bold">Ref/TID: ${ord.paymentTrxId}</p>` : ''}
                                         ${ord.paymentScreenshot ? `<button onclick="viewScreenshotModal('${ord.paymentScreenshot}')" class="text-indigo-600 underline font-bold">View Payment Screenshot</button>` : ''}
                                         <div class="pt-1 border-t border-slate-200 flex justify-between font-extrabold text-sm text-slate-900">
-                                            <span>Final Total:</span>
-                                            <span>${Number(ord.finalTotal) > 0 ? `Rs. ${Number(ord.finalTotal).toLocaleString()}` : 'Quotation'}</span>
+                                            <span>${isQuoteKind ? 'Quoted Total:' : 'Bill Total:'}</span>
+                                            <span>${Number(ord.finalTotal) > 0 ? `Rs. ${Number(ord.finalTotal).toLocaleString()}` : 'Pending Quote'}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -2782,7 +2999,7 @@
                                 <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
                                     <button onclick='openQuotationModal(${JSON.stringify(ord).replace(/'/g, "&#39;")}, true)' class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs">
                                         <i data-lucide="file-text" class="w-4 h-4"></i>
-                                        <span>Edit Rates / Add Quote & Note</span>
+                                        <span>${isQuoteKind ? 'Set Visit/Service Quote Rates' : 'Edit Bill / Discount & Print'}</span>
                                     </button>
                                     <button onclick="deleteOrder('${ord.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">
                                         Delete
@@ -2834,10 +3051,11 @@
                     console.warn("Cloud delete fallback:", e);
                 }
             }
-            showToast('Order deleted', 'info');
+            showToast('Record deleted', 'info');
         };
 
         window.openQuotationModal = function(order, isEditable = false) {
+            const isQuoteKind = isOrderQuotationKind(order);
             const cleanPaymentMode = order.requestMode || (
                 (order.paymentMethod || '').toLowerCase().includes('cash') ? 'Cash on Delivery (COD)' :
                 (order.paymentMethod || '').toLowerCase().includes('quote') ? 'Quotation Requested' :
@@ -2847,7 +3065,7 @@
             openModal(`
                 <div class="p-6 space-y-5">
                     <div class="flex items-center justify-between no-print">
-                        <h3 class="font-display font-bold text-lg text-slate-900">${isEditable ? 'Quotation Builder (Set Rates & Discount)' : 'Official Quotation / Bill'}</h3>
+                        <h3 class="font-display font-bold text-lg text-slate-900">${isEditable ? (isQuoteKind ? 'Service Quotation Builder (Set Rates After Visit)' : 'Product Bill / Invoice Editor') : 'Official Bill / Quotation'}</h3>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
 
@@ -2855,11 +3073,11 @@
                         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-4">
                             <div>
                                 <h2 class="font-display font-extrabold text-2xl text-slate-900">One<span class="text-amber-600">Hub</span></h2>
-                                <p class="text-xs text-slate-500">Multi-Business Services & Solutions</p>
+                                <p class="text-xs text-slate-500">Multi-Business Products & Services</p>
                                 <p class="text-xs text-slate-500">WhatsApp: +${window.appState.adminConfig.whatsappNumber}</p>
                             </div>
                             <div class="text-right text-xs">
-                                <span class="px-3 py-1 rounded-lg bg-slate-900 text-amber-400 font-bold uppercase">QUOTATION / INVOICE</span>
+                                <span class="px-3 py-1 rounded-lg bg-slate-900 text-amber-400 font-bold uppercase">${isQuoteKind ? 'SERVICE QUOTATION' : 'PRODUCT INVOICE'}</span>
                                 <p class="font-bold text-slate-900 mt-2">Ref: ${order.orderNumber}</p>
                                 <p class="text-slate-500">Date: ${new Date(order.createdAt).toLocaleDateString()}</p>
                             </div>
@@ -2867,7 +3085,7 @@
 
                         <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3.5 rounded-xl">
                             <div>
-                                <p class="text-slate-400 font-bold uppercase text-[10px]">Quotation For:</p>
+                                <p class="text-slate-400 font-bold uppercase text-[10px]">Client Details:</p>
                                 <p class="font-bold text-sm text-slate-900">${order.customerName}</p>
                                 <p class="text-slate-700">${order.customerPhone}</p>
                                 <p class="text-slate-600">${order.customerAddress}</p>
@@ -2883,7 +3101,7 @@
                         <table class="w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr class="border-b-2 border-slate-200 text-slate-600">
-                                    <th class="py-2">Service Description</th>
+                                    <th class="py-2">Description</th>
                                     <th class="py-2 text-center">Qty</th>
                                     <th class="py-2 text-right">Unit Rate (Rs.)</th>
                                     <th class="py-2 text-right">Amount (Rs.)</th>
@@ -2900,19 +3118,21 @@
                                         <td class="py-2.5 text-right">
                                             ${isEditable
                                                 ? `<input type="number" data-q-idx="${idx}" value="${item.price}" oninput="recalcQuotationPreview()" class="q-rate-input w-24 text-right px-2 py-1 rounded-lg border border-amber-400 font-bold">`
-                                                : (item.price > 0 ? Number(item.price).toLocaleString() : 'Just Quotation')}
+                                                : (item.price > 0 ? Number(item.price).toLocaleString() : 'Pending Quote')}
                                         </td>
                                         <td class="py-2.5 text-right font-bold" id="q-row-total-${idx}">
-                                            ${item.price > 0 ? (Number(item.price) * item.qty).toLocaleString() : 'Just Quotation'}
+                                            ${item.price > 0 ? (Number(item.price) * item.qty).toLocaleString() : 'Pending Quote'}
                                         </td>
                                     </tr>
                                 `).join('')}
                             </tbody>
                         </table>
 
-                        <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-xl text-[11px] text-amber-900">
-                            <strong>Quotation Notice:</strong> These are the official service quotation rates for your selected services.
-                        </div>
+                        ${isQuoteKind ? `
+                            <div class="bg-amber-50/80 border border-amber-200 p-3 rounded-xl text-[11px] text-amber-900">
+                                <strong>Service Quotation Note:</strong> Service rates are finalized after site visit / inspection & scope confirmation.
+                            </div>
+                        ` : ''}
 
                         ${order.paymentScreenshot ? `
                             <div class="pt-1">
@@ -2923,8 +3143,8 @@
 
                         <div class="pt-1">
                             ${isEditable ? `
-                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Optional Quotation Note / Special Terms (Client ko show hoga):</label>
-                                <textarea id="q-admin-note-input" rows="2" placeholder="e.g. Advance 50% required, delivery within 2 days, ya koi bhi optional note..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">${order.adminQuoteNote || ''}</textarea>
+                                <label class="block text-[11px] font-bold text-slate-700 mb-1">Admin Note / Site Visit Terms (Client ko show hoga):</label>
+                                <textarea id="q-admin-note-input" rows="2" placeholder="e.g. Site visit completed, material + labor included, 50% advance required..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-amber-500">${order.adminQuoteNote || ''}</textarea>
                             ` : (order.adminQuoteNote ? `
                                 <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs text-slate-800">
                                     <span class="font-bold text-slate-900">Additional Note:</span> ${order.adminQuoteNote}
@@ -2948,16 +3168,12 @@
                                 <span id="q-grand-total">Rs. ${Number(order.finalTotal).toLocaleString()}</span>
                             </div>
                         </div>
-
-                        <div class="text-[10px] text-slate-400 border-t border-slate-100 pt-3">
-                            Thank you for choosing OneHub! This is an official computer-generated quotation.
-                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-end gap-2 no-print">
                         ${isEditable ? `
-                            <button onclick="saveQuotationChanges('${order.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
-                                Save Rates & Mark as Quoted
+                            <button onclick="saveQuotationChanges('${order.id}', ${isQuoteKind})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                                ${isQuoteKind ? 'Save Quote Rates & Mark as Quoted' : 'Save Bill Changes'}
                             </button>
                         ` : ''}
                         <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5">
@@ -2983,7 +3199,7 @@
                 ord.items[idx].priceType = rate > 0 ? 'fixed' : 'quote';
                 const rowTotal = rate * ord.items[idx].qty;
                 subtotal += rowTotal;
-                document.getElementById(`q-row-total-${idx}`).textContent = rate > 0 ? rowTotal.toLocaleString() : 'Just Quotation';
+                document.getElementById(`q-row-total-${idx}`).textContent = rate > 0 ? rowTotal.toLocaleString() : 'Pending Quote';
             });
             const discount = Math.max(0, parseFloat(document.getElementById('q-discount-input').value) || 0);
             const grand = Math.max(0, subtotal - discount);
@@ -2997,9 +3213,10 @@
             document.getElementById('q-grand-total').textContent = `Rs. ${grand.toLocaleString()}`;
         };
 
-        window.saveQuotationChanges = async function(orderId) {
+        window.saveQuotationChanges = async function(orderId, isQuoteKind = true) {
             recalcQuotationPreview();
             const ord = window.currentEditingOrder;
+            const nextStatus = isQuoteKind ? 'Quoted' : (ord.status || 'Pending');
             const updates = {
                 items: ord.items,
                 subtotal: ord.subtotal,
@@ -3007,7 +3224,7 @@
                 finalTotal: ord.finalTotal,
                 adminQuoteNote: ord.adminQuoteNote || '',
                 hasQuoteItems: false,
-                status: 'Quoted'
+                status: nextStatus
             };
 
             const idx = window.appState.orders.findIndex(o => o.id === orderId || o.orderNumber === ord.orderNumber);
@@ -3023,7 +3240,7 @@
                 }
             }
             closeModal();
-            showToast('Quotation save ho gayi aur order "Quoted" mark ho gaya!', 'success');
+            showToast(isQuoteKind ? 'Quotation rates save ho gayi aur status "Quoted" ho gaya!' : 'Product bill update ho gaya!', 'success');
         };
 
         window.shareQuotationOnWhatsApp = function(orderId) {
@@ -3032,19 +3249,20 @@
             let cleanPhone = (ord.customerPhone || '').replace(/[^0-9]/g, '');
             if (cleanPhone.startsWith('03')) cleanPhone = '92' + cleanPhone.slice(1);
 
+            const isQuoteKind = isOrderQuotationKind(ord);
             const itemsList = ord.items.map((i, idx) =>
                 `${idx + 1}. ${i.title} x${i.qty} = Rs. ${(i.price * i.qty).toLocaleString()}`
             ).join('%0A');
 
-            const msg = `*ONEHUB OFFICIAL QUOTATION*%0A` +
+            const msg = `*ONEHUB ${isQuoteKind ? 'OFFICIAL SERVICE QUOTATION' : 'PRODUCT BILL / INVOICE'}*%0A` +
                 `*Ref:* ${ord.orderNumber}%0A` +
                 `*Client:* ${ord.customerName}%0A%0A` +
-                `*Services & Rates:*%0A${itemsList}%0A%0A` +
+                `*Items & Rates:*%0A${itemsList}%0A%0A` +
                 `*Subtotal:* Rs. ${Number(ord.subtotal).toLocaleString()}%0A` +
                 `${ord.discount > 0 ? `*Discount:* -Rs. ${Number(ord.discount).toLocaleString()}%0A` : ''}` +
                 `*Grand Total:* Rs. ${Number(ord.finalTotal).toLocaleString()}%0A` +
                 `${ord.adminQuoteNote ? `*Note:* ${ord.adminQuoteNote}%0A` : ''}%0A` +
-                `Payment ke liye JazzCash / Bank details website par maujood hain. Shukriya!`;
+                `Shukriya!`;
 
             window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
         };
@@ -3111,7 +3329,7 @@
                                     <th class="p-4">Client Name & Phone</th>
                                     <th class="p-4">Address & Admin Note</th>
                                     <th class="p-4 text-center">Client Type</th>
-                                    <th class="p-4 text-center">Orders</th>
+                                    <th class="p-4 text-center">Records</th>
                                     <th class="p-4 text-right">Total Business</th>
                                     <th class="p-4 text-right">Action</th>
                                 </tr>
