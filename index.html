@@ -655,7 +655,13 @@
                 if (!existing) {
                     byKey.set(key, item);
                 } else {
-                    byKey.set(key, { ...existing, ...item, id: item.id || existing.id });
+                    const existingTime = new Date(existing.updatedAt || existing.createdAt || 0).getTime();
+                    const incomingTime = new Date(item.updatedAt || item.createdAt || 0).getTime();
+                    if (incomingTime >= existingTime) {
+                        byKey.set(key, { ...existing, ...item, id: item.id || existing.id });
+                    } else {
+                        byKey.set(key, { ...item, ...existing, id: item.id || existing.id });
+                    }
                 }
             };
             (window.appState.orders || []).forEach(addEntry);
@@ -881,11 +887,13 @@
 
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), (snap) => {
                 const cloudList = [];
-                snap.forEach(d => cloudList.push({ id: d.id, ...d.data() }));
-                cloudList.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                snap.forEach(d => {
+                    const data = d.data() || {};
+                    cloudList.push({ ...data, id: d.id });
+                });
 
                 if (cloudList.length) {
-                    window.appState.orders = cloudList;
+                    window.appState.orders = mergeOrdersSafely(cloudList);
                     persistLocalState();
                 } else {
                     window.appState.orders = mergeOrdersSafely(window.appState.orders);
@@ -897,6 +905,8 @@
                     } else {
                         updateAdminKPIsOnly();
                     }
+                } else if (document.getElementById('track-results-container')) {
+                    searchCustomerOrders();
                 }
             }, (err) => {
                 console.error("Orders snapshot permission/network issue, keeping local orders:", err);
@@ -2340,7 +2350,7 @@
                     const linkedQuoteRef = isSplit ? `${baseCode}-Q` : '';
 
                     const productOrderPayload = {
-                        id: 'ord-' + Date.now() + '-p',
+                        id: prodOrderNumber,
                         orderNumber: prodOrderNumber,
                         orderKind: 'product',
                         linkedOrderNumber: linkedQuoteRef,
@@ -2363,7 +2373,8 @@
                         paymentAccountDetails: requestMode === 'Online Payment' && payMethodObj ? `${payMethodObj.provider} - ${payMethodObj.accountNumber}` : '',
                         paymentTrxId: requestMode === 'Online Payment' ? trxId : '',
                         paymentScreenshot: requestMode === 'Online Payment' ? (window.appState.pendingPaymentScreenshot || '') : '',
-                        createdAt: new Date().toISOString()
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
                     };
                     createdRecords.push(productOrderPayload);
                 }
@@ -2374,7 +2385,7 @@
                     const linkedProdRef = isSplit ? `${baseCode}-P` : '';
 
                     const quoteOrderPayload = {
-                        id: 'ord-' + (Date.now() + 1) + '-q',
+                        id: quoteOrderNumber,
                         orderNumber: quoteOrderNumber,
                         orderKind: 'quotation',
                         linkedOrderNumber: linkedProdRef,
@@ -2397,7 +2408,8 @@
                         paymentAccountDetails: '',
                         paymentTrxId: '',
                         paymentScreenshot: '',
-                        createdAt: new Date(Date.now() + 10).toISOString()
+                        createdAt: new Date(Date.now() + 10).toISOString(),
+                        updatedAt: new Date(Date.now() + 10).toISOString()
                     };
                     createdRecords.push(quoteOrderPayload);
                 }
@@ -2412,8 +2424,8 @@
                 if (useCloudStorage && currentUser && db) {
                     for (const rec of createdRecords) {
                         try {
-                            const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), rec);
-                            rec.id = docRef.id;
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', rec.orderNumber), rec, { merge: true });
+                            rec.id = rec.orderNumber;
                         } catch (cloudErr) {
                             console.warn("Cloud order write fallback to local:", cloudErr);
                         }
@@ -2955,11 +2967,11 @@
                                     </div>
 
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        <button onclick="updateOrderStatus('${ord.id}', 'Pending')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Pending' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'}">Pending</button>
-                                        <button onclick="updateOrderStatus('${ord.id}', 'Quoted')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Quoted' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-indigo-50'}">Quoted</button>
-                                        <button onclick="updateOrderStatus('${ord.id}', 'In Progress')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'In Progress' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-sky-50'}">In Progress</button>
-                                        <button onclick="updateOrderStatus('${ord.id}', 'Completed')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">Complete</button>
-                                        <button onclick="updateOrderStatus('${ord.id}', 'Cancelled')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Cancelled' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'}">Cancel</button>
+                                        <button onclick="updateOrderStatus('${ord.orderNumber}', 'Pending')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Pending' ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'}">Pending</button>
+                                        <button onclick="updateOrderStatus('${ord.orderNumber}', 'Quoted')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Quoted' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-indigo-50'}">Quoted</button>
+                                        <button onclick="updateOrderStatus('${ord.orderNumber}', 'In Progress')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'In Progress' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-sky-50'}">In Progress</button>
+                                        <button onclick="updateOrderStatus('${ord.orderNumber}', 'Completed')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">Complete</button>
+                                        <button onclick="updateOrderStatus('${ord.orderNumber}', 'Cancelled')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${normSt === 'Cancelled' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'}">Cancel</button>
                                     </div>
                                 </div>
 
@@ -3001,7 +3013,7 @@
                                         <i data-lucide="file-text" class="w-4 h-4"></i>
                                         <span>${isQuoteKind ? 'Set Visit/Service Quote Rates' : 'Edit Bill / Discount & Print'}</span>
                                     </button>
-                                    <button onclick="deleteOrder('${ord.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">
+                                    <button onclick="deleteOrder('${ord.orderNumber}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">
                                         Delete
                                     </button>
                                 </div>
@@ -3022,33 +3034,53 @@
             `);
         };
 
-        window.updateOrderStatus = async function(orderId, newStatus) {
-            const ord = window.appState.orders.find(o => o.id === orderId || o.orderNumber === orderId);
-            if (ord) ord.status = newStatus;
+        async function persistOrderToCloud(ord, updates = {}) {
+            if (!useCloudStorage || !currentUser || !db || !ord) return;
+            const mergedRecord = { ...ord, ...updates };
+            const candidateDocIds = new Set(
+                [ord.id, ord.orderNumber]
+                    .filter(Boolean)
+                    .map(v => String(v))
+            );
+            for (const docId of candidateDocIds) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId), mergedRecord, { merge: true });
+                } catch (e) {
+                    console.warn('Cloud order sync warning for', docId, e);
+                }
+            }
+        }
+
+        window.updateOrderStatus = async function(orderKey, newStatus) {
+            const ord = window.appState.orders.find(o => o.id === orderKey || o.orderNumber === orderKey);
+            const nowIso = new Date().toISOString();
+            if (ord) {
+                ord.status = newStatus;
+                ord.updatedAt = nowIso;
+            }
             persistLocalState();
             renderAdminDashboard();
 
-            if (useCloudStorage && currentUser && db && ord && !String(ord.id).startsWith('ord-')) {
-                try {
-                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.id), { status: newStatus });
-                } catch (e) {
-                    console.warn("Cloud status update fallback:", e);
-                }
+            if (ord) {
+                await persistOrderToCloud(ord, { status: newStatus, updatedAt: nowIso });
             }
             showToast(`Status updated to "${newStatus}"`, 'success');
         };
 
-        window.deleteOrder = async function(orderId) {
-            const target = window.appState.orders.find(o => o.id === orderId || o.orderNumber === orderId);
-            window.appState.orders = window.appState.orders.filter(o => o.id !== orderId && o.orderNumber !== orderId);
+        window.deleteOrder = async function(orderKey) {
+            const target = window.appState.orders.find(o => o.id === orderKey || o.orderNumber === orderKey);
+            window.appState.orders = window.appState.orders.filter(o => o.id !== orderKey && o.orderNumber !== orderKey);
             persistLocalState();
             renderAdminDashboard();
 
-            if (useCloudStorage && currentUser && db && target && !String(target.id).startsWith('ord-')) {
-                try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', target.id));
-                } catch (e) {
-                    console.warn("Cloud delete fallback:", e);
+            if (useCloudStorage && currentUser && db && target) {
+                const candidateDocIds = new Set([target.id, target.orderNumber].filter(Boolean).map(v => String(v)));
+                for (const docId of candidateDocIds) {
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId));
+                    } catch (e) {
+                        console.warn("Cloud delete fallback:", e);
+                    }
                 }
             }
             showToast('Record deleted', 'info');
@@ -3172,14 +3204,14 @@
 
                     <div class="flex flex-wrap items-center justify-end gap-2 no-print">
                         ${isEditable ? `
-                            <button onclick="saveQuotationChanges('${order.id}', ${isQuoteKind})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                            <button onclick="saveQuotationChanges('${order.orderNumber}', ${isQuoteKind})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
                                 ${isQuoteKind ? 'Save Quote Rates & Mark as Quoted' : 'Save Bill Changes'}
                             </button>
                         ` : ''}
                         <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5">
                             <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
                         </button>
-                        <button onclick="shareQuotationOnWhatsApp('${order.id}')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
+                        <button onclick="shareQuotationOnWhatsApp('${order.orderNumber}')" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs flex items-center gap-1.5">
                             <i data-lucide="send" class="w-4 h-4"></i> Send on WhatsApp
                         </button>
                     </div>
@@ -3213,10 +3245,12 @@
             document.getElementById('q-grand-total').textContent = `Rs. ${grand.toLocaleString()}`;
         };
 
-        window.saveQuotationChanges = async function(orderId, isQuoteKind = true) {
+        window.saveQuotationChanges = async function(orderKey, isQuoteKind = true) {
             recalcQuotationPreview();
             const ord = window.currentEditingOrder;
-            const nextStatus = isQuoteKind ? 'Quoted' : (ord.status || 'Pending');
+            const existing = window.appState.orders.find(o => o.id === orderKey || o.orderNumber === orderKey || o.orderNumber === ord.orderNumber) || ord;
+            const nextStatus = isQuoteKind ? 'Quoted' : (existing.status || 'Pending');
+            const nowIso = new Date().toISOString();
             const updates = {
                 items: ord.items,
                 subtotal: ord.subtotal,
@@ -3224,27 +3258,22 @@
                 finalTotal: ord.finalTotal,
                 adminQuoteNote: ord.adminQuoteNote || '',
                 hasQuoteItems: false,
-                status: nextStatus
+                status: nextStatus,
+                updatedAt: nowIso
             };
 
-            const idx = window.appState.orders.findIndex(o => o.id === orderId || o.orderNumber === ord.orderNumber);
+            const idx = window.appState.orders.findIndex(o => o.id === orderKey || o.orderNumber === orderKey || o.orderNumber === ord.orderNumber);
             if (idx !== -1) window.appState.orders[idx] = { ...window.appState.orders[idx], ...updates };
             persistLocalState();
             renderAdminDashboard();
 
-            if (useCloudStorage && currentUser && db && ord && !String(ord.id).startsWith('ord-')) {
-                try {
-                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.id), updates);
-                } catch (e) {
-                    console.warn("Cloud quotation update fallback:", e);
-                }
-            }
+            await persistOrderToCloud(existing, updates);
             closeModal();
             showToast(isQuoteKind ? 'Quotation rates save ho gayi aur status "Quoted" ho gaya!' : 'Product bill update ho gaya!', 'success');
         };
 
         window.shareQuotationOnWhatsApp = function(orderId) {
-            const ord = window.currentEditingOrder || window.appState.orders.find(o => o.id === orderId);
+            const ord = window.currentEditingOrder || window.appState.orders.find(o => o.id === orderId || o.orderNumber === orderId);
             if (!ord) return;
             let cleanPhone = (ord.customerPhone || '').replace(/[^0-9]/g, '');
             if (cleanPhone.startsWith('03')) cleanPhone = '92' + cleanPhone.slice(1);
