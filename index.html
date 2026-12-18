@@ -176,6 +176,7 @@
             <div id="category-vip-stage" class="space-y-6">
                 <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
             </div>
+            <div id="service-detail-view" class="hidden"></div>
         </main>
 
         <div id="mobile-cart-bar" class="fixed bottom-4 left-4 right-4 z-30 sm:hidden hidden">
@@ -1027,6 +1028,14 @@
 
         window.selectCategory = function(catId) {
             window.appState.activeCategory = catId || 'all';
+            window.appState.selectedServiceId = null;
+            const detailView = document.getElementById('service-detail-view');
+            if (detailView) {
+                detailView.classList.add('hidden');
+                detailView.innerHTML = '';
+            }
+            const headerBanner = document.getElementById('category-header-banner');
+            if (headerBanner) headerBanner.classList.remove('hidden');
             renderCategoryPills();
             renderCategoryShowcase();
             renderServicesGrid();
@@ -1034,6 +1043,14 @@
 
         window.resetStorefrontFilters = function() {
             window.appState.activeCategory = 'all';
+            window.appState.selectedServiceId = null;
+            const detailView = document.getElementById('service-detail-view');
+            if (detailView) {
+                detailView.classList.add('hidden');
+                detailView.innerHTML = '';
+            }
+            const headerBanner = document.getElementById('category-header-banner');
+            if (headerBanner) headerBanner.classList.remove('hidden');
             const searchInput = document.getElementById('service-search-input');
             if (searchInput) searchInput.value = '';
             renderStorefront();
@@ -1100,12 +1117,14 @@
                     : `<span class="inline-block mt-1 text-[10px] text-slate-400">${stats.totalCount} Items</span>`;
 
                 return `
-                    <button onclick="selectCategory('${cat.id}')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50/70 border border-slate-200 hover:border-amber-400 text-left transition shadow-xs hover:shadow-md group relative overflow-hidden">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${cat.color || 'from-slate-800 to-slate-950'} text-amber-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
-                            <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
+                    <button onclick="selectCategory('${cat.id}')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50/70 border ${stats.hasAnyDiscount ? 'border-amber-300' : 'border-slate-200'} hover:border-amber-500 text-left transition shadow-2xs group flex flex-col justify-between">
+                        <div>
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${cat.color || 'from-slate-800 to-slate-950'} text-amber-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                                <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
+                            </div>
+                            <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
                         </div>
-                        <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
-                        ${discTag}
+                        <div>${discTag}</div>
                     </button>
                 `;
             }).join('');
@@ -1114,8 +1133,8 @@
 
         window.renderServicesGrid = function() {
             const grid = document.getElementById('services-grid');
-            const vipStage = document.getElementById('category-vip-stage');
-            const headerBanner = document.getElementById('category-header-banner');
+            const stage = document.getElementById('category-vip-stage');
+            const banner = document.getElementById('category-header-banner');
             const vipBadgeRow = document.getElementById('vip-category-badge-row');
             const discSummaryBadge = document.getElementById('category-discount-summary-badge');
             const backBtn = document.getElementById('back-to-all-btn');
@@ -1123,58 +1142,75 @@
 
             const activeCat = window.appState.activeCategory || 'all';
             const searchQuery = (document.getElementById('service-search-input')?.value || '').trim().toLowerCase();
-
             const selectedCatObj = window.appState.categories.find(c => c.id === activeCat);
+
             const titleEl = document.getElementById('active-category-title');
             const subEl = document.getElementById('active-category-subtitle');
             const badgeEl = document.getElementById('service-count-badge');
 
-            const isCategoryFocused = Boolean(selectedCatObj);
-
-            if (headerBanner && titleEl && subEl) {
-                if (isCategoryFocused) {
-                    headerBanner.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 p-6 rounded-3xl vip-category-stage text-white border border-amber-400/30 transition-all';
-                    titleEl.className = 'font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight';
-                    subEl.className = 'text-xs sm:text-sm text-amber-100/80 mt-1';
-                    titleEl.textContent = selectedCatObj.name;
-                    subEl.textContent = selectedCatObj.desc || 'VIP Division Showcase — Select any product or service below';
-
-                    const stats = getCategoryDiscountStats(selectedCatObj.id);
-                    if (vipBadgeRow) {
-                        vipBadgeRow.className = 'flex flex-wrap items-center gap-2 mb-2';
-                        vipBadgeRow.innerHTML = `
-                            <span class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">VIP Division Spotlight</span>
-                            ${stats.categoryDiscount.active ? `<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase">${stats.categoryDiscount.label || `${stats.categoryDiscount.percent}% Category Discount Active`}</span>` : ''}
-                        `;
-                    }
-                    if (discSummaryBadge) {
-                        if (stats.hasAnyDiscount) {
-                            discSummaryBadge.classList.remove('hidden');
-                            discSummaryBadge.textContent = `Discount Active: ${stats.discountedCount} of ${stats.totalCount} Items${stats.categoryDiscount.active ? ` (${stats.categoryDiscount.percent}% Cat OFF)` : ''}`;
-                        } else {
-                            discSummaryBadge.classList.add('hidden');
-                        }
-                    }
-                    if (backBtn) backBtn.classList.remove('hidden');
-                } else {
-                    headerBanner.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 rounded-3xl transition-all';
-                    titleEl.className = 'font-display font-bold text-xl sm:text-2xl text-slate-900';
-                    subEl.className = 'text-xs sm:text-sm text-slate-500 mt-0.5';
-                    titleEl.textContent = 'All Products & Business Services';
-                    subEl.textContent = 'Fixed-price products aur quotation services ek hi jagah — cart mein add karein';
-                    if (vipBadgeRow) {
-                        vipBadgeRow.className = 'hidden';
-                        vipBadgeRow.innerHTML = '';
-                    }
-                    if (discSummaryBadge) discSummaryBadge.classList.add('hidden');
-                    if (backBtn) backBtn.classList.add('hidden');
+            if (selectedCatObj) {
+                const stats = getCategoryDiscountStats(selectedCatObj.id);
+                if (banner) {
+                    banner.className = 'vip-category-stage text-white p-6 sm:p-7 rounded-3xl border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 transition-all';
                 }
-            }
-
-            if (vipStage) {
-                vipStage.className = isCategoryFocused
-                    ? 'p-5 sm:p-7 rounded-3xl vip-category-stage border border-amber-500/25 space-y-6 transition-all'
-                    : 'space-y-6 transition-all';
+                if (stage) {
+                    stage.className = 'vip-category-stage p-5 sm:p-7 rounded-3xl border border-amber-500/20 space-y-6';
+                }
+                if (vipBadgeRow) {
+                    vipBadgeRow.classList.remove('hidden');
+                    vipBadgeRow.classList.add('flex');
+                    vipBadgeRow.innerHTML = `
+                        <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
+                            ★ VIP Division Spotlight
+                        </span>
+                    `;
+                }
+                if (titleEl) {
+                    titleEl.className = 'font-display font-extrabold text-2xl sm:text-3xl text-white';
+                    titleEl.textContent = selectedCatObj.name;
+                }
+                if (subEl) {
+                    subEl.className = 'text-xs sm:text-sm text-slate-300 mt-1';
+                    subEl.textContent = selectedCatObj.desc || 'Click any product or service below to view full description & add to cart';
+                }
+                if (discSummaryBadge) {
+                    if (stats.hasAnyDiscount) {
+                        discSummaryBadge.classList.remove('hidden');
+                        discSummaryBadge.textContent = stats.categoryDiscount.active
+                            ? `🔥 ${stats.categoryDiscount.percent}% Division Discount Active`
+                            : `🔥 ${stats.discountedCount} of ${stats.totalCount} Items on Discount`;
+                    } else {
+                        discSummaryBadge.classList.add('hidden');
+                    }
+                }
+                if (badgeEl) {
+                    badgeEl.className = 'px-3 py-1.5 rounded-xl bg-white/10 text-amber-300 border border-white/10 text-xs font-bold';
+                }
+                if (backBtn) backBtn.classList.remove('hidden');
+            } else {
+                if (banner) {
+                    banner.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 rounded-3xl transition-all';
+                }
+                if (stage) {
+                    stage.className = 'space-y-6';
+                }
+                if (vipBadgeRow) {
+                    vipBadgeRow.classList.add('hidden');
+                    vipBadgeRow.classList.remove('flex');
+                }
+                if (discSummaryBadge) discSummaryBadge.classList.add('hidden');
+                if (backBtn) backBtn.classList.add('hidden');
+                if (titleEl) {
+                    titleEl.className = 'font-display font-bold text-xl sm:text-2xl text-slate-900';
+                    titleEl.textContent = 'All Business Categories';
+                }
+                if (subEl) {
+                    subEl.className = 'text-xs sm:text-sm text-slate-500 mt-0.5';
+                    subEl.textContent = 'Select a category above or click any product/service below to view full details';
+                }
+                if (badgeEl) {
+                    badgeEl.className = 'px-3 py-1.5 rounded-xl bg-slate-200/70 text-slate-700 text-xs font-semibold';
+                }
             }
 
             const filtered = window.appState.services.filter(srv => {
@@ -1189,9 +1225,6 @@
 
             if (badgeEl) {
                 badgeEl.textContent = `${filtered.length} Items Available`;
-                badgeEl.className = isCategoryFocused
-                    ? 'px-3 py-1.5 rounded-xl bg-slate-800/90 text-amber-300 border border-slate-700 text-xs font-bold'
-                    : 'px-3 py-1.5 rounded-xl bg-slate-200/70 text-slate-700 text-xs font-semibold';
             }
 
             if (!filtered.length) {
@@ -1206,62 +1239,270 @@
             grid.innerHTML = filtered.map(srv => {
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
                 const pricing = getServicePricing(srv, cat);
-
-                let priceHtml = '';
-                if (!pricing.isFixed) {
-                    priceHtml = `
-                        <div class="flex flex-col">
-                            <span class="text-[10px] font-bold uppercase text-amber-600">Service Quote</span>
-                            <span class="font-display font-extrabold text-xs sm:text-sm text-amber-800">Rate After Visit/Details</span>
-                        </div>
-                    `;
-                } else if (pricing.discount.hasDiscount && pricing.originalPrice > 0) {
-                    priceHtml = `
-                        <div class="flex flex-col">
-                            <span class="text-[11px] line-through text-slate-400 font-semibold">Rs. ${pricing.originalPrice.toLocaleString()}</span>
-                            <span class="font-display font-extrabold text-sm text-emerald-700">Rs. ${pricing.finalPrice.toLocaleString()}</span>
-                        </div>
-                    `;
-                } else {
-                    priceHtml = `
-                        <div class="flex flex-col">
-                            <span class="text-[10px] font-bold uppercase text-emerald-600">Fixed Price</span>
-                            <span class="font-display font-extrabold text-sm text-slate-900">Rs. ${pricing.originalPrice.toLocaleString()}</span>
-                        </div>
-                    `;
-                }
-
                 const discRibbon = pricing.discount.hasDiscount
-                    ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold uppercase tracking-wide shadow-md">
-                        ${pricing.discount.percent}% OFF${pricing.discount.source === 'category' ? ' • Cat' : ''}
-                       </span>`
+                    ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold uppercase shadow-md">${pricing.discount.percent}% OFF</span>`
                     : '';
 
+                const priceHtml = pricing.isFixed
+                    ? `<div>
+                        <span class="font-display font-extrabold text-sm text-emerald-700">Rs. ${pricing.finalPrice.toLocaleString()}</span>
+                        ${pricing.discount.hasDiscount && pricing.originalPrice > 0 ? `<span class="block text-[10px] line-through text-slate-400">Rs. ${pricing.originalPrice.toLocaleString()}</span>` : ''}
+                       </div>`
+                    : `<span class="font-display font-extrabold text-xs text-amber-700">Quote After Visit</span>`;
+
                 return `
-                    <div class="bg-white/98 rounded-3xl border ${pricing.discount.hasDiscount ? 'border-amber-400/90 ring-1 ring-amber-400/30' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-xl hover:border-amber-400 transition flex flex-col justify-between">
+                    <div onclick="openServiceDetailView('${srv.id}')" class="cursor-pointer bg-white/98 rounded-3xl border ${pricing.discount.hasDiscount ? 'border-amber-400/90 ring-1 ring-amber-400/30' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-xl hover:border-amber-400 transition flex flex-col justify-between group">
                         <div>
                             <div class="relative aspect-[3/2] w-full bg-slate-900 overflow-hidden">
-                                <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
+                                <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
                                     ${cat ? cat.name : 'Division'}
                                 </span>
                                 ${discRibbon}
                             </div>
                             <div class="p-4 space-y-1.5">
-                                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug">${srv.title}</h3>
+                                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 group-hover:text-amber-600 transition leading-snug">${srv.title}</h3>
                                 <p class="text-xs text-slate-500 line-clamp-2">${srv.note || 'Professional service & quick support'}</p>
                             </div>
                         </div>
 
                         <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
                             ${priceHtml}
-                            <button onclick="openServiceDetailModal('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition flex items-center gap-1 shrink-0">
-                                <span>${pricing.isFixed ? '+ Add to Cart' : '+ Request Quote'}</span>
+                            <button onclick="event.stopPropagation(); openServiceDetailView('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs transition flex items-center gap-1 shrink-0">
+                                <span>View & Add</span>
                             </button>
                         </div>
                     </div>
                 `;
             }).join('');
+            lucide.createIcons();
+        };
+
+        window.closeServiceDetailView = function() {
+            window.appState.selectedServiceId = null;
+            const detailView = document.getElementById('service-detail-view');
+            if (detailView) {
+                detailView.classList.add('hidden');
+                detailView.innerHTML = '';
+            }
+            const headerBanner = document.getElementById('category-header-banner');
+            const vipStage = document.getElementById('category-vip-stage');
+            const showcase = document.getElementById('category-cards-showcase');
+            if (headerBanner) headerBanner.classList.remove('hidden');
+            if (vipStage) vipStage.classList.remove('hidden');
+            if (showcase && (window.appState.activeCategory || 'all') === 'all') {
+                showcase.classList.remove('hidden');
+            }
+            renderServicesGrid();
+            lucide.createIcons();
+        };
+
+        window.changeDetailQty = function(delta) {
+            const inp = document.getElementById('detail-srv-qty');
+            if (!inp) return;
+            const next = Math.max(1, (parseInt(inp.value || '1', 10) || 1) + delta);
+            inp.value = next;
+            const unitPrice = parseFloat(inp.dataset.unitPrice || '0') || 0;
+            const totalEl = document.getElementById('detail-live-total');
+            if (totalEl && unitPrice > 0) {
+                totalEl.textContent = `Rs. ${(unitPrice * next).toLocaleString()}`;
+            }
+        };
+
+        window.openServiceDetailView = function(serviceId) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            window.appState.selectedServiceId = serviceId;
+
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const pricing = getServicePricing(srv, cat);
+            const detailView = document.getElementById('service-detail-view');
+            const headerBanner = document.getElementById('category-header-banner');
+            const vipStage = document.getElementById('category-vip-stage');
+            const showcase = document.getElementById('category-cards-showcase');
+
+            if (!detailView) return;
+
+            if (headerBanner) headerBanner.classList.add('hidden');
+            if (vipStage) vipStage.classList.add('hidden');
+            if (showcase) showcase.classList.add('hidden');
+
+            const relatedServices = window.appState.services
+                .filter(s => s.categoryId === srv.categoryId && s.id !== srv.id)
+                .slice(0, 4);
+
+            detailView.classList.remove('hidden');
+            detailView.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Top Back Navigation Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-2xs">
+                        <button onclick="closeServiceDetailView()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-bold text-xs sm:text-sm transition">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>Back to ${cat ? cat.name : 'Services'}</span>
+                        </button>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                            <button onclick="resetStorefrontFilters()" class="hover:text-amber-600 font-semibold">Home</button>
+                            <span>/</span>
+                            <button onclick="selectCategory('${srv.categoryId}')" class="hover:text-amber-600 font-semibold">${cat ? cat.name : 'Division'}</button>
+                            <span>/</span>
+                            <span class="font-bold text-slate-900 truncate max-w-[160px] sm:max-w-xs">${srv.title}</span>
+                        </div>
+                    </div>
+
+                    <!-- Dedicated Single Product / Service App-Style Card -->
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+                        <div class="grid grid-cols-1 lg:grid-cols-12">
+                            <!-- Left Image Showcase -->
+                            <div class="lg:col-span-6 bg-slate-950 relative flex items-center justify-center p-4 sm:p-6">
+                                <div class="w-full aspect-[3/2] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative">
+                                    <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
+                                    ${pricing.discount.hasDiscount ? `
+                                        <span class="absolute top-3 right-3 px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-extrabold uppercase shadow-lg">
+                                            ${pricing.discount.percent}% OFF${pricing.discount.label ? ` • ${pricing.discount.label}` : ''}
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Right Full Description & Add to Cart Controls -->
+                            <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                                <div class="space-y-4">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wide">
+                                            ${cat ? cat.name : 'OneHub Division'}
+                                        </span>
+                                        <span class="px-3 py-1 rounded-lg ${pricing.isFixed ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} text-xs font-bold">
+                                            ${pricing.isFixed ? 'Direct Purchase Product' : 'Site-Visit / Tailored Quotation'}
+                                        </span>
+                                    </div>
+
+                                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight">
+                                        ${srv.title}
+                                    </h1>
+
+                                    <!-- Price Box -->
+                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                                        <div>
+                                            <p class="text-[11px] font-bold uppercase text-slate-400">
+                                                ${pricing.isFixed ? 'Unit Price' : 'Quotation Pricing'}
+                                            </p>
+                                            ${pricing.isFixed ? `
+                                                <div class="flex items-baseline gap-2.5 mt-0.5">
+                                                    <span class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-700">Rs. ${pricing.finalPrice.toLocaleString()}</span>
+                                                    ${pricing.discount.hasDiscount && pricing.originalPrice > 0 ? `<span class="text-sm line-through text-slate-400 font-semibold">Rs. ${pricing.originalPrice.toLocaleString()}</span>` : ''}
+                                                </div>
+                                            ` : `
+                                                <p class="font-display font-extrabold text-lg sm:text-xl text-amber-700 mt-0.5">Rate Confirmed After Visit / Details</p>
+                                            `}
+                                        </div>
+                                        ${pricing.isFixed ? `
+                                            <div class="text-right">
+                                                <p class="text-[11px] font-bold uppercase text-slate-400">Selected Total</p>
+                                                <p id="detail-live-total" class="font-display font-extrabold text-lg text-slate-900 mt-0.5">Rs. ${pricing.finalPrice.toLocaleString()}</p>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+
+                                    <!-- Full Description -->
+                                    <div class="space-y-1.5">
+                                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Product / Service Description & Details</h3>
+                                        <div class="p-4 rounded-2xl bg-amber-50/40 border border-amber-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                                            ${srv.note || 'Verified OneHub professional product & service with dedicated customer support.'}
+                                        </div>
+                                    </div>
+
+                                    <!-- Quantity & Custom Note -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Quantity</label>
+                                            <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-white">
+                                                <button type="button" onclick="changeDetailQty(-1)" class="w-10 h-10 bg-slate-100 hover:bg-slate-200 font-extrabold text-base">-</button>
+                                                <input type="number" id="detail-srv-qty" min="1" value="1" data-unit-price="${pricing.isFixed ? pricing.finalPrice : 0}" oninput="changeDetailQty(0)" class="w-full text-center font-extrabold text-sm focus:outline-none">
+                                                <button type="button" onclick="changeDetailQty(1)" class="w-10 h-10 bg-slate-100 hover:bg-slate-200 font-extrabold text-base">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                                ${pricing.isFixed ? 'Size / Color / Delivery Note (Optional)' : 'Site / Requirement Details for Quote'}
+                                            </label>
+                                            <input type="text" id="detail-srv-note" placeholder="${pricing.isFixed ? 'e.g. Size, color, ya delivery instruction...' : 'e.g. Covered area, fault detail, ya visit time...'}" class="w-full h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
+                                    <button onclick="addServiceFromDetailView('${srv.id}', false)" class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-display font-extrabold text-sm flex items-center justify-center gap-2 transition shadow-md">
+                                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                        <span>${pricing.isFixed ? 'Add to Cart' : 'Add to Quote Cart'}</span>
+                                    </button>
+                                    <button onclick="addServiceFromDetailView('${srv.id}', true)" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-display font-extrabold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/25">
+                                        <i data-lucide="zap" class="w-4 h-4"></i>
+                                        <span>${pricing.isFixed ? 'Add & Checkout Now' : 'Request Quote Now'}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${relatedServices.length ? `
+                        <div class="space-y-3 pt-2">
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">More in ${cat ? cat.name : 'This Category'}</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                ${relatedServices.map(rel => {
+                                    const relPricing = getServicePricing(rel, cat);
+                                    return `
+                                        <div onclick="openServiceDetailView('${rel.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-amber-400 p-3 flex items-center gap-3 transition shadow-2xs">
+                                            <img src="${rel.image || getUnsplashPlaceholder(rel.title, '0f172a')}" class="w-16 h-14 rounded-xl object-cover shrink-0 bg-slate-900">
+                                            <div class="min-w-0 flex-1">
+                                                <p class="font-bold text-xs text-slate-900 truncate">${rel.title}</p>
+                                                <p class="text-[11px] font-extrabold mt-0.5 ${relPricing.isFixed ? 'text-emerald-700' : 'text-amber-700'}">
+                                                    ${relPricing.isFixed ? `Rs. ${relPricing.finalPrice.toLocaleString()}` : 'Quote After Visit'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        };
+
+        window.addServiceFromDetailView = function(serviceId, openDrawerAfter = false) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const qty = Math.max(1, parseInt(document.getElementById('detail-srv-qty')?.value || '1', 10));
+            const customNote = (document.getElementById('detail-srv-note')?.value || '').trim();
+            const pricing = getServicePricing(srv, cat);
+
+            window.appState.cart.push({
+                cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                serviceId: srv.id,
+                title: srv.title,
+                categoryName: cat ? cat.name : 'General',
+                priceType: srv.priceType,
+                originalPrice: pricing.isFixed ? pricing.originalPrice : 0,
+                price: pricing.isFixed ? pricing.finalPrice : 0,
+                discountPercent: pricing.discount.hasDiscount ? pricing.discount.percent : 0,
+                qty: qty,
+                itemNote: customNote
+            });
+
+            updateCartUI();
+            showToast(`"${srv.title}" cart mein add ho gaya!`, 'success');
+            if (openDrawerAfter) {
+                toggleCartDrawer();
+            }
+        };
+
+        window.openServiceDetailModal = function(serviceId) {
+            openServiceDetailView(serviceId);
         };
 
         window.openServiceDetailModal = function(serviceId) {
