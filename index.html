@@ -698,39 +698,36 @@
                 loadSavedAdminConfigLocal();
                 const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main');
                 const settingsSnap = await getDoc(settingsRef);
+                const cloudCfg = settingsSnap.exists() ? (settingsSnap.data() || {}) : {};
+
                 if (!settingsSnap.exists()) {
-                    await setDoc(settingsRef, window.appState.adminConfig);
+                    await setDoc(settingsRef, { ...window.appState.adminConfig, catalogSeeded: true }, { merge: true });
                 } else {
-                    const cloudCfg = settingsSnap.data();
                     if (Date.now() - lastSettingsSaveTime > 4000) {
                         window.appState.adminConfig = { ...window.appState.adminConfig, ...cloudCfg };
                         persistLocalState();
                     }
                 }
 
-                const existingCatIds = new Set(window.appState.categories.map(c => c.id));
-                const missingCats = DEFAULT_CATEGORIES.filter(c => !existingCatIds.has(c.id));
-                for (const cat of missingCats) {
-                    const catRef = doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id);
-                    const catSnap = await getDoc(catRef);
-                    if (!catSnap.exists()) await setDoc(catRef, cat);
-                }
+                // Seed default categories/services ONLY ONCE on a fresh database so deleted items NEVER come back
+                const alreadySeeded = Boolean(cloudCfg.catalogSeeded) || localStorage.getItem('onehub_catalog_seeded') === '1';
+                const hasExistingCatalog = window.appState.categories.length > 0 || window.appState.services.length > 0;
 
-                const existingSrvIds = new Set(window.appState.services.map(s => s.id));
-                const missingSrvs = DEFAULT_SERVICES.filter(s => !existingSrvIds.has(s.id));
-                for (const srv of missingSrvs) {
-                    const srvRef = doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id);
-                    const srvSnap = await getDoc(srvRef);
-                    if (!srvSnap.exists()) await setDoc(srvRef, srv);
+                if (!alreadySeeded && !hasExistingCatalog) {
+                    for (const cat of DEFAULT_CATEGORIES) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat, { merge: true });
+                    }
+                    for (const srv of DEFAULT_SERVICES) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id), srv, { merge: true });
+                    }
+                    for (const pay of DEFAULT_PAYMENTS) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'payments', pay.id), pay, { merge: true });
+                    }
+                    await setDoc(settingsRef, { catalogSeeded: true }, { merge: true });
+                } else if (!cloudCfg.catalogSeeded) {
+                    await setDoc(settingsRef, { catalogSeeded: true }, { merge: true });
                 }
-
-                const existingPayIds = new Set(window.appState.paymentMethods.map(p => p.id));
-                const missingPays = DEFAULT_PAYMENTS.filter(p => !existingPayIds.has(p.id));
-                for (const pay of missingPays) {
-                    const payRef = doc(db, 'artifacts', appId, 'public', 'data', 'payments', pay.id);
-                    const paySnap = await getDoc(payRef);
-                    if (!paySnap.exists()) await setDoc(payRef, pay);
-                }
+                localStorage.setItem('onehub_catalog_seeded', '1');
             } catch (err) {
                 console.error("Error seeding initial Firestore data:", err);
             }
@@ -798,6 +795,7 @@
 
         function loadFallbackMemoryState(shouldRender = true) {
             try {
+                const alreadySeededLocal = localStorage.getItem('onehub_catalog_seeded') === '1';
                 const savedCats = localStorage.getItem('onehub_categories');
                 const savedSrvs = localStorage.getItem('onehub_services');
                 const savedPays = localStorage.getItem('onehub_payments');
@@ -807,9 +805,12 @@
                 const savedVendors = localStorage.getItem('onehub_vendors');
                 const savedCfg = localStorage.getItem('onehub_config');
 
-                window.appState.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
-                window.appState.services = savedSrvs ? JSON.parse(savedSrvs) : [...DEFAULT_SERVICES];
-                window.appState.paymentMethods = savedPays ? JSON.parse(savedPays) : [...DEFAULT_PAYMENTS];
+                window.appState.categories = savedCats !== null ? JSON.parse(savedCats) : (alreadySeededLocal ? [] : [...DEFAULT_CATEGORIES]);
+                window.appState.services = savedSrvs !== null ? JSON.parse(savedSrvs) : (alreadySeededLocal ? [] : [...DEFAULT_SERVICES]);
+                window.appState.paymentMethods = savedPays !== null ? JSON.parse(savedPays) : [...DEFAULT_PAYMENTS];
+                if (!alreadySeededLocal) {
+                    localStorage.setItem('onehub_catalog_seeded', '1');
+                }
                 const parsedOrders = savedOrders ? JSON.parse(savedOrders) : [];
                 window.appState.orders = Array.isArray(parsedOrders) ? parsedOrders : [];
                 const parsedMsgs = savedMsgs ? JSON.parse(savedMsgs) : [];
@@ -874,12 +875,9 @@
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'categories'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                if (list.length) {
-                    window.appState.categories = list;
-                    persistLocalState();
-                } else if (!window.appState.categories.length) {
-                    window.appState.categories = [...DEFAULT_CATEGORIES];
-                }
+                window.appState.categories = list;
+                localStorage.setItem('onehub_catalog_seeded', '1');
+                persistLocalState();
                 if (!window.appState.isAdminLoggedIn) renderStorefront();
                 else if (window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
             }, (err) => console.error(err));
@@ -887,12 +885,9 @@
             onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'services'), (snap) => {
                 const list = [];
                 snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-                if (list.length) {
-                    window.appState.services = list;
-                    persistLocalState();
-                } else if (!window.appState.services.length) {
-                    window.appState.services = [...DEFAULT_SERVICES];
-                }
+                window.appState.services = list;
+                localStorage.setItem('onehub_catalog_seeded', '1');
+                persistLocalState();
                 if (!window.appState.isAdminLoggedIn) renderStorefront();
                 else if (window.appState.activeAdminTab === 'catalog') renderAdminDashboard();
                 else updateAdminKPIsOnly();
@@ -981,8 +976,9 @@
         }
 
         function renderStorefront() {
-            if (!window.appState.categories.length) window.appState.categories = [...DEFAULT_CATEGORIES];
-            if (!window.appState.services.length) window.appState.services = [...DEFAULT_SERVICES];
+            const alreadySeeded = localStorage.getItem('onehub_catalog_seeded') === '1';
+            if (!alreadySeeded && !window.appState.categories.length) window.appState.categories = [...DEFAULT_CATEGORIES];
+            if (!alreadySeeded && !window.appState.services.length) window.appState.services = [...DEFAULT_SERVICES];
             if (!window.appState.paymentMethods.length) window.appState.paymentMethods = [...DEFAULT_PAYMENTS];
 
             renderCategoryPills();
@@ -2390,14 +2386,16 @@
             if (window.appState.adminCatalogCategoryFilter === catId) {
                 window.appState.adminCatalogCategoryFilter = 'all';
             }
+            localStorage.setItem('onehub_catalog_seeded', '1');
+            window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
+            persistLocalState();
+            renderAdminDashboard();
+
             if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), { catalogSeeded: true }, { merge: true });
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId));
-            } else {
-                window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
-                persistLocalState();
-                renderAdminDashboard();
             }
-            showToast('Category delete ho gayi', 'info');
+            showToast('Category permanently delete ho gayi', 'info');
         };
 
         window.openServiceFormModal = function(serviceId = null, preselectedCatId = '') {
@@ -2552,14 +2550,16 @@
         };
 
         window.deleteService = async function(srvId) {
+            localStorage.setItem('onehub_catalog_seeded', '1');
+            window.appState.services = window.appState.services.filter(s => s.id !== srvId);
+            persistLocalState();
+            renderAdminDashboard();
+
             if (useCloudStorage && currentUser && db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), { catalogSeeded: true }, { merge: true });
                 await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId));
-            } else {
-                window.appState.services = window.appState.services.filter(s => s.id !== srvId);
-                persistLocalState();
-                renderAdminDashboard();
             }
-            showToast('Item delete kar diya gaya', 'info');
+            showToast('Item permanently delete kar diya gaya', 'info');
         };
 
         // =====================================================================
