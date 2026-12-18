@@ -368,6 +368,7 @@
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto no-scrollbar py-2">
                     <button onclick="switchAdminTab('orders')" data-tab="orders" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-amber-500 text-slate-950">Orders & Quotations</button>
                     <button onclick="switchAdminTab('clients')" data-tab="clients" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Clients & Reorders CRM</button>
+                    <button onclick="switchAdminTab('vendors')" data-tab="vendors" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Vendors Directory</button>
                     <button onclick="switchAdminTab('catalog')" data-tab="catalog" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Categories & Services</button>
                     <button onclick="switchAdminTab('payments')" data-tab="payments" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Payment Accounts</button>
                     <button onclick="switchAdminTab('messages')" data-tab="messages" class="admin-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap text-slate-300 hover:bg-slate-800">Customer Messages</button>
@@ -450,6 +451,7 @@
             categories: [],
             services: [],
             orders: [],
+            vendors: [],
             clientProfiles: {},
             paymentMethods: [],
             messages: [],
@@ -783,6 +785,7 @@
                 const savedOrders = localStorage.getItem('onehub_orders');
                 const savedMsgs = localStorage.getItem('onehub_messages');
                 const savedClients = localStorage.getItem('onehub_clients');
+                const savedVendors = localStorage.getItem('onehub_vendors');
                 const savedCfg = localStorage.getItem('onehub_config');
 
                 window.appState.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
@@ -793,6 +796,8 @@
                 const parsedMsgs = savedMsgs ? JSON.parse(savedMsgs) : [];
                 window.appState.messages = Array.isArray(parsedMsgs) ? parsedMsgs : [];
                 window.appState.clientProfiles = savedClients ? JSON.parse(savedClients) : {};
+                const parsedVendors = savedVendors ? JSON.parse(savedVendors) : [];
+                window.appState.vendors = Array.isArray(parsedVendors) ? parsedVendors : [];
                 if (savedCfg) window.appState.adminConfig = { ...window.appState.adminConfig, ...JSON.parse(savedCfg) };
             } catch (e) {
                 console.warn('Fallback state load error:', e);
@@ -814,6 +819,7 @@
                 localStorage.setItem('onehub_payments', JSON.stringify(window.appState.paymentMethods));
                 localStorage.setItem('onehub_messages', JSON.stringify(window.appState.messages));
                 localStorage.setItem('onehub_clients', JSON.stringify(window.appState.clientProfiles));
+                localStorage.setItem('onehub_vendors', JSON.stringify(window.appState.vendors));
                 localStorage.setItem('onehub_config', JSON.stringify(window.appState.adminConfig));
 
                 try {
@@ -937,6 +943,19 @@
                     persistLocalState();
                 }
                 if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'messages') {
+                    renderAdminDashboard();
+                }
+            }, (err) => console.error(err));
+
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'vendors'), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+                if (list.length) {
+                    window.appState.vendors = list;
+                    persistLocalState();
+                }
+                if (window.appState.isAdminLoggedIn && window.appState.activeAdminTab === 'vendors') {
                     renderAdminDashboard();
                 }
             }, (err) => console.error(err));
@@ -2292,66 +2311,449 @@
         };
 
         // =====================================================================
-        // SMART SPLIT CHECKOUT: SEPARATE PRODUCT ORDER & QUOTATION REQUEST
+        // VENDORS DIRECTORY TAB & SERVICE-BASED VENDOR COST LOOKUP
         // =====================================================================
-        window.submitCustomerOrder = async function() {
-            const name = document.getElementById('cust-name').value.trim();
-            const phone = document.getElementById('cust-phone').value.trim().replace(/\s+/g, '');
-            const address = document.getElementById('cust-address').value.trim();
-            const overallNote = document.getElementById('cust-note').value.trim();
-            const requestMode = document.getElementById('request-mode-select')?.value || 'Cash on Delivery (COD)';
-            const payMethodId = document.getElementById('payment-method-select').value;
-            const trxId = document.getElementById('payment-trx-id').value.trim();
+        function formatVendorWhatsAppUrl(rawPhone, vendorName = '', companyName = '') {
+            let digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+            if (digits.startsWith('03')) digits = '92' + digits.slice(1);
+            else if (digits.startsWith('3') && digits.length === 10) digits = '92' + digits;
+            const greeting = encodeURIComponent(`Assalam-o-Alaikum ${vendorName || companyName || 'Vendor'}, OneHub Karachi se rabta kar rahe hain.`);
+            return `https://wa.me/${digits}?text=${greeting}`;
+        }
 
-            if (!name || !phone || !address) {
-                showToast('Barah-e-karam apna Naam, Phone Number aur Address darj karein!', 'error');
+        function getVendorLinkedServiceTitles(vendor) {
+            const ids = Array.isArray(vendor.serviceIds) ? vendor.serviceIds : [];
+            return ids.map(sid => {
+                const srv = window.appState.services.find(s => s.id === sid);
+                return srv ? srv.title : '';
+            }).filter(Boolean);
+        }
+
+        window.filterVendorsList = function() {
+            const q = (document.getElementById('vendor-search-input')?.value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('vendor-cat-filter')?.value || 'all';
+            const srvFilter = document.getElementById('vendor-service-filter')?.value || 'all';
+
+            let visibleCount = 0;
+            document.querySelectorAll('.vendor-card-item').forEach(card => {
+                const text = (card.dataset.search || '').toLowerCase();
+                const cat = card.dataset.category || '';
+                const srvIds = (card.dataset.serviceIds || '').split(',').filter(Boolean);
+
+                const matchesQ = !q || text.includes(q);
+                const matchesCat = catFilter === 'all' || cat === catFilter;
+                const matchesSrv = srvFilter === 'all' || srvIds.includes(srvFilter);
+                const show = matchesQ && matchesCat && matchesSrv;
+
+                card.classList.toggle('hidden', !show);
+                if (show) visibleCount++;
+            });
+
+            const countBadge = document.getElementById('vendor-filtered-count');
+            if (countBadge) countBadge.textContent = `${visibleCount} Vendor${visibleCount === 1 ? '' : 's'} Found`;
+        };
+
+        window.openVendorDetailModal = function(vendorId) {
+            const v = window.appState.vendors.find(item => item.id === vendorId);
+            if (!v) return;
+            const waUrl = formatVendorWhatsAppUrl(v.phone, v.name, v.companyName);
+            const linkedTitles = getVendorLinkedServiceTitles(v);
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase">${v.category || 'General'}</span>
+                            <h3 class="font-display font-extrabold text-xl text-slate-900 mt-1">${v.name}</h3>
+                            ${v.companyName ? `<p class="text-xs font-semibold text-slate-500">${v.companyName}</p>` : ''}
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-slate-400">Contact & Location</p>
+                            <p class="font-mono font-extrabold text-sm text-slate-900">${v.phone}</p>
+                            <p class="text-slate-600">${v.location || 'Location not specified'}</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-emerald-700">Vendor Base Cost / Rate</p>
+                            <p class="font-display font-extrabold text-base text-emerald-900">${v.vendorRate ? v.vendorRate : 'Check Notes Below'}</p>
+                            <p class="text-[11px] text-emerald-700">Apni retail / quotation rate is cost ke mutabiq set karein</p>
+                        </div>
+                    </div>
+
+                    ${linkedTitles.length ? `
+                        <div class="space-y-1.5">
+                            <p class="text-xs font-bold text-slate-700">Linked Services / Products (${linkedTitles.length}):</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${linkedTitles.map(t => `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+                        <p class="text-xs font-extrabold text-amber-950">Vendor Rates, Products & Terms Notes:</p>
+                        <p class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${v.notes || v.productsSupplied || 'Koi note save nahi kiya gaya.'}</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                        <button onclick="closeModal(); openVendorFormModal('${v.id}')" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">
+                            Edit Vendor & Rates
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <a href="tel:${v.phone.replace(/[^0-9+]/g, '')}" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-xs">
+                                Call Now
+                            </a>
+                            <a href="${waUrl}" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1.5">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Open WhatsApp</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `);
+        };
+
+        function renderAdminVendorsTab(container) {
+            const vendors = Array.isArray(window.appState.vendors) ? window.appState.vendors : [];
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Vendors & Cost Rate Directory (${vendors.length})</h2>
+                            <p class="text-xs text-slate-500">Service select karein taake us service ke tamam vendors aur unke rates/notes samne aa jayein — phir apni fixed ya quotation rate set karein</p>
+                        </div>
+                        <button onclick="openVendorFormModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shadow-xs self-start sm:self-auto">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i> Add New Vendor
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">1. Select Service / Product</label>
+                            <select id="vendor-service-filter" onchange="filterVendorsList()" class="w-full px-3 py-2.5 rounded-xl border border-amber-400 bg-white text-xs font-extrabold text-slate-900 focus:outline-none">
+                                <option value="all">All Services & Products</option>
+                                ${window.appState.categories.map(cat => {
+                                    const catSrvs = window.appState.services.filter(s => s.categoryId === cat.id);
+                                    if (!catSrvs.length) return '';
+                                    return `<optgroup label="${cat.name}">
+                                        ${catSrvs.map(s => `<option value="${s.id}">${s.title} (${s.priceType === 'fixed' ? 'Rs.' + s.price : 'Quote'})</option>`).join('')}
+                                    </optgroup>`;
+                                }).join('')}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">2. Filter by Division</label>
+                            <select id="vendor-cat-filter" onchange="filterVendorsList()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-amber-500">
+                                <option value="all">All Categories</option>
+                                ${window.appState.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+                                <option value="General / Multi-Product">General / Multi-Product</option>
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">3. Search Vendor / Rate Note / Location</label>
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+                                <input type="text" id="vendor-search-input" oninput="filterVendorsList()" placeholder="Vendor name, phone, location ya rate note likhein..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="vendor-filtered-count" class="font-bold text-slate-600">${vendors.length} Vendor${vendors.length === 1 ? '' : 's'} Found</span>
+                        <span class="text-[11px] text-slate-400">Kisi bhi vendor card par click karke poori rate sheet aur notes dekhein</span>
+                    </div>
+
+                    ${!vendors.length ? `
+                        <div class="p-10 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2.5">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                                <i data-lucide="store" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-base text-slate-800">Abhi koi Vendor add nahi hai</h3>
+                            <p class="text-xs text-slate-500 max-w-md mx-auto">Apne suppliers aur service vendors ko services ke sath link karke unke cost rates aur notes save karein.</p>
+                            <button onclick="openVendorFormModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">
+                                + Pehla Vendor Add Karein
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${vendors.map(v => {
+                                const waUrl = formatVendorWhatsAppUrl(v.phone, v.name, v.companyName);
+                                const linkedIds = Array.isArray(v.serviceIds) ? v.serviceIds : [];
+                                const linkedTitles = getVendorLinkedServiceTitles(v);
+                                const searchBlob = `${v.name} ${v.companyName || ''} ${v.phone} ${v.location || ''} ${v.category || ''} ${v.vendorRate || ''} ${v.productsSupplied || ''} ${linkedTitles.join(' ')} ${v.notes || ''}`;
+                                return `
+                                    <div onclick="openVendorDetailModal('${v.id}')" data-search="${searchBlob.replace(/"/g, '&quot;')}" data-category="${(v.category || '').replace(/"/g, '&quot;')}" data-service-ids="${linkedIds.join(',')}" class="vendor-card-item cursor-pointer p-4 rounded-2xl border border-slate-200 bg-slate-50/80 hover:bg-amber-50/40 hover:border-amber-400 transition flex flex-col justify-between gap-3">
+                                        <div class="space-y-2">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div>
+                                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                                        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase">${v.category || 'General'}</span>
+                                                        ${v.vendorRate ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">Cost: ${v.vendorRate}</span>` : ''}
+                                                    </div>
+                                                    <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 mt-1">${v.name}</h4>
+                                                    ${v.companyName ? `<p class="text-xs font-semibold text-slate-600">${v.companyName}</p>` : ''}
+                                                </div>
+                                                <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                                                    <button onclick="openVendorFormModal('${v.id}')" class="p-1.5 rounded-lg text-slate-600 hover:bg-amber-200/70" title="Edit Vendor">
+                                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                                    </button>
+                                                    <button onclick="deleteVendor('${v.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-100" title="Delete Vendor">
+                                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            ${linkedTitles.length ? `
+                                                <div class="flex flex-wrap gap-1 pt-0.5">
+                                                    ${linkedTitles.slice(0, 3).map(t => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200/80 text-[10px] font-bold">${t}</span>`).join('')}
+                                                    ${linkedTitles.length > 3 ? `<span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-bold">+${linkedTitles.length - 3} more</span>` : ''}
+                                                </div>
+                                            ` : ''}
+
+                                            <div class="space-y-1 text-xs text-slate-700 pt-1 border-t border-slate-200/70">
+                                                <p class="flex items-center gap-1.5 font-mono font-bold text-slate-900">
+                                                    <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                                                    <span>${v.phone}</span>
+                                                </p>
+                                                ${v.location ? `
+                                                    <p class="flex items-start gap-1.5 text-slate-600">
+                                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5"></i>
+                                                        <span class="line-clamp-1">${v.location}</span>
+                                                    </p>
+                                                ` : ''}
+                                                ${v.notes ? `<p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 rounded-lg mt-1 line-clamp-2"><strong>Notes & Rates:</strong> ${v.notes}</p>` : ''}
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-2 pt-2 border-t border-slate-200" onclick="event.stopPropagation()">
+                                            <button onclick="openVendorDetailModal('${v.id}')" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs">
+                                                View Rates
+                                            </button>
+                                            <a href="${waUrl}" target="_blank" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition">
+                                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                                <span>WhatsApp</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        window.openVendorFormModal = function(vendorId = null) {
+            const v = vendorId ? window.appState.vendors.find(item => item.id === vendorId) : null;
+            const selectedIds = new Set(Array.isArray(v?.serviceIds) ? v.serviceIds : []);
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">${v ? 'Edit Vendor & Service Rates' : 'Add New Vendor'}</h3>
+                            <p class="text-xs text-slate-500">Vendor ko specific services ke sath link karein aur neeche uske rates & details note karein</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Vendor / Contact Person Name *</label>
+                                <input type="text" id="vnd-name" value="${v ? v.name : ''}" placeholder="e.g. Haji Tariq / Bilal Ahmed" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Shop / Company Name</label>
+                                <input type="text" id="vnd-company" value="${v ? (v.companyName || '') : ''}" placeholder="e.g. Al-Madina Electric Store" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Number *</label>
+                                <input type="tel" id="vnd-phone" value="${v ? v.phone : ''}" placeholder="03XX-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Primary Division</label>
+                                <select id="vnd-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                    ${window.appState.categories.map(c => `<option value="${c.name}" ${v && v.category === c.name ? 'selected' : ''}>${c.name}</option>`).join('')}
+                                    <option value="General / Multi-Product" ${v && v.category === 'General / Multi-Product' ? 'selected' : ''}>General / Multi-Product</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-emerald-800 mb-1">Vendor Base Cost / Rate</label>
+                                <input type="text" id="vnd-rate" value="${v ? (v.vendorRate || '') : ''}" placeholder="e.g. Rs. 1,200 / visit" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-bold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Link Services / Products (Select 1 or more — Filter mein show honge)</label>
+                            <div class="max-h-40 overflow-y-auto p-3 rounded-2xl border border-slate-300 bg-slate-50 space-y-2.5">
+                                ${window.appState.categories.map(cat => {
+                                    const catSrvs = window.appState.services.filter(s => s.categoryId === cat.id);
+                                    if (!catSrvs.length) return '';
+                                    return `
+                                        <div>
+                                            <p class="text-[10px] font-extrabold uppercase text-amber-700 mb-1">${cat.name}</p>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                ${catSrvs.map(s => `
+                                                    <label class="flex items-center gap-2 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer hover:border-amber-400">
+                                                        <input type="checkbox" value="${s.id}" class="vnd-service-checkbox accent-amber-500" ${selectedIds.has(s.id) ? 'checked' : ''}>
+                                                        <span class="truncate font-medium text-slate-800">${s.title}</span>
+                                                    </label>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Location / Market Address</label>
+                            <input type="text" id="vnd-location" value="${v ? (v.location || '') : ''}" placeholder="e.g. Shop #14, Regal Chowk Saddar, Karachi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Vendor Details, Products & Complete Rate Sheet Notes</label>
+                            <textarea id="vnd-notes" rows="3" placeholder="e.g. AC Master Service cost Rs. 1,000, Gas Refill Rs. 3,500, Spare parts wholesale rate, payment terms..." class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50/30 text-sm">${v ? (v.notes || v.productsSupplied || '') : ''}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveVendorForm('${v ? v.id : ''}')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+                            ${v ? 'Update Vendor' : 'Save Vendor'}
+                        </button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveVendorForm = async function(existingId = '') {
+            const name = document.getElementById('vnd-name').value.trim();
+            const companyName = document.getElementById('vnd-company').value.trim();
+            const phone = document.getElementById('vnd-phone').value.trim();
+            const category = document.getElementById('vnd-category').value;
+            const vendorRate = document.getElementById('vnd-rate').value.trim();
+            const location = document.getElementById('vnd-location').value.trim();
+            const notes = document.getElementById('vnd-notes').value.trim();
+            const serviceIds = Array.from(document.querySelectorAll('.vnd-service-checkbox:checked')).map(cb => cb.value);
+
+            if (!name || !phone) {
+                showToast('Vendor ka naam aur WhatsApp number likhna zaroori hai!', 'error');
                 return;
             }
-            if (!window.appState.cart.length) return;
+
+            const existingObj = existingId ? window.appState.vendors.find(v => v.id === existingId) : null;
+            const id = existingId || ('vnd-' + Date.now());
+            const payload = {
+                id,
+                name,
+                companyName,
+                phone,
+                category,
+                vendorRate,
+                serviceIds,
+                location,
+                productsSupplied: getVendorLinkedServiceTitles({ serviceIds }).join(', '),
+                notes,
+                createdAt: existingObj?.createdAt || new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            const idx = window.appState.vendors.findIndex(v => v.id === id);
+            if (idx !== -1) window.appState.vendors[idx] = payload;
+            else window.appState.vendors.unshift(payload);
+            persistLocalState();
+            renderAdminDashboard();
+
+            if (useCloudStorage && currentUser && db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vendors', id), payload, { merge: true });
+                } catch (e) {
+                    console.warn('Cloud vendor save warning:', e);
+                }
+            }
+
+            closeModal();
+            showToast(existingId ? 'Vendor details aur rates update ho gayi!' : 'Naya vendor directory mein save ho gaya!', 'success');
+        };
+
+        window.deleteVendor = async function(vendorId) {
+            window.appState.vendors = window.appState.vendors.filter(v => v.id !== vendorId);
+            persistLocalState();
+            renderAdminDashboard();
+
+            if (useCloudStorage && currentUser && db) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vendors', vendorId));
+                } catch (e) {
+                    console.warn('Cloud vendor delete warning:', e);
+                }
+            }
+            showToast('Vendor delete kar diya gaya', 'info');
+        };
+
+        window.submitCustomerOrder = async function() {
+            const cart = window.appState.cart;
+            if (!cart.length) {
+                showToast('Aapka cart khali hai!', 'error');
+                return;
+            }
+
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const overallNote = document.getElementById('cust-note').value.trim();
+
+            if (!name || !phone || !address) {
+                showToast('Apna naam, mobile number aur address darj karein!', 'error');
+                return;
+            }
+
+            const fixedItems = cart.filter(i => i.priceType === 'fixed');
+            const quoteItems = cart.filter(i => i.priceType !== 'fixed');
+            const hasFixed = fixedItems.length > 0;
+            const hasQuote = quoteItems.length > 0;
+            const isSplit = hasFixed && hasQuote;
+
+            const normalizedPhone = normalizePhoneNumber(phone);
+            const previousOrders = window.appState.orders.filter(o =>
+                normalizePhoneNumber(o.normalizedPhone || o.customerPhone) === normalizedPhone
+            );
+            const isRepeatCustomer = previousOrders.length > 0;
 
             const btn = document.getElementById('submit-order-btn');
             btn.disabled = true;
-            btn.innerHTML = `<span>Processing Booking...</span>`;
+            btn.innerHTML = `<span>Submitting...</span>`;
 
             try {
-                const normalizedPhone = normalizePhoneNumber(phone);
-                const previousOrders = window.appState.orders.filter(o =>
-                    normalizePhoneNumber(o.normalizedPhone || o.customerPhone) === normalizedPhone
-                );
-                const isRepeatCustomer = previousOrders.length > 0;
-
-                const fixedItems = window.appState.cart.filter(i => i.priceType === 'fixed').map(i => ({ ...i }));
-                const quoteItems = window.appState.cart.filter(i => i.priceType !== 'fixed').map(i => ({ ...i }));
-
-                const hasFixed = fixedItems.length > 0;
-                const hasQuote = quoteItems.length > 0;
-                const isSplit = hasFixed && hasQuote;
-
-                const baseCode = 'OH-' + Math.floor(100000 + Math.random() * 900000);
+                const baseCode = 'OH-' + Date.now().toString().slice(-6);
                 const createdRecords = [];
 
-                // 1) Create Product Order if Fixed-Rate Items exist
+                // 1) Create Fixed Product Bill if Fixed Items exist
                 if (hasFixed) {
-                    const payMethodObj = window.appState.paymentMethods.find(p => p.id === payMethodId);
-                    const subtotal = fixedItems.reduce((acc, i) => acc + (i.price * i.qty), 0);
-
-                    let paymentSummaryLabel = 'Cash on Delivery (COD)';
-                    const walletInfo = window.appState.walletVerification.verified
-                        ? ` | Wallet ${window.appState.walletVerification.walletPhone} Verified`
-                        : '';
-
-                    if (requestMode === 'Online Payment') {
-                        paymentSummaryLabel = payMethodObj ? `Online Payment (${payMethodObj.provider})${walletInfo}` : 'Online Payment';
-                    } else if (requestMode === 'Quotation Only') {
-                        paymentSummaryLabel = 'Quotation Requested';
-                    }
-
-                    const prodOrderNumber = isSplit ? `${baseCode}-P` : baseCode;
+                    const productOrderNumber = isSplit ? `${baseCode}-P` : baseCode;
                     const linkedQuoteRef = isSplit ? `${baseCode}-Q` : '';
+                    const mode = document.getElementById('request-mode-select')?.value || 'Cash on Delivery (COD)';
+                    const trxId = (document.getElementById('payment-trx-id')?.value || '').trim();
+                    const paySelId = document.getElementById('payment-method-select')?.value;
+                    const payObj = window.appState.paymentMethods.find(p => p.id === paySelId);
+
+                    const fixedSubtotal = fixedItems.reduce((sum, i) => sum + (Number(i.price || 0) * i.qty), 0);
+                    const paymentLabel = mode === 'Online Payment' && payObj
+                        ? `${payObj.provider} (${payObj.accountNumber})`
+                        : mode;
 
                     const productOrderPayload = {
-                        id: prodOrderNumber,
-                        orderNumber: prodOrderNumber,
+                        id: productOrderNumber,
+                        orderNumber: productOrderNumber,
                         orderKind: 'product',
                         linkedOrderNumber: linkedQuoteRef,
                         customerName: name,
@@ -2362,17 +2764,17 @@
                         isRepeatCustomer,
                         previousOrderCount: previousOrders.length,
                         items: fixedItems,
-                        subtotal,
+                        subtotal: fixedSubtotal,
                         discount: 0,
-                        finalTotal: subtotal,
+                        finalTotal: fixedSubtotal,
                         hasQuoteItems: false,
-                        requestMode: requestMode,
+                        requestMode: mode,
                         adminQuoteNote: '',
                         status: 'Pending',
-                        paymentMethod: paymentSummaryLabel,
-                        paymentAccountDetails: requestMode === 'Online Payment' && payMethodObj ? `${payMethodObj.provider} - ${payMethodObj.accountNumber}` : '',
-                        paymentTrxId: requestMode === 'Online Payment' ? trxId : '',
-                        paymentScreenshot: requestMode === 'Online Payment' ? (window.appState.pendingPaymentScreenshot || '') : '',
+                        paymentMethod: paymentLabel,
+                        paymentAccountDetails: mode === 'Online Payment' && payObj ? `${payObj.accountTitle} - ${payObj.accountNumber}` : '',
+                        paymentTrxId: mode === 'Online Payment' ? trxId : '',
+                        paymentScreenshot: mode === 'Online Payment' ? (window.appState.pendingPaymentScreenshot || '') : '',
                         createdAt: new Date().toISOString(),
                         updatedAt: new Date().toISOString()
                     };
@@ -2847,6 +3249,7 @@
 
             if (tab === 'orders') renderAdminOrdersTab(container);
             else if (tab === 'clients') renderAdminClientsTab(container);
+            else if (tab === 'vendors') renderAdminVendorsTab(container);
             else if (tab === 'catalog') renderAdminCatalogTab(container);
             else if (tab === 'payments') renderAdminPaymentsTab(container);
             else if (tab === 'messages') renderAdminMessagesTab(container);
