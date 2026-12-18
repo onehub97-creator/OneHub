@@ -48,6 +48,24 @@
             box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.55);
         }
 
+        /* Adaptive Smart Media Frame: Fits portrait, square & wide images cleanly without cutting heads/tops */
+        .smart-media-box {
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .smart-media-box img.smart-fit-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            position: relative;
+            z-index: 1;
+        }
+
         @media print {
             body * { visibility: hidden; }
             #printable-quotation, #printable-quotation * { visibility: visible; }
@@ -1253,12 +1271,12 @@
                 return `
                     <div onclick="openServiceDetailView('${srv.id}')" class="cursor-pointer bg-white/98 rounded-3xl border ${pricing.discount.hasDiscount ? 'border-amber-400/90 ring-1 ring-amber-400/30' : 'border-slate-200'} overflow-hidden shadow-sm hover:shadow-xl hover:border-amber-400 transition flex flex-col justify-between group">
                         <div>
-                            <div class="relative aspect-[3/2] w-full bg-slate-900 overflow-hidden">
-                                <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
+                            <div class="smart-media-box aspect-[4/3] w-full">
+                                <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="smart-fit-img group-hover:scale-103 transition duration-300">
+                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
                                     ${cat ? cat.name : 'Division'}
                                 </span>
-                                ${discRibbon}
+                                ${discRibbon ? discRibbon.replace('absolute top-3 right-3', 'absolute top-3 right-3 z-10') : ''}
                             </div>
                             <div class="p-4 space-y-1.5">
                                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 group-hover:text-amber-600 transition leading-snug">${srv.title}</h3>
@@ -1354,10 +1372,10 @@
                         <div class="grid grid-cols-1 lg:grid-cols-12">
                             <!-- Left Image Showcase -->
                             <div class="lg:col-span-6 bg-slate-950 relative flex items-center justify-center p-4 sm:p-6">
-                                <div class="w-full aspect-[3/2] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative">
-                                    <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
+                                <div class="smart-media-box w-full aspect-[4/3] max-h-[380px] rounded-2xl border border-slate-800 shadow-2xl">
+                                    <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="smart-fit-img">
                                     ${pricing.discount.hasDiscount ? `
-                                        <span class="absolute top-3 right-3 px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-extrabold uppercase shadow-lg">
+                                        <span class="absolute top-3 right-3 z-10 px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-extrabold uppercase shadow-lg">
                                             ${pricing.discount.percent}% OFF${pricing.discount.label ? ` • ${pricing.discount.label}` : ''}
                                         </span>
                                     ` : ''}
@@ -1453,7 +1471,9 @@
                                     const relPricing = getServicePricing(rel, cat);
                                     return `
                                         <div onclick="openServiceDetailView('${rel.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-amber-400 p-3 flex items-center gap-3 transition shadow-2xs">
-                                            <img src="${rel.image || getUnsplashPlaceholder(rel.title, '0f172a')}" class="w-16 h-14 rounded-xl object-cover shrink-0 bg-slate-900">
+                                            <div class="smart-media-box w-16 h-14 rounded-xl shrink-0">
+                                                <img src="${rel.image || getUnsplashPlaceholder(rel.title, '0f172a')}" class="smart-fit-img">
+                                            </div>
                                             <div class="min-w-0 flex-1">
                                                 <p class="font-bold text-xs text-slate-900 truncate">${rel.title}</p>
                                                 <p class="text-[11px] font-extrabold mt-0.5 ${relPricing.isFixed ? 'text-emerald-700' : 'text-amber-700'}">
@@ -1533,8 +1553,8 @@
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
                     </div>
 
-                    <div class="w-full aspect-[3/2] max-h-56 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
-                        <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="w-full h-full object-cover">
+                    <div class="smart-media-box w-full aspect-[4/3] max-h-72 rounded-2xl border border-slate-200">
+                        <img src="${srv.image || getUnsplashPlaceholder(srv.title, '0f172a')}" alt="${srv.title}" onerror="this.onerror=null;this.src='${getUnsplashPlaceholder(srv.title, '0f172a')}'" class="smart-fit-img">
                     </div>
 
                     <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
@@ -2261,7 +2281,9 @@
                                 return `
                                     <div class="p-4 rounded-2xl border ${pricing.discount.hasDiscount ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200 bg-slate-50/70'} flex flex-col justify-between gap-3">
                                         <div class="flex items-start gap-3">
-                                            <img src="${srv.image}" class="w-24 h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-900">
+                                            <div class="smart-media-box w-24 h-18 aspect-[4/3] rounded-xl border border-slate-200 shrink-0">
+                                                <img src="${srv.image}" class="smart-fit-img">
+                                            </div>
                                             <div class="min-w-0 flex-1">
                                                 <div class="flex items-center justify-between gap-1">
                                                     <span class="text-[10px] font-bold uppercase text-amber-600 truncate">${cat ? cat.name : 'Category'}</span>
@@ -2437,10 +2459,10 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold mb-1">Upload Picture (Camera / AI / HD — Auto 3:2 Center-Crop Fit)</label>
+                            <label class="block text-xs font-bold mb-1">Upload Picture (Any Size — Auto-Fit Frame for Mobile, Laptop & Cart)</label>
                             <input type="file" accept="image/*" onchange="handleServiceImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white">
-                            <div class="mt-2 w-full aspect-[3/2] max-h-48 overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
-                                <img id="srv-form-img-preview" src="${window.tempServiceImage}" class="w-full h-full object-cover">
+                            <div class="smart-media-box mt-2 w-full aspect-[4/3] max-h-56 rounded-2xl border border-slate-200">
+                                <img id="srv-form-img-preview" src="${window.tempServiceImage}" class="smart-fit-img">
                             </div>
                         </div>
                     </div>
@@ -2462,37 +2484,26 @@
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const targetW = 600;
-                    const targetH = 400;
-                    const targetRatio = targetW / targetH;
-                    const srcRatio = img.width / img.height;
-
-                    let cropW = img.width;
-                    let cropH = img.height;
-                    let cropX = 0;
-                    let cropY = 0;
-
-                    if (srcRatio > targetRatio) {
-                        cropW = img.height * targetRatio;
-                        cropX = (img.width - cropW) / 2;
-                    } else if (srcRatio < targetRatio) {
-                        cropH = img.width / targetRatio;
-                        cropY = (img.height - cropH) * 0.35;
-                    }
+                    // Preserve full original aspect ratio without cropping heads/edges, scaling cleanly within 800x600 max bounds
+                    const maxW = 800;
+                    const maxH = 600;
+                    const scale = Math.min(1, maxW / img.width, maxH / img.height);
+                    const outW = Math.round(img.width * scale);
+                    const outH = Math.round(img.height * scale);
 
                     const canvas = document.createElement('canvas');
-                    canvas.width = targetW;
-                    canvas.height = targetH;
+                    canvas.width = outW;
+                    canvas.height = outH;
                     const ctx = canvas.getContext('2d');
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
-                    ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, targetW, targetH);
+                    ctx.drawImage(img, 0, 0, outW, outH);
 
-                    const compressed = canvas.toDataURL('image/jpeg', 0.82);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.85);
                     window.tempServiceImage = compressed;
                     const prevEl = document.getElementById('srv-form-img-preview');
                     if (prevEl) prevEl.src = compressed;
-                    showToast('Picture auto-crop & uniform 3:2 size mein fit ho gayi!', 'success');
+                    showToast('Picture full size preserve karke auto-fit frame mein set ho gayi!', 'success');
                 };
                 img.src = e.target.result;
             };
