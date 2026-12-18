@@ -3118,25 +3118,28 @@
             const primary = records[0];
             const isSplit = records.length > 1;
 
-            let waBlocks = records.map(rec => {
+            const waBlocks = records.map(rec => {
                 const isQuote = rec.orderKind === 'quotation' || rec.hasQuoteItems;
                 const itemsText = rec.items.map((i, idx) =>
-                    `${idx + 1}. ${i.title} (${i.categoryName}) x${i.qty} - ${i.priceType === 'fixed' ? 'Rs.' + (i.price * i.qty) : 'Quotation Needed'}${i.itemNote ? ` [${i.itemNote}]` : ''}`
-                ).join('%0A');
-                return `*${isQuote ? 'SERVICE QUOTATION REF' : 'PRODUCT ORDER REF'}:* ${rec.orderNumber}%0A` +
-                    `${itemsText}%0A` +
-                    `${isQuote ? '*Payment:* Rate After Visit/Details' : `*Product Total:* Rs. ${rec.finalTotal} (${rec.requestMode})`}`;
-            }).join('%0A%0A--------------------%0A%0A');
+                    `${idx + 1}. *${i.title}* (${i.categoryName})\n   Qty: ${i.qty} | Rate: ${i.priceType === 'fixed' ? 'Rs. ' + (i.price * i.qty).toLocaleString() : 'Quote After Visit'}${i.itemNote ? `\n   Detail: ${i.itemNote}` : ''}`
+                ).join('\n');
+                return `*${isQuote ? 'SERVICE QUOTATION REF' : 'PRODUCT ORDER REF'}:* ${rec.orderNumber}\n` +
+                    `${itemsText}\n` +
+                    `${isQuote ? '*Payment:* Rate After Visit / Details' : `*Product Total:* Rs. ${Number(rec.finalTotal).toLocaleString()} (${rec.requestMode})`}`;
+            }).join('\n\n------------------------\n\n');
 
-            const waMessage = `*ONEHUB OFFICIAL RECEIPT${isSplit ? ' (SPLIT ORDER + QUOTE)' : ''}*%0A` +
-                `*Name:* ${primary.customerName}%0A` +
-                `*Phone:* ${primary.customerPhone}%0A` +
-                `*Address:* ${primary.customerAddress}%0A%0A` +
-                `${waBlocks}%0A%0A` +
-                `${primary.overallNote ? `*Note:* ${primary.overallNote}%0A` : ''}` +
-                `Barah-e-karam confirm karein.`;
+            const rawWaMessage =
+                `Assalam-o-Alaikum *OneHub*,\n\n` +
+                `*OFFICIAL ${isSplit ? 'SPLIT ORDER & QUOTATION' : 'BOOKING RECEIPT'}*\n` +
+                `------------------------\n` +
+                `*Client Name:* ${primary.customerName}\n` +
+                `*Mobile:* ${primary.customerPhone}\n` +
+                `*Address:* ${primary.customerAddress}\n\n` +
+                `${waBlocks}\n\n` +
+                `${primary.overallNote ? `*Overall Note:* ${primary.overallNote}\n` : ''}` +
+                `Barah-e-karam confirm karein. Shukriya!`;
 
-            const waUrl = `https://wa.me/${adminWa}?text=${waMessage}`;
+            const waUrl = `https://wa.me/${adminWa}?text=${encodeURIComponent(rawWaMessage)}`;
 
             openModal(`
                 <div class="p-6 space-y-5">
@@ -3928,27 +3931,43 @@
         };
 
         window.shareQuotationOnWhatsApp = function(orderId) {
+            if (typeof window.recalcQuotationPreview === 'function' && document.getElementById('q-subtotal')) {
+                window.recalcQuotationPreview();
+            }
             const ord = window.currentEditingOrder || window.appState.orders.find(o => o.id === orderId || o.orderNumber === orderId);
             if (!ord) return;
             let cleanPhone = (ord.customerPhone || '').replace(/[^0-9]/g, '');
             if (cleanPhone.startsWith('03')) cleanPhone = '92' + cleanPhone.slice(1);
+            else if (cleanPhone.startsWith('3') && cleanPhone.length === 10) cleanPhone = '92' + cleanPhone;
 
             const isQuoteKind = isOrderQuotationKind(ord);
-            const itemsList = ord.items.map((i, idx) =>
-                `${idx + 1}. ${i.title} x${i.qty} = Rs. ${(i.price * i.qty).toLocaleString()}`
-            ).join('%0A');
+            const itemsList = ord.items.map((i, idx) => {
+                const unitPrice = Number(i.price || 0);
+                const lineTotal = unitPrice * Number(i.qty || 1);
+                return `${idx + 1}. *${i.title}* (${i.categoryName || 'Service'})\n` +
+                    `   Qty: ${i.qty} x Rs. ${unitPrice.toLocaleString()} = *Rs. ${lineTotal.toLocaleString()}*` +
+                    `${i.itemNote ? `\n   Requirement: ${i.itemNote}` : ''}`;
+            }).join('\n');
 
-            const msg = `*ONEHUB ${isQuoteKind ? 'OFFICIAL SERVICE QUOTATION' : 'PRODUCT BILL / INVOICE'}*%0A` +
-                `*Ref:* ${ord.orderNumber}%0A` +
-                `*Client:* ${ord.customerName}%0A%0A` +
-                `*Items & Rates:*%0A${itemsList}%0A%0A` +
-                `*Subtotal:* Rs. ${Number(ord.subtotal).toLocaleString()}%0A` +
-                `${ord.discount > 0 ? `*Discount:* -Rs. ${Number(ord.discount).toLocaleString()}%0A` : ''}` +
-                `*Grand Total:* Rs. ${Number(ord.finalTotal).toLocaleString()}%0A` +
-                `${ord.adminQuoteNote ? `*Note:* ${ord.adminQuoteNote}%0A` : ''}%0A` +
-                `Shukriya!`;
+            const rawMsg =
+                `Assalam-o-Alaikum *${ord.customerName}*,\n\n` +
+                `*ONEHUB ${isQuoteKind ? 'OFFICIAL SERVICE QUOTATION' : 'OFFICIAL PRODUCT INVOICE'}*\n` +
+                `------------------------\n` +
+                `*Reference #:* ${ord.orderNumber}\n` +
+                `*Date:* ${new Date(ord.createdAt).toLocaleDateString()}\n` +
+                `*Client:* ${ord.customerName} (${ord.customerPhone})\n` +
+                `*Location:* ${ord.customerAddress}\n\n` +
+                `*Items & Rates Breakdown:*\n` +
+                `${itemsList}\n\n` +
+                `------------------------\n` +
+                `*Subtotal:* Rs. ${Number(ord.subtotal || 0).toLocaleString()}\n` +
+                `${Number(ord.discount || 0) > 0 ? `*Special Discount:* - Rs. ${Number(ord.discount).toLocaleString()}\n` : ''}` +
+                `*Grand Total:* *Rs. ${Number(ord.finalTotal || 0).toLocaleString()}*\n` +
+                `${ord.adminQuoteNote ? `\n*Terms / Note:* ${ord.adminQuoteNote}\n` : ''}` +
+                `\nConfirmation ke liye reply karein.\n` +
+                `*OneHub Karachi* (+${window.appState.adminConfig.whatsappNumber || '923222384288'})`;
 
-            window.open(`https://wa.me/${cleanPhone}?text=${msg}`, '_blank');
+            window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(rawMsg)}`, '_blank');
         };
 
         function renderAdminClientsTab(container) {
