@@ -81,7 +81,7 @@
                 </div>
                 <div>
                     <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">One<span class="text-amber-400">Hub</span></span>
-                    <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block">Karachi Business, Facility &amp; Lifestyle</p>
+                    <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block">Complete Business, Facility &amp; Lifestyle Solutions</p>
                 </div>
             </button>
 
@@ -98,9 +98,9 @@
                     <span id="header-cart-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950 text-amber-400 text-[10px] font-extrabold">0</span>
                 </button>
 
-                <button id="admin-toggle-btn" onclick="handleAdminNavClick()" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                <button id="admin-toggle-btn" onclick="handleAdminNavClick()" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span id="admin-toggle-label">Admin Panel</span>
+                    <span id="admin-toggle-label">Admin</span>
                 </button>
             </div>
         </div>
@@ -115,10 +115,10 @@
                 <div class="max-w-3xl space-y-3">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        <span>One-Stop Solutions • Instant Fixed Orders &amp; Custom Quotations</span>
+                        <span>One-Stop Business &amp; Lifestyle Hub • Fixed Orders &amp; Custom Quotations</span>
                     </div>
                     <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
-                        Everything Your Business &amp; Lifestyle Needs, <span class="text-amber-400">Under OneHub.</span>
+                        Complete Business, Facility &amp; Lifestyle Solutions, <span class="text-amber-400">Under OneHub.</span>
                     </h1>
                     <p class="text-xs sm:text-base text-slate-300 max-w-2xl">
                         Category select karein, service ya product ki details dekhein, aur fixed price items ya custom quotation ek hi cart se order karein.
@@ -129,7 +129,7 @@
                 <div class="mt-6 max-w-xl">
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="Search services, shirts, hoodies, shoes, rent a car..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-400">
+                        <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="Search services, products, categories..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-400">
                     </div>
                 </div>
             </div>
@@ -149,7 +149,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
                     <h2 id="active-category-title" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">All Business Services &amp; Products</h2>
-                    <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500">Select any item to view full details, sizes, or add to cart</p>
+                    <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500">Select any service or product to view full details, add custom notes, or add to cart</p>
                 </div>
                 <span id="service-count-badge" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">0 Available</span>
             </div>
@@ -248,7 +248,7 @@
     <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-8 text-center text-xs">
         <div class="max-w-7xl mx-auto px-4 space-y-2">
             <p class="font-display font-bold text-white text-sm">One<span class="text-amber-400">Hub</span> Karachi</p>
-            <p>Men's Wear • Women Footwear • Goat &amp; Sheep • Rent a Car &amp; Complete Solutions</p>
+            <p>Complete Business, Facility &amp; Lifestyle Solutions</p>
             <p class="text-slate-500 pt-1">Direct Support: +92 322 2384288</p>
         </div>
     </footer>
@@ -256,86 +256,50 @@
     <script>
         // ==================== STORAGE KEYS & INITIAL DATA ====================
         const STORAGE_KEY = 'onehub_vip_state_v3';
+        const LEGACY_KEYS = ['onehub_vip_state_v2', 'onehub_vip_state_v1', 'onehub_state'];
         const SEEDED_FLAG_KEY = 'onehub_initial_seeded_v3';
         const DELETED_IDS_KEY = 'onehub_deleted_ids_v3';
         const ADMIN_PASS = 'onehub786';
         const ONEHUB_WHATSAPP = '923222384288';
 
         const DEFAULT_CATEGORIES = [
-            { id: 'cat-mens-wear', name: "Men's Wear", icon: 'shirt', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Shirts, Hoodies, Trousers, Pants & Caps (Custom Sizes S, M, L, XL)' }
+            { id: 'cat-facility', name: 'Facility Management', icon: 'building-2', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Office Boy, Janitorial Staff, Electrician, Plumber & Security Services' },
+            { id: 'cat-corporate', name: 'Corporate & IT Supplies', icon: 'briefcase', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Stationery, Printing, Networking & Office Equipment' },
+            { id: 'cat-lifestyle', name: 'Lifestyle & Rentals', icon: 'car', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Rent a Car, Footwear, Apparel & Custom Requests' }
         ];
 
         const DEFAULT_SERVICES = [
             {
-                id: 'srv-mw-shirt-1',
-                categoryId: 'cat-mens-wear',
-                section: 'Shirts Section',
-                title: 'Premium Cotton Casual Shirt',
+                id: 'srv-sofa-clean',
+                categoryId: 'cat-facility',
+                section: '',
+                title: 'Sofa & Carpet Deep Cleaning',
                 priceType: 'fixed',
-                price: 2200,
-                discount: 0,
-                sizes: ['S', 'M', 'L', 'XL'],
-                note: '100% breathable cotton tailored casual & semi-formal shirt. Select your size or write custom size in note.',
+                price: 350,
+                discount: 10,
+                note: 'Per seat deep stain removal & sanitization by trained staff.',
                 image: ''
             },
             {
-                id: 'srv-mw-shirt-2',
-                categoryId: 'cat-mens-wear',
-                section: 'Shirts Section',
-                title: 'Classic Polo T-Shirt',
-                priceType: 'fixed',
-                price: 1650,
+                id: 'srv-electrician',
+                categoryId: 'cat-facility',
+                section: '',
+                title: 'Expert Electrician & Plumber Visit',
+                priceType: 'quote',
+                price: 0,
                 discount: 0,
-                sizes: ['S', 'M', 'L', 'XL'],
-                note: 'Soft pique cotton polo shirt with ribbed collar for everyday comfort.',
+                note: 'Wiring, fixture installation, pipe repair & leak detection.',
                 image: ''
             },
             {
-                id: 'srv-mw-hoodie-1',
-                categoryId: 'cat-mens-wear',
-                section: 'Hoodies Section',
-                title: 'Heavyweight Fleece Pullover Hoodie',
-                priceType: 'fixed',
-                price: 3200,
+                id: 'srv-office-boy',
+                categoryId: 'cat-facility',
+                section: '',
+                title: 'Monthly Office Boy & Janitorial Staff',
+                priceType: 'quote',
+                price: 0,
                 discount: 0,
-                sizes: ['S', 'M', 'L', 'XL'],
-                note: 'Warm brushed fleece winter hoodie with kangaroo pocket & adjustable drawstring.',
-                image: ''
-            },
-            {
-                id: 'srv-mw-trouser-1',
-                categoryId: 'cat-mens-wear',
-                section: 'Trousers Section',
-                title: 'Active Stretch Fleece Trouser',
-                priceType: 'fixed',
-                price: 1950,
-                discount: 0,
-                sizes: ['S', 'M', 'L', 'XL'],
-                note: 'Comfortable gym & casual wear trouser with zippered side pockets.',
-                image: ''
-            },
-            {
-                id: 'srv-mw-pant-1',
-                categoryId: 'cat-mens-wear',
-                section: 'Pants Section',
-                title: 'Slim Fit Cotton Chino Pant',
-                priceType: 'fixed',
-                price: 2600,
-                discount: 0,
-                sizes: ['S', 'M', 'L', 'XL'],
-                note: 'Smart casual & office wear stretch chino pant in modern slim fit.',
-                image: ''
-            },
-            {
-                id: 'srv-mw-cap-1',
-                categoryId: 'cat-mens-wear',
-                section: 'Caps & Accessories',
-                title: 'Classic Embroidered Baseball Cap',
-                priceType: 'fixed',
-                price: 950,
-                discount: 0,
-                sizes: [],
-                note: 'Adjustable strap cotton twill cap. Mention color or custom fit note below.',
+                note: 'Verified, uniformed staff for offices, clinics & commercial spaces.',
                 image: ''
             }
         ];
@@ -350,11 +314,10 @@
             isAdminAuthenticated: false,
             activeAdminTab: 'orders',
             vendorServiceFilter: 'all',
-            selectedVendorDetailId: null,
-            selectedModalSize: 'M'
+            selectedVendorDetailId: null
         };
 
-        // ==================== STATE PERSISTENCE & ONE-TIME SEEDING ====================
+        // ==================== STATE PERSISTENCE & SAFE RECOVERY ====================
         function getDeletedIds() {
             try {
                 return JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '[]');
@@ -387,8 +350,18 @@
         }
 
         function loadAppState() {
+            let loaded = false;
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                let raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    for (const k of LEGACY_KEYS) {
+                        const legacyRaw = localStorage.getItem(k);
+                        if (legacyRaw) {
+                            raw = legacyRaw;
+                            break;
+                        }
+                    }
+                }
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     window.appState.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
@@ -396,6 +369,7 @@
                     window.appState.orders = Array.isArray(parsed.orders) ? parsed.orders : [];
                     window.appState.vendors = Array.isArray(parsed.vendors) ? parsed.vendors : [];
                     window.appState.cart = Array.isArray(parsed.cart) ? parsed.cart : [];
+                    loaded = true;
                 }
             } catch (e) {
                 console.error('Error loading state:', e);
@@ -404,26 +378,10 @@
             const alreadySeeded = localStorage.getItem(SEEDED_FLAG_KEY);
             const deletedIds = getDeletedIds();
 
-            if (!alreadySeeded && window.appState.categories.length === 0 && window.appState.services.length === 0) {
+            if (!alreadySeeded && (!loaded || (window.appState.categories.length === 0 && window.appState.services.length === 0))) {
                 window.appState.categories = DEFAULT_CATEGORIES.filter(c => !deletedIds.includes(c.id));
                 window.appState.services = DEFAULT_SERVICES.filter(s => !deletedIds.includes(s.id));
                 localStorage.setItem(SEEDED_FLAG_KEY, '1');
-                saveAppState();
-            }
-
-            // One-time safe injection of Men's Wear (6 items) without touching existing/deleted data
-            const MENS_PACK_KEY = 'onehub_menswear_6items_cleanup_v1';
-            if (!localStorage.getItem(MENS_PACK_KEY)) {
-                const mensCatId = 'cat-mens-wear';
-                if (!deletedIds.includes(mensCatId) && !window.appState.categories.some(c => c.id === mensCatId)) {
-                    window.appState.categories.push(DEFAULT_CATEGORIES[0]);
-                }
-                DEFAULT_SERVICES.forEach(item => {
-                    if (!deletedIds.includes(item.id) && !window.appState.services.some(s => s.id === item.id)) {
-                        window.appState.services.push(item);
-                    }
-                });
-                localStorage.setItem(MENS_PACK_KEY, '1');
                 saveAppState();
             }
         }
@@ -510,7 +468,7 @@
                     badge: 'bg-sky-100 text-sky-900 border border-sky-300',
                     box: 'bg-sky-50 border-sky-300 text-sky-950',
                     title: 'Order / Service In Progress',
-                    msg: 'Aapka order is waqt process mein hai aur hamari team is par kaam kar rahi hai.'
+                    msg: 'Aapka order abhi process mein hai aur hamari team is par kaam kar rahi hai.'
                 };
             }
             if (st === 'Completed') {
@@ -691,7 +649,7 @@
                             <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
                         </div>
                         <p class="font-display font-extrabold text-xs sm:text-sm text-white truncate">${cat.name}</p>
-                        <p class="text-[11px] text-amber-300/90 mt-0.5 font-semibold">${count} Items</p>
+                        <p class="text-[11px] text-amber-300/90 mt-0.5 font-semibold">${count} Services / Items</p>
                     </button>
                 `;
             }).join('');
@@ -716,13 +674,11 @@
             }
             if (subEl) {
                 subEl.textContent = selectedCatObj
-                    ? (selectedCatObj.desc || 'Select any item below to view full details or add to cart')
-                    : 'Select any item below to view full details, available sizes, or add to cart';
+                    ? (selectedCatObj.desc || 'Select any service or product below to view full details or add to cart')
+                    : 'Select any service or product below to view full details, add custom notes, or add to cart';
             }
 
             const filtered = window.appState.services.filter(srv => {
-                const catExists = window.appState.categories.some(c => c.id === srv.categoryId);
-                if (!catExists) return false;
                 const matchesCat = activeCat === 'all' || srv.categoryId === activeCat;
                 const catName = (window.appState.categories.find(c => c.id === srv.categoryId)?.name || '').toLowerCase();
                 const matchesSearch = !searchQuery ||
@@ -750,7 +706,6 @@
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
                 const effPrice = getEffectiveUnitPrice(srv);
                 const disc = getEffectiveDiscount(srv);
-                const sizes = Array.isArray(srv.sizes) ? srv.sizes : [];
 
                 const priceLabel = srv.priceType === 'fixed'
                     ? `Rs. ${effPrice.toLocaleString()}`
@@ -771,11 +726,6 @@
                                 ${srv.section ? `<p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">${srv.section}</p>` : ''}
                                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-amber-700 transition">${srv.title}</h3>
                                 <p class="text-xs text-slate-500 line-clamp-2">${srv.note || 'View complete details & add to cart'}</p>
-                                ${sizes.length ? `
-                                    <div class="flex flex-wrap gap-1 pt-1">
-                                        ${sizes.map(sz => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700">${sz}</span>`).join('')}
-                                    </div>
-                                ` : ''}
                             </div>
                         </div>
 
@@ -799,8 +749,6 @@
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
             const effPrice = getEffectiveUnitPrice(srv);
             const disc = getEffectiveDiscount(srv);
-            const sizesList = Array.isArray(srv.sizes) ? srv.sizes : [];
-            window.appState.selectedModalSize = sizesList.length ? sizesList[0] : '';
 
             const detailEl = document.getElementById('service-detail-screen');
             const catalogEl = document.getElementById('services-catalog-section');
@@ -848,27 +796,14 @@
                                 <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${srv.note || 'Professional service & quality assured by OneHub.'}</p>
                             </div>
 
-                            ${sizesList.length ? `
-                                <div class="space-y-2 pt-1">
-                                    <label class="block text-xs font-extrabold text-slate-700 uppercase">Select Available Size:</label>
-                                    <div class="flex flex-wrap gap-2" id="detail-size-buttons">
-                                        ${sizesList.map(sz => `
-                                            <button type="button" onclick="selectDetailSize('${sz}')" data-size-val="${sz}" class="detail-sz-btn px-4 py-2 rounded-xl border text-xs font-extrabold transition ${window.appState.selectedModalSize === sz ? 'bg-slate-950 text-amber-400 border-slate-950' : 'bg-white text-slate-800 border-slate-300 hover:border-amber-500'}">
-                                                ${sz}
-                                            </button>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                            ` : ''}
-
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Quantity / Units</label>
                                     <input type="number" id="detail-srv-qty" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold">
                                 </div>
                                 <div class="sm:col-span-2">
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">${sizesList.length ? 'Custom Note / Color / Instruction (Optional)' : 'Enter Your Size / Color / Custom Note'}</label>
-                                    <input type="text" id="detail-srv-note" placeholder="${sizesList.length ? 'e.g. Color preference, timing, location note...' : 'e.g. Size (32 / Medium), color, ya delivery instruction...'}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Custom Note / Size / Specification (Optional)</label>
+                                    <input type="text" id="detail-srv-note" placeholder="e.g. Size, color, timing, location instruction..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                                 </div>
                             </div>
                         </div>
@@ -888,16 +823,6 @@
             if (window.lucide) lucide.createIcons();
         };
 
-        window.selectDetailSize = function(sz) {
-            window.appState.selectedModalSize = sz;
-            document.querySelectorAll('.detail-sz-btn').forEach(btn => {
-                const isSel = btn.getAttribute('data-size-val') === sz;
-                btn.className = isSel
-                    ? 'detail-sz-btn px-4 py-2 rounded-xl border text-xs font-extrabold transition bg-slate-950 text-amber-400 border-slate-950'
-                    : 'detail-sz-btn px-4 py-2 rounded-xl border text-xs font-extrabold transition bg-white text-slate-800 border-slate-300 hover:border-amber-500';
-            });
-        };
-
         window.closeServiceDetailScreen = function() {
             document.getElementById('service-detail-screen')?.classList.add('hidden');
             document.getElementById('services-catalog-section')?.classList.remove('hidden');
@@ -912,10 +837,6 @@
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
             const qty = Math.max(1, parseInt(document.getElementById('detail-srv-qty')?.value || '1', 10));
             const customNote = (document.getElementById('detail-srv-note')?.value || '').trim();
-            const chosenSize = (Array.isArray(srv.sizes) && srv.sizes.length && window.appState.selectedModalSize)
-                ? `Size: ${window.appState.selectedModalSize}`
-                : '';
-            const combinedNote = [chosenSize, customNote].filter(Boolean).join(' • ');
             const unitPrice = getEffectiveUnitPrice(srv);
 
             window.appState.cart.push({
@@ -926,7 +847,7 @@
                 priceType: srv.priceType,
                 price: unitPrice,
                 qty: qty,
-                itemNote: combinedNote
+                itemNote: customNote
             });
 
             saveAppState();
@@ -1433,7 +1354,6 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     ${window.appState.services.map(srv => {
                         const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-                        const szText = Array.isArray(srv.sizes) && srv.sizes.length ? ` • Sizes: ${srv.sizes.join(', ')}` : '';
                         return `
                             <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between">
                                 <div>
@@ -1443,7 +1363,7 @@
                                         <h4 class="font-bold text-sm text-slate-900">${srv.title}</h4>
                                         <p class="text-xs text-slate-500 line-clamp-2">${srv.note || ''}</p>
                                         <p class="text-xs font-extrabold text-slate-800 pt-1">
-                                            ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()} (${srv.discount || 0}% off)` : 'Quote Mode'}${szText}
+                                            ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()} (${srv.discount || 0}% off)` : 'Quote Mode'}
                                         </p>
                                     </div>
                                 </div>
@@ -1460,7 +1380,6 @@
 
         window.openServiceEditorModal = function(serviceId = null) {
             const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
-            const currentSizes = srv && Array.isArray(srv.sizes) ? srv.sizes : [];
 
             openModal(`
                 <div class="p-6 space-y-4">
@@ -1477,14 +1396,14 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Sub-Section (e.g. Shirts Section, Hoodies Section)</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sub-Section (Optional)</label>
                             <input type="text" id="srv-form-section" value="${srv?.section || ''}" placeholder="Optional section name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Title / Name *</label>
-                        <input type="text" id="srv-form-title" value="${srv?.title || ''}" placeholder="e.g. Premium Cotton Shirt" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                        <input type="text" id="srv-form-title" value="${srv?.title || ''}" placeholder="Service or Product Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1503,19 +1422,6 @@
                             <label class="block text-xs font-bold text-slate-700 mb-1">Item Discount (%)</label>
                             <input type="number" id="srv-form-discount" min="0" max="90" value="${srv?.discount || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
                         </div>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <label class="block text-xs font-extrabold text-slate-700">Available Sizes (Tick jo sizes available hon — unticked sizes customer ko show nahi honge):</label>
-                        <div class="flex flex-wrap gap-3">
-                            ${['S', 'M', 'L', 'XL'].map(sz => `
-                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-300 cursor-pointer font-extrabold text-xs text-slate-800 hover:border-amber-500">
-                                    <input type="checkbox" class="srv-size-chk accent-amber-500 w-4 h-4" value="${sz}" ${currentSizes.includes(sz) ? 'checked' : ''}>
-                                    <span>${sz}</span>
-                                </label>
-                            `).join('')}
-                        </div>
-                        <p class="text-[11px] text-slate-500">Agar kisi par bhi tick nahi hoga to customer khud apna size/note likh sakega.</p>
                     </div>
 
                     <div>
@@ -1552,7 +1458,6 @@
                 showToast('Title likhna zaroori hai!', 'error');
                 return;
             }
-            const sizesArr = Array.from(document.querySelectorAll('.srv-size-chk:checked')).map(el => el.value);
 
             const payload = {
                 id: existingId || ('srv-' + Date.now()),
@@ -1562,7 +1467,6 @@
                 priceType: document.getElementById('srv-form-pricetype')?.value || 'fixed',
                 price: Number(document.getElementById('srv-form-price')?.value || 0),
                 discount: Number(document.getElementById('srv-form-discount')?.value || 0),
-                sizes: sizesArr,
                 note: (document.getElementById('srv-form-note')?.value || '').trim(),
                 image: document.getElementById('srv-form-image')?.value || ''
             };
@@ -1596,7 +1500,7 @@
                 <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-4">
                     <h3 class="font-display font-extrabold text-lg text-slate-900">Add New Category</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                        <input type="text" id="new-cat-name" placeholder="Category Name (e.g. Women Footwear)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
+                        <input type="text" id="new-cat-name" placeholder="Category Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
                         <input type="text" id="new-cat-desc" placeholder="Short Description" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
                         <button onclick="addNewCategory()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">+ Create Category</button>
                     </div>
