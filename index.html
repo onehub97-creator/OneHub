@@ -129,7 +129,7 @@
                 <div class="mt-6 max-w-xl">
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="Search services, shirts, hoodies, electrician, cleaning..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-400">
+                        <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="Search services, shirts, hoodies, shoes, rent a car..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-400">
                     </div>
                 </div>
             </div>
@@ -138,8 +138,6 @@
         <!-- Category Filter Pills & VIP Spotlight -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
             <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-pills-bar"></div>
-
-            <!-- VIP Dark-Gold Category Cards Showcase (when viewing All) -->
             <div id="category-cards-showcase" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4"></div>
         </section>
 
@@ -250,7 +248,7 @@
     <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-8 text-center text-xs">
         <div class="max-w-7xl mx-auto px-4 space-y-2">
             <p class="font-display font-bold text-white text-sm">One<span class="text-amber-400">Hub</span> Karachi</p>
-            <p>Facility Management • Maintenance • Corporate Supplies • Men's Wear &amp; More</p>
+            <p>Men's Wear • Women Footwear • Goat &amp; Sheep • Rent a Car &amp; Complete Solutions</p>
             <p class="text-slate-500 pt-1">Direct Support: +92 322 2384288</p>
         </div>
     </footer>
@@ -264,64 +262,80 @@
         const ONEHUB_WHATSAPP = '923222384288';
 
         const DEFAULT_CATEGORIES = [
-            { id: 'cat-facility', name: 'Facility Management', icon: 'building-2', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Office Boys, Janitorial Staff, Sofa & Deep Cleaning' },
-            { id: 'cat-maintenance', name: 'Electrician & Plumber', icon: 'wrench', color: 'from-amber-700 to-slate-950', discount: 0, desc: 'Wiring, UPS, Pipe Leaks, Sanitary & Emergency Repairs' }
+            { id: 'cat-mens-wear', name: "Men's Wear", icon: 'shirt', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Shirts, Hoodies, Trousers, Pants & Caps (Custom Sizes S, M, L, XL)' }
         ];
 
         const DEFAULT_SERVICES = [
             {
-                id: 'srv-office-boy',
-                categoryId: 'cat-facility',
-                section: 'Staffing',
-                title: 'Trained Office Boy & Tea Staff',
-                priceType: 'quote',
-                price: 0,
-                discount: 0,
-                note: 'Verified, uniformed office boy for tea/coffee service, filing & daily office errands.',
-                image: ''
-            },
-            {
-                id: 'srv-janitorial',
-                categoryId: 'cat-facility',
-                section: 'Janitorial',
-                title: 'Commercial Janitorial & Deep Cleaning',
-                priceType: 'quote',
-                price: 0,
-                discount: 0,
-                note: 'Complete office & commercial floor scrubbing, washroom sanitization & glass cleaning.',
-                image: ''
-            },
-            {
-                id: 'srv-sofa-clean',
-                categoryId: 'cat-facility',
-                section: 'Cleaning',
-                title: 'Sofa & Carpet Shampoo Cleaning',
+                id: 'srv-mw-shirt-1',
+                categoryId: 'cat-mens-wear',
+                section: 'Shirts Section',
+                title: 'Premium Cotton Casual Shirt',
                 priceType: 'fixed',
-                price: 450,
-                discount: 10,
-                note: 'Per seat deep vacuum & stain removal shampoo treatment at your doorstep.',
+                price: 2200,
+                discount: 0,
+                sizes: ['S', 'M', 'L', 'XL'],
+                note: '100% breathable cotton tailored casual & semi-formal shirt. Select your size or write custom size in note.',
                 image: ''
             },
             {
-                id: 'srv-electrician',
-                categoryId: 'cat-maintenance',
-                section: 'Electrical',
-                title: 'Expert Electrician Visit & Wiring',
-                priceType: 'quote',
-                price: 0,
+                id: 'srv-mw-shirt-2',
+                categoryId: 'cat-mens-wear',
+                section: 'Shirts Section',
+                title: 'Classic Polo T-Shirt',
+                priceType: 'fixed',
+                price: 1650,
                 discount: 0,
-                note: 'DB box repair, short circuit troubleshooting, LED lights, fans & UPS wiring.',
+                sizes: ['S', 'M', 'L', 'XL'],
+                note: 'Soft pique cotton polo shirt with ribbed collar for everyday comfort.',
                 image: ''
             },
             {
-                id: 'srv-plumber',
-                categoryId: 'cat-maintenance',
-                section: 'Plumbing',
-                title: 'Professional Plumber & Leak Repair',
-                priceType: 'quote',
-                price: 0,
+                id: 'srv-mw-hoodie-1',
+                categoryId: 'cat-mens-wear',
+                section: 'Hoodies Section',
+                title: 'Heavyweight Fleece Pullover Hoodie',
+                priceType: 'fixed',
+                price: 3200,
                 discount: 0,
-                note: 'Concealed pipe leakage, water motor, geyser fitting & sanitary installation.',
+                sizes: ['S', 'M', 'L', 'XL'],
+                note: 'Warm brushed fleece winter hoodie with kangaroo pocket & adjustable drawstring.',
+                image: ''
+            },
+            {
+                id: 'srv-mw-trouser-1',
+                categoryId: 'cat-mens-wear',
+                section: 'Trousers Section',
+                title: 'Active Stretch Fleece Trouser',
+                priceType: 'fixed',
+                price: 1950,
+                discount: 0,
+                sizes: ['S', 'M', 'L', 'XL'],
+                note: 'Comfortable gym & casual wear trouser with zippered side pockets.',
+                image: ''
+            },
+            {
+                id: 'srv-mw-pant-1',
+                categoryId: 'cat-mens-wear',
+                section: 'Pants Section',
+                title: 'Slim Fit Cotton Chino Pant',
+                priceType: 'fixed',
+                price: 2600,
+                discount: 0,
+                sizes: ['S', 'M', 'L', 'XL'],
+                note: 'Smart casual & office wear stretch chino pant in modern slim fit.',
+                image: ''
+            },
+            {
+                id: 'srv-mw-cap-1',
+                categoryId: 'cat-mens-wear',
+                section: 'Caps & Accessories',
+                title: 'Classic Embroidered Baseball Cap',
+                priceType: 'fixed',
+                price: 950,
+                discount: 0,
+                sizes: [],
+                note: 'Adjustable strap cotton twill cap. Mention color or custom fit note below.',
                 image: ''
             }
         ];
@@ -397,175 +411,22 @@
                 saveAppState();
             }
 
-            // One-time cleanup of orphaned/old default services & safe seeding of Men's Wear (6 items)
+            // One-time safe injection of Men's Wear (6 items) without touching existing/deleted data
             const MENS_PACK_KEY = 'onehub_menswear_6items_cleanup_v1';
             if (!localStorage.getItem(MENS_PACK_KEY)) {
-                const keepCatKeywords = ['women', 'foot', 'goat', 'sheep', 'rent', 'car', 'men'];
-                window.appState.categories = window.appState.categories.filter(c => {
-                    const nm = (c.name || '').toLowerCase();
-                    return keepCatKeywords.some(kw => nm.includes(kw));
-                });
-
-                const validCatIds = new Set(window.appState.categories.map(c => c.id));
-                window.appState.services = window.appState.services.filter(s => validCatIds.has(s.categoryId));
-
                 const mensCatId = 'cat-mens-wear';
                 if (!deletedIds.includes(mensCatId) && !window.appState.categories.some(c => c.id === mensCatId)) {
-                    window.appState.categories.push({
-                        id: mensCatId,
-                        name: "Men's Wear",
-                        icon: 'shirt',
-                        color: 'from-slate-800 to-slate-950',
-                        discount: 0,
-                        desc: 'Shirts, Hoodies, Trousers, Pants & Caps (Custom Sizes S, M, L, XL)'
-                    });
+                    window.appState.categories.push(DEFAULT_CATEGORIES[0]);
                 }
-
-                const mensSixItems = [
-                    {
-                        id: 'srv-mw-shirt-1',
-                        categoryId: mensCatId,
-                        section: 'Shirts Section',
-                        title: 'Premium Cotton Casual Shirt',
-                        priceType: 'fixed',
-                        price: 2200,
-                        discount: 0,
-                        sizes: ['S', 'M', 'L', 'XL'],
-                        note: '100% breathable cotton tailored casual & semi-formal shirt. Select your size or write custom size in note.',
-                        image: ''
-                    },
-                    {
-                        id: 'srv-mw-shirt-2',
-                        categoryId: mensCatId,
-                        section: 'Shirts Section',
-                        title: 'Classic Polo T-Shirt',
-                        priceType: 'fixed',
-                        price: 1650,
-                        discount: 0,
-                        sizes: ['S', 'M', 'L', 'XL'],
-                        note: 'Soft pique cotton polo shirt with ribbed collar for everyday comfort.',
-                        image: ''
-                    },
-                    {
-                        id: 'srv-mw-hoodie-1',
-                        categoryId: mensCatId,
-                        section: 'Hoodies Section',
-                        title: 'Heavyweight Fleece Pullover Hoodie',
-                        priceType: 'fixed',
-                        price: 3200,
-                        discount: 0,
-                        sizes: ['S', 'M', 'L', 'XL'],
-                        note: 'Warm brushed fleece winter hoodie with kangaroo pocket & adjustable drawstring.',
-                        image: ''
-                    },
-                    {
-                        id: 'srv-mw-trouser-1',
-                        categoryId: mensCatId,
-                        section: 'Trousers Section',
-                        title: 'Active Stretch Fleece Trouser',
-                        priceType: 'fixed',
-                        price: 1950,
-                        discount: 0,
-                        sizes: ['S', 'M', 'L', 'XL'],
-                        note: 'Comfortable gym & casual wear trouser with zippered side pockets.',
-                        image: ''
-                    },
-                    {
-                        id: 'srv-mw-pant-1',
-                        categoryId: mensCatId,
-                        section: 'Pants Section',
-                        title: 'Slim Fit Cotton Chino Pant',
-                        priceType: 'fixed',
-                        price: 2600,
-                        discount: 0,
-                        sizes: ['S', 'M', 'L', 'XL'],
-                        note: 'Smart casual & office wear stretch chino pant in modern slim fit.',
-                        image: ''
-                    },
-                    {
-                        id: 'srv-mw-cap-1',
-                        categoryId: mensCatId,
-                        section: 'Caps & Accessories',
-                        title: 'Classic Embroidered Baseball Cap',
-                        priceType: 'fixed',
-                        price: 950,
-                        discount: 0,
-                        sizes: [],
-                        note: 'Adjustable strap cotton twill cap. Mention color or custom fit note below.',
-                        image: ''
-                    }
-                ];
-
-                mensSixItems.forEach(item => {
+                DEFAULT_SERVICES.forEach(item => {
                     if (!deletedIds.includes(item.id) && !window.appState.services.some(s => s.id === item.id)) {
                         window.appState.services.push(item);
                     }
                 });
-
                 localStorage.setItem(MENS_PACK_KEY, '1');
                 saveAppState();
             }
         }
-
-        window.handleAdminNavClick = function() {
-            if (window.appState.isAdminAuthenticated) {
-                openAdminPortal();
-                return;
-            }
-            openModal(`
-                <div class="p-6 space-y-4 max-w-md mx-auto">
-                    <h3 class="font-display font-extrabold text-lg text-slate-900">OneHub Admin Access</h3>
-                    <p class="text-xs text-slate-500">Admin password enter karein:</p>
-                    <input type="password" id="admin-pass-input" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-                        <button onclick="verifyAdminLogin()" class="px-5 py-2 rounded-xl bg-slate-950 text-amber-400 text-xs font-extrabold">Unlock Portal</button>
-                    </div>
-                </div>
-            `);
-        };
-
-        window.verifyAdminLogin = function() {
-            const val = document.getElementById('admin-pass-input')?.value || '';
-            if (val === ADMIN_PASS) {
-                window.appState.isAdminAuthenticated = true;
-                closeModal();
-                openAdminPortal();
-                showToast('Welcome to OneHub VIP Admin Portal!', 'success');
-            } else {
-                showToast('Ghalat password!', 'error');
-            }
-        };
-
-        window.adminLogout = function() {
-            window.appState.isAdminAuthenticated = false;
-            showStorefrontHome();
-        };
-
-        window.openAdminPortal = function() {
-            document.getElementById('storefront-view').classList.add('hidden');
-            document.getElementById('admin-portal-view').classList.remove('hidden');
-            switchAdminTab(window.appState.activeAdminTab || 'orders');
-        };
-
-        window.switchAdminTab = function(tabName) {
-            window.appState.activeAdminTab = tabName;
-            ['orders', 'services', 'categories', 'vendors'].forEach(t => {
-                const panel = document.getElementById(`admin-tab-${t}`);
-                const btn = document.getElementById(`admin-tab-btn-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== tabName);
-                if (btn) {
-                    btn.className = t === tabName
-                        ? 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400 flex items-center gap-1.5'
-                        : 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5';
-                }
-            });
-            if (tabName === 'orders') renderAdminOrders();
-            if (tabName === 'services') renderAdminServices();
-            if (tabName === 'categories') renderAdminCategories();
-            if (tabName === 'vendors') renderAdminVendors();
-            if (window.lucide) lucide.createIcons();
-        };
 
         // ==================== UTILITIES, SMART IMAGES & STATUS HELPERS ====================
         function getUnsplashPlaceholder(title, bgHex = '0f172a') {
@@ -1344,6 +1205,192 @@
             `);
         };
 
+        // ==================== ADMIN AUTH, TABS & ORDERS MANAGEMENT ====================
+        window.handleAdminNavClick = function() {
+            if (window.appState.isAdminAuthenticated) {
+                openAdminPortal();
+                return;
+            }
+            openModal(`
+                <div class="p-6 space-y-4 max-w-md mx-auto">
+                    <h3 class="font-display font-extrabold text-lg text-slate-900">OneHub Admin Access</h3>
+                    <p class="text-xs text-slate-500">Admin password enter karein:</p>
+                    <input type="password" id="admin-pass-input" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="verifyAdminLogin()" class="px-5 py-2 rounded-xl bg-slate-950 text-amber-400 text-xs font-extrabold">Unlock Portal</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.verifyAdminLogin = function() {
+            const val = document.getElementById('admin-pass-input')?.value || '';
+            if (val === ADMIN_PASS) {
+                window.appState.isAdminAuthenticated = true;
+                closeModal();
+                openAdminPortal();
+                showToast('Welcome to OneHub VIP Admin Portal!', 'success');
+            } else {
+                showToast('Ghalat password!', 'error');
+            }
+        };
+
+        window.adminLogout = function() {
+            window.appState.isAdminAuthenticated = false;
+            showStorefrontHome();
+        };
+
+        window.openAdminPortal = function() {
+            document.getElementById('storefront-view').classList.add('hidden');
+            document.getElementById('admin-portal-view').classList.remove('hidden');
+            switchAdminTab(window.appState.activeAdminTab || 'orders');
+        };
+
+        window.switchAdminTab = function(tabName) {
+            window.appState.activeAdminTab = tabName;
+            ['orders', 'services', 'categories', 'vendors'].forEach(t => {
+                const panel = document.getElementById(`admin-tab-${t}`);
+                const btn = document.getElementById(`admin-tab-btn-${t}`);
+                if (panel) panel.classList.toggle('hidden', t !== tabName);
+                if (btn) {
+                    btn.className = t === tabName
+                        ? 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400 flex items-center gap-1.5'
+                        : 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5';
+                }
+            });
+            if (tabName === 'orders') renderAdminOrders();
+            if (tabName === 'services') renderAdminServices();
+            if (tabName === 'categories') renderAdminCategories();
+            if (tabName === 'vendors') renderAdminVendors();
+            if (window.lucide) lucide.createIcons();
+        };
+
+        function renderAdminOrders() {
+            const box = document.getElementById('admin-tab-orders');
+            if (!box) return;
+
+            if (!window.appState.orders.length) {
+                box.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm text-slate-500">Abhi tak koi customer order ya quotation request nahi aayi.</div>`;
+                return;
+            }
+
+            box.innerHTML = window.appState.orders.map(ord => {
+                const info = getStatusBannerInfo(ord);
+                return `
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-display font-extrabold text-base text-slate-900">${ord.id}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${info.badge}">${ord.status}</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 mt-1">${ord.customerName} • ${ord.customerPhone}</p>
+                                <p class="text-xs text-slate-500">${ord.customerAddress || 'No address'} • ${ord.createdAt}</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select onchange="updateOrderStatusQuick('${ord.id}', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                                    ${['Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                                <button onclick="openAdminQuoteBuilderModal('${ord.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">
+                                    Edit Rates / Quote
+                                </button>
+                                <button onclick="sendOrderStatusToCustomerWA('${ord.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+                                    WhatsApp Update (${ord.status})
+                                </button>
+                                <button onclick="deleteAdminOrder('${ord.id}')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1">
+                            ${ord.items.map(it => `
+                                <div class="flex justify-between">
+                                    <span><strong>${it.title}</strong> × ${it.qty} ${it.itemNote ? `(${it.itemNote})` : ''}</span>
+                                    <span class="font-bold">${it.price > 0 ? `Rs. ${(it.price * it.qty).toLocaleString()}` : 'Quote Pending'}</span>
+                                </div>
+                            `).join('')}
+                            <div class="border-t border-slate-200 pt-1.5 mt-1.5 flex justify-between font-extrabold text-slate-900">
+                                <span>Grand Total (Discount: Rs. ${Number(ord.discount || 0).toLocaleString()})</span>
+                                <span>Rs. ${Number(ord.total || 0).toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.updateOrderStatusQuick = function(orderId, newStatus) {
+            const ord = window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            ord.status = newStatus;
+            saveAppState();
+            renderAdminOrders();
+            showToast(`Status updated to ${newStatus}`, 'success');
+        };
+
+        window.deleteAdminOrder = function(orderId) {
+            window.appState.orders = window.appState.orders.filter(o => o.id !== orderId);
+            saveAppState();
+            renderAdminOrders();
+            showToast('Order deleted.', 'info');
+        };
+
+        window.openAdminQuoteBuilderModal = function(orderId) {
+            const ord = window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-900">Quotation &amp; Bill Editor (${ord.id})</h3>
+                            <p class="text-xs text-slate-500">Client: ${ord.customerName} (${ord.customerPhone})</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${ord.items.map((it, idx) => `
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="font-bold text-xs sm:text-sm text-slate-900">${it.title} (Qty: ${it.qty})</p>
+                                    ${it.itemNote ? `<p class="text-[11px] text-slate-500">${it.itemNote}</p>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs font-bold text-slate-600">Unit Rate (Rs.):</label>
+                                    <input type="number" id="qb-rate-${idx}" value="${it.price || 0}" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold">
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Discount (Rs.)</label>
+                            <input type="number" id="qb-discount" value="${ord.discount || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Order / Quote Status</label>
+                            <select id="qb-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                ${['Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Admin Note / Site Visit Terms (Client ko show hoga)</label>
+                        <textarea id="qb-note" rows="2" placeholder="e.g. Material + labor included, 50% advance..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${ord.adminNote || ''}</textarea>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 pt-2">
+                        <button onclick="saveQuoteBuilder('${ord.id}', false)" class="px-4 py-2.5 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Save Rates</button>
+                        <button onclick="saveQuoteBuilder('${ord.id}', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save &amp; Send on WhatsApp</button>
+                    </div>
+                </div>
+            `);
+        };
+
         window.saveQuoteBuilder = function(orderId, sendWA) {
             const ord = window.appState.orders.find(o => o.id === orderId);
             if (!ord) return;
@@ -1386,6 +1433,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     ${window.appState.services.map(srv => {
                         const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                        const szText = Array.isArray(srv.sizes) && srv.sizes.length ? ` • Sizes: ${srv.sizes.join(', ')}` : '';
                         return `
                             <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between">
                                 <div>
@@ -1394,9 +1442,9 @@
                                         <span class="text-[10px] font-extrabold uppercase text-amber-700">${cat ? cat.name : 'Category'} ${srv.section ? `• ${srv.section}` : ''}</span>
                                         <h4 class="font-bold text-sm text-slate-900">${srv.title}</h4>
                                         <p class="text-xs text-slate-500 line-clamp-2">${srv.note || ''}</p>
-                                    <div class="sm:col-span-2">
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">${sizesList.length ? 'Custom Note / Color / Instruction (Optional)' : 'Enter Your Size / Color / Custom Note'}</label>
-                                        <input type="text" id="detail-srv-note" placeholder="${sizesList.length ? 'e.g. Color preference, timing, location note...' : 'e.g. Size (32 / Medium), color, ya delivery instruction...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                                        <p class="text-xs font-extrabold text-slate-800 pt-1">
+                                            ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()} (${srv.discount || 0}% off)` : 'Quote Mode'}${szText}
+                                        </p>
                                     </div>
                                 </div>
                                 <div class="px-4 pb-4 flex gap-2">
@@ -1548,7 +1596,7 @@
                 <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-4">
                     <h3 class="font-display font-extrabold text-lg text-slate-900">Add New Category</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                        <input type="text" id="new-cat-name" placeholder="Category Name (e.g. Men's Shoes)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
+                        <input type="text" id="new-cat-name" placeholder="Category Name (e.g. Women Footwear)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
                         <input type="text" id="new-cat-desc" placeholder="Short Description" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
                         <button onclick="addNewCategory()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">+ Create Category</button>
                     </div>
@@ -1623,8 +1671,8 @@
                 return Array.isArray(v.serviceIds) && v.serviceIds.includes(filterSrv);
             });
 
-            const detailVendor = window.selectedVendorDetailId
-                ? window.appState.vendors.find(v => v.id === window.selectedVendorDetailId)
+            const detailVendor = window.appState.selectedVendorDetailId
+                ? window.appState.vendors.find(v => v.id === window.appState.selectedVendorDetailId)
                 : null;
 
             box.innerHTML = `
@@ -1710,12 +1758,12 @@
         };
 
         window.viewVendorDetail = function(vendorId) {
-            window.selectedVendorDetailId = vendorId;
+            window.appState.selectedVendorDetailId = vendorId;
             renderAdminVendors();
         };
 
         window.closeVendorDetailView = function() {
-            window.selectedVendorDetailId = null;
+            window.appState.selectedVendorDetailId = null;
             renderAdminVendors();
         };
 
@@ -1817,7 +1865,7 @@
 
         window.deleteVendorItem = function(vendorId) {
             window.appState.vendors = window.appState.vendors.filter(v => v.id !== vendorId);
-            if (window.selectedVendorDetailId === vendorId) window.selectedVendorDetailId = null;
+            if (window.appState.selectedVendorDetailId === vendorId) window.appState.selectedVendorDetailId = null;
             saveAppState();
             renderAdminVendors();
             showToast('Vendor deleted.', 'info');
