@@ -258,6 +258,7 @@
         const STORAGE_KEY = 'onehub_vip_state_v3';
         const LEGACY_KEYS = ['onehub_vip_state_v2', 'onehub_vip_state_v1', 'onehub_state'];
         const SEEDED_FLAG_KEY = 'onehub_initial_seeded_v3';
+        const CUSTOM_PACK_V4_KEY = 'onehub_custom_pack_v4';
         const DELETED_IDS_KEY = 'onehub_deleted_ids_v3';
         const ADMIN_PASS = 'onehub786';
         const ONEHUB_WHATSAPP = '923222384288';
@@ -384,28 +385,231 @@
                 localStorage.setItem(SEEDED_FLAG_KEY, '1');
                 saveAppState();
             }
+
+            // One-time safe addition of Cattle Farming, Rent a Car, and Women Footwear
+            if (!localStorage.getItem(CUSTOM_PACK_V4_KEY)) {
+                const extraCategories = [
+                    {
+                        id: 'cat-cattle-farming',
+                        name: 'Cattle Farming',
+                        icon: 'sprout',
+                        color: 'from-slate-800 to-slate-950',
+                        discount: 0,
+                        desc: 'Healthy Goats, Sheep, Cows & Bulls — Live Weight & Farm Supply (Quotation Based)'
+                    },
+                    {
+                        id: 'cat-rent-a-car',
+                        name: 'Rent a Car',
+                        icon: 'car',
+                        color: 'from-slate-800 to-slate-950',
+                        discount: 0,
+                        desc: 'Luxury SUVs, Executive Sedans & Economy Hatchbacks — With or Without Driver'
+                    },
+                    {
+                        id: 'cat-women-footwear',
+                        name: 'Women Footwear',
+                        icon: 'shopping-bag',
+                        color: 'from-slate-800 to-slate-950',
+                        discount: 0,
+                        desc: 'Trendy Ladies Heels, Casual Sandals, Bridal Wear & Everyday Comfort Collection'
+                    }
+                ];
+
+                const extraServices = [
+                    // Cattle Farming (Quote Mode)
+                    {
+                        id: 'srv-cattle-goat-sheep',
+                        categoryId: 'cat-cattle-farming',
+                        section: 'Small Livestock',
+                        title: 'Goat & Sheep (Bakra / Dumba) Supply',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Healthy farm-raised goats & sheep for Qurbani, Sadqah, events, or bulk orders. Apna required weight aur quantity note mein likhein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-cattle-cow-bull',
+                        categoryId: 'cat-cattle-farming',
+                        section: 'Large Cattle',
+                        title: 'Cow & Bull (Bachra / Bail) Farm Supply',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Heavy & medium breed cattle directly from farm with health check & transport option.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-cattle-farm-booking',
+                        categoryId: 'cat-cattle-farming',
+                        section: 'Farm & Dairy',
+                        title: 'Custom Cattle Farming & Bulk Livestock Order',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Custom livestock sourcing, farm visit scheduling, aur wholesale cattle rates ke liye quote mangwayein.',
+                        image: ''
+                    },
+
+                    // Rent a Car (Quote Mode — Vehicle Tiers)
+                    {
+                        id: 'srv-car-suv-4x4',
+                        categoryId: 'cat-rent-a-car',
+                        section: 'SUV & 4x4 Luxury',
+                        title: 'SUV & 4x4 (Prado, Fortuner, Vigo / Revo)',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Protocol, out-of-city trips, corporate visits & weddings ke liye Prado, Toyota Fortuner aur Vigo/Revo. Date aur route mention karein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-car-sedan',
+                        categoryId: 'cat-rent-a-car',
+                        section: 'Executive Sedans',
+                        title: 'Executive Sedans (Honda Civic, Corolla, Honda City)',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Comfortable AC sedans (Civic, Grande/Corolla, Honda City, Yaris) daily, weekly ya monthly rental ke liye.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-car-economy',
+                        categoryId: 'cat-rent-a-car',
+                        section: 'Economy & Hatchbacks',
+                        title: 'Economy Cars (Suzuki Swift, Alto, Daihatsu Mira)',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Fuel-efficient city drive cars (Swift, Alto, Mira, Cultus) within Karachi & outstation packages.',
+                        image: ''
+                    },
+
+                    // Women Footwear (Fixed Price Mode)
+                    {
+                        id: 'srv-wf-casual-flats',
+                        categoryId: 'cat-women-footwear',
+                        section: 'Casual & Everyday',
+                        title: 'Ladies Soft Comfort Flats & Daily Sandals',
+                        priceType: 'fixed',
+                        price: 1850,
+                        discount: 0,
+                        note: 'Lightweight cushioned sole everyday sandals & flats. Note mein apna shoe size (36–41) aur color likhein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-wf-party-heels',
+                        categoryId: 'cat-women-footwear',
+                        section: 'Party & Formal Wear',
+                        title: 'Stylish Block Heels & Festive Fancy Sandals',
+                        priceType: 'fixed',
+                        price: 2950,
+                        discount: 0,
+                        note: 'Elegant party & wedding wear block heels with anti-slip sole. Apna size (36–41) note box mein likhein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-wf-khussa-slippers',
+                        categoryId: 'cat-women-footwear',
+                        section: 'Traditional & Ethnic',
+                        title: 'Handcrafted Embroidered Khussa & Ethnic Slippers',
+                        priceType: 'fixed',
+                        price: 2200,
+                        discount: 0,
+                        note: 'Soft padded traditional embroidered khussa for casual & festive outfits. Shoe size (36–41) note mein mention karein.',
+                        image: ''
+                    }
+                ];
+
+                let changed = false;
+                extraCategories.forEach(cat => {
+                    if (!deletedIds.includes(cat.id) && !window.appState.categories.some(c => c.id === cat.id)) {
+                        window.appState.categories.push(cat);
+                        changed = true;
+                    }
+                });
+
+                extraServices.forEach(srv => {
+                    if (!deletedIds.includes(srv.id) && !window.appState.services.some(s => s.id === srv.id)) {
+                        window.appState.services.push(srv);
+                        changed = true;
+                    }
+                });
+
+                localStorage.setItem(CUSTOM_PACK_V4_KEY, '1');
+                if (changed) saveAppState();
+            }
         }
 
-        // ==================== UTILITIES, SMART IMAGES & STATUS HELPERS ====================
-        function getUnsplashPlaceholder(title, bgHex = '0f172a') {
-            const label = encodeURIComponent((title || 'OneHub').slice(0, 22));
-            return `https://placehold.co/600x400/${bgHex}/fbbf24?text=${label}`;
+        // ==================== CORE HELPER & UTILITY FUNCTIONS ====================
+        window.checkAdminUrlParam = function() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('admin') === '1') {
+                    handleAdminNavClick();
+                }
+            } catch (e) {
+                console.warn('URL param check skipped:', e);
+            }
+        };
+
+        window.openModal = function(htmlContent) {
+            const modal = document.getElementById('universal-modal');
+            const box = document.getElementById('universal-modal-box');
+            if (!modal || !box) return;
+            box.innerHTML = htmlContent;
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.closeModal = function() {
+            const modal = document.getElementById('universal-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-950 border-emerald-500 text-emerald-100',
+                error: 'bg-rose-950 border-rose-500 text-rose-100',
+                info: 'bg-slate-900 border-amber-500 text-amber-100'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold">✕</button>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove();
+            }, 3500);
+        };
+
+        function getFallbackBannerUrl(title) {
+            const label = encodeURIComponent((title || 'OneHub').slice(0, 26));
+            return `https://placehold.co/800x500/0f172a/fbbf24?text=${label}`;
         }
 
-        function renderSmartImage(src, alt, heightClass = 'h-44') {
-            const finalSrc = src || getUnsplashPlaceholder(alt, '0f172a');
-            const fallback = getUnsplashPlaceholder(alt, '0f172a');
+        function renderSmartImage(src, altText, heightClass = 'h-48') {
+            const fallback = getFallbackBannerUrl(altText);
+            const finalSrc = src || fallback;
             return `
-                <div class="smart-media-box ${heightClass} w-full">
-                    <img src="${finalSrc}" alt="" aria-hidden="true" onerror="this.style.display='none'" class="bg-blur">
-                    <img src="${finalSrc}" alt="${alt || 'OneHub Item'}" onerror="this.onerror=null;this.src='${fallback}'" class="fg-fit">
+                <div class="smart-media-box w-full ${heightClass}">
+                    <img src="${finalSrc}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='${fallback}'" class="bg-blur">
+                    <img src="${finalSrc}" alt="${altText || 'OneHub Item'}" onerror="this.onerror=null;this.src='${fallback}'" class="fg-fit">
                 </div>
             `;
         }
 
         function compressUploadedImage(file, callback) {
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function(ev) {
                 const img = new Image();
                 img.onload = function() {
                     const maxDim = 900;
@@ -427,175 +631,125 @@
                     ctx.drawImage(img, 0, 0, w, h);
                     callback(canvas.toDataURL('image/jpeg', 0.82));
                 };
-                img.src = e.target.result;
+                img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function formatPhoneForWA(rawPhone) {
-            let digits = String(rawPhone || '').replace(/\D/g, '');
-            if (digits.startsWith('03')) digits = '92' + digits.slice(1);
-            else if (digits.startsWith('3') && digits.length === 10) digits = '92' + digits;
-            return digits || ONEHUB_WHATSAPP;
+        function getEffectiveDiscount(srv) {
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const itemDisc = Number(srv.discount || 0);
+            const catDisc = Number(cat?.discount || 0);
+            return Math.max(itemDisc, catDisc);
         }
 
         function getEffectiveUnitPrice(srv) {
-            if (!srv || srv.priceType !== 'fixed') return 0;
-            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            const disc = Math.max(Number(srv.discount || 0), Number(cat?.discount || 0));
+            if (srv.priceType !== 'fixed') return 0;
             const base = Number(srv.price || 0);
-            return disc > 0 ? Math.round(base * (1 - disc / 100)) : base;
+            const disc = getEffectiveDiscount(srv);
+            if (disc <= 0) return base;
+            return Math.round(base * (1 - disc / 100));
         }
 
-        function getEffectiveDiscount(srv) {
-            if (!srv || srv.priceType !== 'fixed') return 0;
-            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            return Math.max(Number(srv.discount || 0), Number(cat?.discount || 0));
+        function formatPhoneForWA(rawPhone) {
+            const digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return ONEHUB_WHATSAPP;
+            if (digits.startsWith('0')) return '92' + digits.slice(1);
+            if (digits.startsWith('92')) return digits;
+            return '92' + digits;
         }
 
         function getStatusBannerInfo(ord) {
-            const st = ord?.status || 'Pending';
-            if (st === 'Quoted') {
-                return {
-                    badge: 'bg-amber-100 text-amber-900 border border-amber-300',
+            const status = ord.status || 'Pending';
+            const map = {
+                'Pending': {
+                    badge: 'bg-amber-100 text-amber-900',
                     box: 'bg-amber-50 border-amber-300 text-amber-950',
-                    title: 'Quotation Rates Sent',
-                    msg: 'Aapki request par quotation rates tayyar karke bhej diye gaye hain. Neeche final rates check karein aur confirmation ke liye rabta karein.'
-                };
-            }
-            if (st === 'In Progress') {
-                return {
-                    badge: 'bg-sky-100 text-sky-900 border border-sky-300',
+                    title: 'Request Received / Pending Review',
+                    msg: 'Aapki request / order OneHub team ko mil gaya hai. Hamara representative jald details review karke update karega.'
+                },
+                'Quoted': {
+                    badge: 'bg-sky-100 text-sky-900',
                     box: 'bg-sky-50 border-sky-300 text-sky-950',
-                    title: 'Order / Service In Progress',
-                    msg: 'Aapka order abhi process mein hai aur hamari team is par kaam kar rahi hai.'
-                };
-            }
-            if (st === 'Completed') {
-                return {
-                    badge: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
+                    title: 'Official Quotation Sent',
+                    msg: 'Aapko quotation ke official rates bhej diye gaye hain. Neeche bill details check karein aur confirmation ke liye rabta karein.'
+                },
+                'In Progress': {
+                    badge: 'bg-indigo-100 text-indigo-900',
+                    box: 'bg-indigo-50 border-indigo-300 text-indigo-950',
+                    title: 'Order / Work In Progress',
+                    msg: 'Aapka order / kaam is waqt process mein hai. Hamari team mukammal hone par aapko foran update degi.'
+                },
+                'Completed': {
+                    badge: 'bg-emerald-100 text-emerald-900',
                     box: 'bg-emerald-50 border-emerald-300 text-emerald-950',
-                    title: 'Order Completed',
-                    msg: 'Alhamdulillah! Aapka yeh order / service mukammal ho chuki hai. OneHub par bharosa karne ka shukriya!'
-                };
-            }
-            if (st === 'Cancelled') {
-                return {
-                    badge: 'bg-rose-100 text-rose-900 border border-rose-300',
+                    title: 'Order Successfully Completed',
+                    msg: 'Alhamdulillah! Aapka order / kaam mukammal ho gaya hai. OneHub Karachi ko muntakhib karne ka shukriya!'
+                },
+                'Cancelled': {
+                    badge: 'bg-rose-100 text-rose-900',
                     box: 'bg-rose-50 border-rose-300 text-rose-950',
-                    title: 'Order Cancelled',
-                    msg: 'Yeh order / request cancel kar di gayi hai. Mazeed maloomat ke liye OneHub support se rabta karein.'
-                };
-            }
-            return {
-                badge: 'bg-slate-200 text-slate-800',
-                box: 'bg-slate-100 border-slate-300 text-slate-800',
-                title: 'Order Received (Pending Review)',
-                msg: 'Aapka order / quotation request mosool ho gayi hai. Hamari team jald hi review karke update karegi.'
+                    title: 'Order / Request Cancelled',
+                    msg: 'Yeh order / request cancel kar di gayi hai. Mazeed maloomat ya dobara booking ke liye OneHub se rabta karein.'
+                }
             };
+            return map[status] || map['Pending'];
         }
 
         window.sendOrderStatusToCustomerWA = function(orderId) {
             const ord = window.appState.orders.find(o => o.id === orderId);
             if (!ord) return;
 
-            const st = ord.status || 'Pending';
-            let heading = '*ONEHUB KARACHI — ORDER UPDATE*';
-            let intro = `Assalam-o-Alaikum *${ord.customerName}*, aapke order ka latest status update darj zail hai:`;
+            const statusHeadings = {
+                'Pending': 'ORDER / REQUEST RECEIVED (PENDING)',
+                'Quoted': 'OFFICIAL QUOTATION & RATES',
+                'In Progress': 'ORDER UPDATE: IN PROGRESS',
+                'Completed': 'ORDER COMPLETED',
+                'Cancelled': 'ORDER / REQUEST CANCELLED'
+            };
 
-            if (st === 'Quoted') {
-                heading = '*ONEHUB OFFICIAL SERVICE QUOTATION*';
-                intro = `Assalam-o-Alaikum *${ord.customerName}*, aapki request par quotation rates tayyar karke bhej diye gaye hain:`;
-            } else if (st === 'In Progress') {
-                heading = '*ONEHUB ORDER UPDATE — IN PROGRESS*';
-                intro = `Assalam-o-Alaikum *${ord.customerName}*, aapka order abhi *In Progress* hai aur hamari team is par kaam kar rahi hai:`;
-            } else if (st === 'Completed') {
-                heading = '*ONEHUB ORDER COMPLETED*';
-                intro = `Assalam-o-Alaikum *${ord.customerName}*, aapka order mukammal (*Completed*) ho gaya hai. Shukriya!`;
-            } else if (st === 'Cancelled') {
-                heading = '*ONEHUB ORDER CANCELLED*';
-                intro = `Assalam-o-Alaikum *${ord.customerName}*, aapka order *Cancel* kar diya gaya hai. Tafseelat neeche hain:`;
-            }
+            const statusIntros = {
+                'Pending': 'Aapki request OneHub ko mil gayi hai, jald final rates/details share ki jayengi.',
+                'Quoted': 'Aapki request ke mutabiq official quotation rates neeche darj hain:',
+                'In Progress': 'Aapka order/kaam is waqt process mein hai aur jald mukammal ho jayega.',
+                'Completed': 'Aapka order/kaam mukammal ho gaya hai. Shukriya!',
+                'Cancelled': 'Itla di jati hai ke aapka yeh order/request cancel kar diya gaya hai.'
+            };
 
-            const itemLines = ord.items.map((it, i) => {
-                const lineTotal = Number(it.price || 0) * Number(it.qty || 1);
-                const rateTxt = it.price > 0
-                    ? `Qty: ${it.qty} x Rs. ${Number(it.price).toLocaleString()} = *Rs. ${lineTotal.toLocaleString()}*`
+            const heading = statusHeadings[ord.status] || `ORDER UPDATE (${ord.status.toUpperCase()})`;
+            const intro = statusIntros[ord.status] || '';
+
+            const itemsLines = (ord.items || []).map((it, i) => {
+                const ratePart = Number(it.price || 0) > 0
+                    ? `Rs. ${Number(it.price).toLocaleString()} × ${it.qty} = Rs. ${(Number(it.price) * Number(it.qty)).toLocaleString()}`
                     : `Qty: ${it.qty} (Rate Pending)`;
-                return `${i + 1}. *${it.title}*${it.itemNote ? ` (${it.itemNote})` : ''}\n   ${rateTxt}`;
+                const notePart = it.itemNote ? `\n   _Note:_ ${it.itemNote}` : '';
+                return `${i + 1}. *${it.title}* (${it.categoryName || 'OneHub'})\n   ${ratePart}${notePart}`;
             }).join('\n');
 
             const lines = [
-                heading,
+                `*ONEHUB KARACHI — ${heading}*`,
+                `*Ref ID:* ${ord.id}`,
+                `*Client:* ${ord.customerName}`,
+                ord.customerAddress ? `*Location:* ${ord.customerAddress}` : '',
+                `*Status:* ${ord.status}`,
                 '',
                 intro,
                 '',
-                `*Ref ID:* ${ord.id}`,
-                `*Status:* ${st.toUpperCase()}`,
-                `*Client:* ${ord.customerName}`,
-                `*Phone:* ${ord.customerPhone}`,
-                ord.customerAddress ? `*Address:* ${ord.customerAddress}` : '',
-                '',
-                '*Items & Rates:*',
-                itemLines,
+                '*Details & Breakdown:*',
+                itemsLines,
                 '',
                 `*Subtotal:* Rs. ${Number(ord.subtotal || 0).toLocaleString()}`,
                 Number(ord.discount || 0) > 0 ? `*Discount:* -Rs. ${Number(ord.discount).toLocaleString()}` : '',
                 `*Grand Total:* Rs. ${Number(ord.total || 0).toLocaleString()}`,
-                ord.adminNote ? `\n*Note / Terms:* ${ord.adminNote}` : '',
-                '',
-                '— *OneHub Karachi* (+92 322 2384288)'
+                ord.adminNote ? `\n*Terms / Note:* ${ord.adminNote}` : '',
+                '\n_Thank you for choosing OneHub Karachi (+92 322 2384288)_'
             ].filter(Boolean).join('\n');
 
-            const waUrl = `https://wa.me/${formatPhoneForWA(ord.customerPhone)}?text=${encodeURIComponent(lines)}`;
+            const targetPhone = formatPhoneForWA(ord.customerPhone);
+            const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(lines)}`;
             window.open(waUrl, '_blank');
         };
-
-        // ==================== MODAL, TOAST & NAVIGATION ====================
-        window.openModal = function(htmlContent) {
-            const modal = document.getElementById('universal-modal');
-            const box = document.getElementById('universal-modal-box');
-            if (!modal || !box) return;
-            box.innerHTML = htmlContent;
-            modal.classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-        };
-
-        window.closeModal = function() {
-            const modal = document.getElementById('universal-modal');
-            if (modal) modal.classList.add('hidden');
-        };
-
-        window.showToast = function(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-
-            const colors = {
-                success: 'bg-emerald-900 border-emerald-500 text-emerald-100',
-                error: 'bg-rose-950 border-rose-500 text-rose-100',
-                info: 'bg-slate-900 border-amber-500 text-amber-100'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all ${colors[type] || colors.info}`;
-            toast.innerHTML = `
-                <span>${message}</span>
-                <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold">✕</button>
-            `;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                if (toast.parentElement) toast.remove();
-            }, 3500);
-        };
-
-        function checkAdminUrlParam() {
-            const params = new URLSearchParams(window.location.search);
-            const btn = document.getElementById('admin-toggle-btn');
-            if (params.get('admin') === '1' && btn) {
-                btn.classList.remove('hidden');
-            }
-        }
 
         window.showStorefrontHome = function() {
             document.getElementById('admin-portal-view')?.classList.add('hidden');
