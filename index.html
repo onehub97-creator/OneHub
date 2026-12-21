@@ -321,8 +321,17 @@
 
     <!-- Live Cloud Sync Module (Supports Runtime Environment OR Saved Admin Firebase Config) -->
     <script type="module">
-        // Optional: You can paste your Firebase config object directly below if you want it hardcoded in GitHub:
-        const HARDCODED_FIREBASE_CONFIG = null;
+        // Embedded OneHub Firebase Cloud Config (onehub-1022f)
+        const HARDCODED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyACzo1vxfR5HyqLQ59kSYY-nqYvRyLuPz0",
+            authDomain: "onehub-1022f.firebaseapp.com",
+            databaseURL: "https://onehub-1022f-default-rtdb.firebaseio.com",
+            projectId: "onehub-1022f",
+            storageBucket: "onehub-1022f.firebasestorage.app",
+            messagingSenderId: "983598564218",
+            appId: "1:983598564218:web:245826e1225fc1a3e94cc3",
+            measurementId: "G-26TBJSDJVK"
+        };
 
         function resolveFirebaseConfig() {
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
@@ -405,6 +414,21 @@
                     removeVendor: async (vndId) => {
                         if (!auth.currentUser) return;
                         await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vendors', vndId));
+                    },
+                    pushAllLocalToCloud: async () => {
+                        if (!auth.currentUser) return;
+                        for (const c of window.appState.categories) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', c.id), c);
+                        }
+                        for (const s of window.appState.services) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', s.id), s);
+                        }
+                        for (const o of window.appState.orders) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.id), o);
+                        }
+                        for (const v of window.appState.vendors) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vendors', v.id), v);
+                        }
                     }
                 };
 
@@ -980,7 +1004,6 @@
                 return;
             }
             try {
-                // Allow pasting JS object format or strict JSON
                 const normalized = raw
                     .replace(/^[^{]*\{/, '{')
                     .replace(/\}[^}]*$/, '}')
@@ -2269,6 +2292,14 @@
             window.appState.adminCoverIndex = idx;
             renderAdminImagePreviews();
             showToast('Display Cover Pic updated!', 'success');
+        };
+
+        window.removeAdminUploadImage = function(idx) {
+            window.appState.adminUploadImages.splice(idx, 1);
+            if (window.appState.adminCoverIndex >= window.appState.adminUploadImages.length) {
+                window.appState.adminCoverIndex = 0;
+            }
+            renderAdminImagePreviews();
         };
 
         window.saveAdminServiceItem = function() {
