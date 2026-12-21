@@ -1,1157 +1,1944 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OneHub - One Platform. Multiple Solutions.</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>OneHub | Complete Business, Facility & Lifestyle Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        :root {
-            --onehub-dark: #111827;
-            --onehub-gold: #F59E0B;
-            --onehub-gold-hover: #D97706;
-            --onehub-bg: #F3F4F6;
-            --onehub-card: #FFFFFF;
-            --onehub-border: #E5E7EB;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--onehub-bg);
-            color: var(--onehub-dark);
-            overflow-x: hidden;
-        }
-
-        /* Navbar Styling */
-        .navbar-onehub {
-            background-color: var(--onehub-dark);
-            border-bottom: 3px solid var(--onehub-gold);
-            padding: 12px 0;
-        }
-
-        .brand-logo {
-            font-weight: 800;
-            font-size: 1.65rem;
-            letter-spacing: -0.5px;
-            color: #FFFFFF !important;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-        }
-
-        .brand-logo span {
-            color: var(--onehub-gold);
-        }
-
-        .brand-tagline {
-            font-size: 0.72rem;
-            color: #9CA3AF;
-            display: block;
-            margin-top: -4px;
-            font-weight: 500;
-        }
-
-        /* Category Filter Bar */
-        .category-scroll {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding: 10px 0;
-            scrollbar-width: none;
-        }
-        .category-scroll::-webkit-scrollbar {
-            display: none;
-        }
-
-        .cat-pill {
-            white-space: nowrap;
-            border: 1px solid var(--onehub-border);
-            background: #FFFFFF;
-            color: var(--onehub-dark);
-            padding: 8px 18px;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 0.86rem;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .cat-pill:hover, .cat-pill.active {
-            background: var(--onehub-dark);
-            color: var(--onehub-gold);
-            border-color: var(--onehub-dark);
-        }
-
-        /* Product / Service Cards */
-        .item-card {
-            background: var(--onehub-card);
-            border: 1px solid var(--onehub-border);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .item-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
-        }
-
-        .card-img-wrapper {
+        /* Adaptive media frame so any uploaded portrait/square/landscape photo fits cleanly without cropping */
+        .smart-media-box {
             position: relative;
-            height: 240px;
-            background: #E5E7EB;
             overflow: hidden;
-        }
-
-        .card-img-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-
-        .item-card:hover .card-img-wrapper img {
-            transform: scale(1.03);
-        }
-
-        .multi-img-badge {
-            position: absolute;
-            bottom: 10px;
-            right: 10px;
-            background: rgba(17, 24, 39, 0.88);
-            color: #FFFFFF;
-            padding: 4px 11px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            backdrop-filter: blur(4px);
-        }
-
-        .subsec-badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background: var(--onehub-gold);
-            color: var(--onehub-dark);
-            padding: 3px 10px;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            max-width: 70%;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .discount-badge {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: #EF4444;
-            color: #FFFFFF;
-            padding: 3px 8px;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-
-        .delete-card-btn {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            background: rgba(239, 68, 68, 0.9);
-            color: #FFFFFF;
-            border: none;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            font-size: 0.8rem;
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            opacity: 0.85;
-            transition: opacity 0.2s;
         }
-
-        .delete-card-btn:hover {
-            opacity: 1;
-        }
-
-        /* Variant Pills */
-        .variant-pill {
-            font-size: 0.75rem;
-            padding: 4px 12px;
-            border-radius: 20px;
-            border: 1px solid #D1D5DB;
-            background: #F9FAFB;
-            color: #374151;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .variant-pill.selected {
-            background: var(--onehub-dark);
-            color: var(--onehub-gold);
-            border-color: var(--onehub-dark);
-        }
-
-        /* Quick Preset Chip in Admin Modal */
-        .preset-chip {
-            font-size: 0.72rem;
-            padding: 3px 10px;
-            border-radius: 15px;
-            background: #FEF3C7;
-            color: #92400E;
-            border: 1px solid #FDE68A;
-            cursor: pointer;
-            font-weight: 600;
-            transition: 0.2s;
-        }
-        .preset-chip:hover {
-            background: var(--onehub-gold);
-            color: var(--onehub-dark);
-        }
-
-        /* Admin Upload Dropzone */
-        .upload-dropzone {
-            border: 2px dashed #CBD5E1;
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            background: #F8FAFC;
-            transition: all 0.2s;
-            cursor: pointer;
-        }
-
-        .upload-dropzone:hover {
-            border-color: var(--onehub-gold);
-            background: #FFFBEB;
-        }
-
-        .preview-thumb-box {
-            width: 76px;
-            height: 76px;
-            border-radius: 10px;
-            overflow: hidden;
-            position: relative;
-            border: 2px solid var(--onehub-border);
-            background: #FFF;
-        }
-
-        .preview-thumb-box img {
+        .smart-media-box img.bg-blur {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
+            filter: blur(18px) brightness(0.45);
+            transform: scale(1.15);
+            pointer-events: none;
         }
-
-        .cover-tag {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--onehub-gold);
-            color: var(--onehub-dark);
-            font-size: 9px;
-            font-weight: 800;
-            text-align: center;
-            padding: 1px 0;
-        }
-
-        .remove-img-btn {
-            position: absolute;
-            top: 3px;
-            right: 3px;
-            background: rgba(239, 68, 68, 0.95);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-
-        /* Swipe Gallery inside Detail Modal */
-        .carousel-item img {
-            height: 400px;
+        .smart-media-box img.fg-fit {
+            position: relative;
+            z-index: 1;
+            max-width: 100%;
+            max-height: 100%;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
-            background: #F9FAFB;
-            border-radius: 12px;
         }
-
-        .thumb-nav-img {
-            width: 62px;
-            height: 62px;
-            object-fit: cover;
-            border-radius: 8px;
-            cursor: pointer;
-            border: 2px solid transparent;
-            opacity: 0.65;
-            transition: all 0.2s;
-        }
-
-        .thumb-nav-img.active, .thumb-nav-img:hover {
-            border-color: var(--onehub-gold);
-            opacity: 1;
-            transform: scale(1.05);
-        }
-
-        /* Buttons */
-        .btn-onehub {
-            background-color: var(--onehub-gold);
-            color: var(--onehub-dark);
-            font-weight: 700;
-            border: none;
-            border-radius: 10px;
-            padding: 10px 20px;
-            transition: all 0.2s;
-        }
-
-        .btn-onehub:hover {
-            background-color: var(--onehub-gold-hover);
-            color: var(--onehub-dark);
-        }
-
-        .btn-dark-onehub {
-            background-color: var(--onehub-dark);
-            color: #FFFFFF;
-            font-weight: 600;
-            border-radius: 10px;
-            padding: 8px 16px;
-            border: none;
-        }
-
-        .btn-dark-onehub:hover {
-            background-color: #1F2937;
-            color: var(--onehub-gold);
-        }
-
-        .toast-container {
-            z-index: 9999;
+        @media print {
+            body * { visibility: hidden !important; }
+            #printable-document-area, #printable-document-area * { visibility: visible !important; }
+            #printable-document-area {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background: white !important;
+                padding: 20px !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-400 selection:text-slate-950">
 
-    <!-- Top Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-onehub sticky-top shadow-sm">
-        <div class="container">
-            <a class="brand-logo" href="#">
-                <i class="fa-solid fa-layer-group text-warning"></i>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-amber-500/20 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <button onclick="showStorefrontHome()" class="flex items-center gap-3 text-left group">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-display font-extrabold text-xl flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:scale-105 transition">
+                    O
+                </div>
                 <div>
-                    ONE<span>HUB</span>
-                    <span class="brand-tagline">One Platform. Multiple Solutions.</span>
+                    <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">One<span class="text-amber-400">Hub</span></span>
+                    <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block">Complete Business, Facility &amp; Lifestyle Solutions</p>
                 </div>
-            </a>
+            </button>
 
-            <div class="d-flex align-items-center gap-2">
-                <!-- Desktop Search -->
-                <div class="d-none d-md-block me-2">
-                    <input type="text" id="searchInput" class="form-control form-control-sm bg-dark text-white border-secondary rounded-pill px-3" placeholder="Search khussa, cleaning, cars, goats..." onkeyup="filterItems()">
-                </div>
-
-                <!-- Cart Button -->
-                <button class="btn btn-outline-warning btn-sm position-relative rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#cartModal">
-                    <i class="fa-solid fa-bag-shopping me-1"></i> Cart
-                    <span id="cartCountBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openTrackOrdersModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5 transition">
+                    <i data-lucide="file-text" class="w-4 h-4 text-amber-400"></i>
+                    <span>My Bills / Track</span>
                 </button>
 
-                <!-- Admin Add Service / Product Button -->
-                <button class="btn btn-onehub btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#adminAddModal">
-                    <i class="fa-solid fa-plus-circle me-1"></i> Add Service / Product
+                <button onclick="openCartDrawer()" class="relative px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span>Cart</span>
+                    <span id="header-cart-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950 text-amber-400 text-[10px] font-extrabold">0</span>
+                </button>
+
+                <button id="admin-toggle-btn" onclick="handleAdminNavClick()" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span id="admin-toggle-label">Admin</span>
                 </button>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- Mobile Search & Category Filter Bar -->
-    <div class="bg-white border-bottom shadow-sm">
-        <div class="container py-2">
-            <div class="d-md-none mb-2">
-                <input type="text" id="mobileSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Search khussa, cleaning, cars, goats..." onkeyup="syncSearch(this.value)">
-            </div>
-            <div class="category-scroll" id="categoryTabs">
-                <button class="cat-pill active" onclick="selectCategory('All', this)">All Solutions</button>
-                <button class="cat-pill" onclick="selectCategory('Footwear & Fashion', this)">Footwear & Mens Wear</button>
-                <button class="cat-pill" onclick="selectCategory('Deep Cleaning & Pest Control', this)">Deep Cleaning & Pest Control</button>
-                <button class="cat-pill" onclick="selectCategory('Car Wash & Detailing', this)">Car Wash & Detailing</button>
-                <button class="cat-pill" onclick="selectCategory('Rent A Car', this)">Rent A Car</button>
-                <button class="cat-pill" onclick="selectCategory('Goat & Sheep (Livestock)', this)">Goat & Sheep (Livestock)</button>
-                <button class="cat-pill" onclick="selectCategory('Facility & Maintenance', this)">AC, Electric & Plumbing</button>
-            </div>
-        </div>
-    </div>
+    <!-- ==================== STOREFRONT VIEW ==================== -->
+    <main id="storefront-view" class="pb-20">
+        <!-- Hero Banner -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white border-b border-amber-500/20">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.16),transparent_55%)] pointer-events-none"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10">
+                <div class="max-w-3xl space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>One-Stop Business &amp; Lifestyle Hub • Fixed Orders &amp; Custom Quotations</span>
+                    </div>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+                        Complete Business, Facility &amp; Lifestyle Solutions, <span class="text-amber-400">Under OneHub.</span>
+                    </h1>
+                    <p class="text-xs sm:text-base text-slate-300 max-w-2xl">
+                        Category select karein, service ya product ki details dekhein, aur fixed price items ya custom quotation ek hi cart se order karein.
+                    </p>
+                </div>
 
-    <!-- Main Listing Grid -->
-    <main class="container py-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-            <div>
-                <h4 class="fw-bold mb-0" id="currentCategoryTitle">All Services & Products</h4>
-                <p class="text-muted small mb-0">Tap any card to swipe through all photos/colors, select variants, or book via WhatsApp.</p>
+                <!-- Search Bar -->
+                <div class="mt-6 max-w-xl">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="Search services, products, categories..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-400">
+                    </div>
+                </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-dark text-warning px-3 py-2 rounded-pill" id="itemCounter">0 Items</span>
-            </div>
-        </div>
+        </section>
 
-        <div class="row g-4" id="itemsGrid">
-            <!-- Cards dynamically rendered via JavaScript -->
-        </div>
+        <!-- Category Filter Pills & VIP Spotlight -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-pills-bar"></div>
+            <div id="category-cards-showcase" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4"></div>
+        </section>
+
+        <!-- Single Product / Service App-Style Detail Screen -->
+        <section id="service-detail-screen" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"></section>
+
+        <!-- Services & Products Catalog Grid -->
+        <section id="services-catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 id="active-category-title" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">All Business Services &amp; Products</h2>
+                    <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500">Select any service or product to view full details, add custom notes, or add to cart</p>
+                </div>
+                <span id="service-count-badge" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">0 Available</span>
+            </div>
+
+            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </section>
     </main>
 
-    <!-- ========================================================= -->
-    <!-- MODAL 1: ADMIN ADD SERVICE / PRODUCT (ALL SETTINGS READY) -->
-    <!-- ========================================================= -->
-    <div class="modal fade" id="adminAddModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content border-0 rounded-4 shadow-lg">
-                <div class="modal-header bg-dark text-white border-0">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-circle-plus text-warning me-2"></i>Add Service / Product</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+    <!-- ==================== ADMIN PORTAL VIEW ==================== -->
+    <section id="admin-portal-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24">
+        <div class="bg-slate-950 text-white rounded-3xl p-5 sm:p-6 mb-6 border border-amber-500/30 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider">VIP Management Console</span>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl mt-1">OneHub Admin Dashboard</h2>
+                <p class="text-xs text-slate-400">Manage Categories, Services, Discounts, Vendors Directory &amp; Customer Orders</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="showStorefrontHome()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Back to Storefront</span>
+                </button>
+                <button onclick="adminLogout()" class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold">
+                    Lock Admin
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Navigation Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6">
+            <button onclick="switchAdminTab('orders')" id="admin-tab-btn-orders" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400">
+                Orders &amp; Quotations
+            </button>
+            <button onclick="switchAdminTab('services')" id="admin-tab-btn-services" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200">
+                Services &amp; Products
+            </button>
+            <button onclick="switchAdminTab('categories')" id="admin-tab-btn-categories" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200">
+                Categories &amp; Discounts
+            </button>
+            <button onclick="switchAdminTab('vendors')" id="admin-tab-btn-vendors" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5">
+                <i data-lucide="contact" class="w-4 h-4 text-emerald-600"></i>
+                <span>Vendors Directory</span>
+            </button>
+        </div>
+
+        <!-- Admin Tab Contents -->
+        <div id="admin-tab-orders" class="space-y-4"></div>
+        <div id="admin-tab-services" class="hidden space-y-6"></div>
+        <div id="admin-tab-categories" class="hidden space-y-6"></div>
+        <div id="admin-tab-vendors" class="hidden space-y-6"></div>
+    </section>
+
+    <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCartDrawer()" class="absolute inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-2xl flex flex-col">
+            <div class="p-5 bg-slate-950 text-white flex items-center justify-between border-b border-amber-500/20">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-display font-extrabold text-lg">Your OneHub Cart</h3>
                 </div>
-                <div class="modal-body p-4">
-                    <form id="addItemForm">
-                        <div class="row g-3">
-                            <!-- Category -->
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold small">Category *</label>
-                                <select id="formCategory" class="form-select rounded-3" required>
-                                    <option value="Footwear & Fashion">Footwear & Fashion</option>
-                                    <option value="Deep Cleaning & Pest Control">Deep Cleaning & Pest Control</option>
-                                    <option value="Car Wash & Detailing">Car Wash & Detailing</option>
-                                    <option value="Rent A Car">Rent A Car</option>
-                                    <option value="Goat & Sheep (Livestock)">Goat & Sheep (Livestock)</option>
-                                    <option value="Facility & Maintenance">Facility & Maintenance</option>
-                                </select>
-                            </div>
+                <button onclick="closeCartDrawer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
 
-                            <!-- Sub-Section -->
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold small">Sub-Section (Optional)</label>
-                                <input type="text" id="formSubSection" class="form-control rounded-3" placeholder="e.g. Easy Walk Bridal & Festive Khussa">
-                            </div>
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
 
-                            <!-- Title / Name -->
-                            <div class="col-12">
-                                <label class="form-label fw-bold small">Title / Name *</label>
-                                <input type="text" id="formTitle" class="form-control rounded-3" placeholder="Service or Product Name" required>
-                            </div>
-
-                            <!-- Pricing Mode, Price, Discount -->
-                            <div class="col-md-4">
-                                <label class="form-label fw-bold small">Pricing Mode</label>
-                                <select id="formPricingMode" class="form-select rounded-3">
-                                    <option value="Fixed Price">Fixed Price</option>
-                                    <option value="Starting From">Starting From</option>
-                                    <option value="Per Day">Per Day (Rent)</option>
-                                    <option value="Per Seat / Sq.Ft">Per Seat / Sq.Ft</option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-bold small">Price (Rs.) *</label>
-                                <input type="number" id="formPrice" class="form-control rounded-3" value="1600" min="0" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label fw-bold small">Item Discount (%)</label>
-                                <input type="number" id="formDiscount" class="form-control rounded-3" value="0" min="0" max="95">
-                            </div>
-
-                            <!-- Colors / Variants / Options (Comma Separated) -->
-                            <div class="col-12">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label class="form-label fw-bold small mb-0 text-dark">
-                                        Available Colors / Options (Comma Separated)
-                                    </label>
-                                    <div class="d-flex gap-1">
-                                        <span class="preset-chip" onclick="fillVariantPreset('khussa')">+ 8 Khussa Colors</span>
-                                        <span class="preset-chip" onclick="fillVariantPreset('cars')">+ Car Types</span>
-                                        <span class="preset-chip" onclick="fillVariantPreset('livestock')">+ Goat Details</span>
-                                    </div>
-                                </div>
-                                <input type="text" id="formVariants" class="form-control rounded-3 border-warning" placeholder="Blush Pink, Deep Maroon, Royal Gold, Mint Green, Jet Black, Champagne Peach, Peacock Teal, Ivory Off-White">
-                                <div class="form-text small">Write colors or options separated by commas (e.g. Pink, Maroon, Gold). Customers can tap to select!</div>
-                            </div>
-
-                            <!-- Full Description & Details -->
-                            <div class="col-12">
-                                <label class="form-label fw-bold small">Full Description & Details *</label>
-                                <textarea id="formDescription" rows="5" class="form-control rounded-3" placeholder="Enter complete product specifications, sizes, service details..." required></textarea>
-                            </div>
-
-                            <!-- Multiple Image Upload -->
-                            <div class="col-12">
-                                <label class="form-label fw-bold small">Upload Images (1st Image = Main Display Cover, Rest = Swipe Gallery) *</label>
-                                <div class="upload-dropzone" onclick="document.getElementById('multiImageInput').click()">
-                                    <i class="fa-solid fa-images fa-2x text-warning mb-2"></i>
-                                    <p class="fw-bold mb-1">Click to Select Multiple Images (All Colors / Angles)</p>
-                                    <p class="text-muted small mb-0">Select your Display Cover photo first, then select all other color/angle photos together. Automatically optimized for fast loading!</p>
-                                    <input type="file" id="multiImageInput" multiple accept="image/*" class="d-none" onchange="handleMultipleImages(event)">
-                                </div>
-                                <!-- Selected Images Preview -->
-                                <div id="uploadPreviewList" class="d-flex flex-wrap gap-2 mt-3"></div>
-                            </div>
-                        </div>
-                    </form>
+            <!-- Checkout Form Footer -->
+            <div id="cart-checkout-footer" class="p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+                <div class="flex items-center justify-between text-sm font-bold">
+                    <span class="text-slate-600">Estimated Fixed Items Total:</span>
+                    <span id="cart-total-display" class="font-display font-extrabold text-lg text-slate-900">Rs. 0</span>
                 </div>
-                <div class="modal-footer border-0 bg-light">
-                    <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-onehub px-4" onclick="saveNewItem()">
-                        <i class="fa-solid fa-check me-1"></i> Save Item
-                    </button>
+                <p id="cart-split-notice" class="hidden text-[11px] bg-amber-50 border border-amber-300 text-amber-900 p-2.5 rounded-xl font-medium">
+                    Note: Aapke cart mein Fixed Price items aur Quotation Services dono hain — dono ke liye alag-alag official slips generate hongi!
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input type="text" id="cust-name" placeholder="Your Full Name *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                    <input type="tel" id="cust-phone" placeholder="WhatsApp Number (03xx...) *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
                 </div>
+                <input type="text" id="cust-address" placeholder="Complete Address / Area (e.g. Gulshan, Clifton, Site...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                <button onclick="submitCustomerOrder()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-amber-500/25 transition">
+                    Confirm Order / Request Quotation
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- MODAL 2: CUSTOMER SWIPE GALLERY & ITEM DETAILS MODAL      -->
-    <!-- ========================================================= -->
-    <div class="modal fade" id="itemDetailModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content border-0 rounded-4 overflow-hidden">
-                <div class="modal-header bg-dark text-white border-0">
-                    <div>
-                        <span class="badge bg-warning text-dark me-2" id="detailCategoryBadge">Category</span>
-                        <span class="small text-light" id="detailSubSectionText">Sub-Section</span>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="row g-4">
-                        <!-- Left Column: Swipeable Image Carousel + Thumbnails -->
-                        <div class="col-lg-6">
-                            <div id="productSwipeCarousel" class="carousel slide border rounded-4 bg-light p-2" data-bs-touch="true" data-bs-interval="false">
-                                <div class="carousel-inner" id="carouselInnerSlides">
-                                    <!-- Slides injected dynamically -->
-                                </div>
-                                <button class="carousel-control-prev" type="button" data-bs-target="#productSwipeCarousel" data-bs-slide="prev" id="carouselPrevBtn">
-                                    <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
-                                </button>
-                                <button class="carousel-control-next" type="button" data-bs-target="#productSwipeCarousel" data-bs-slide="next" id="carouselNextBtn">
-                                    <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
-                                </button>
-                            </div>
-
-                            <!-- Swipe Hint & Thumbnails -->
-                            <div class="text-center mt-2">
-                                <span class="badge bg-light text-dark border small mb-2">
-                                    <i class="fa-solid fa-hand-pointer text-warning me-1"></i> Swipe left/right or tap thumbnails to view all photos
-                                </span>
-                                <div class="d-flex justify-content-center flex-wrap gap-2" id="carouselThumbnails">
-                                    <!-- Thumbnails injected dynamically -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Details, Color Selector & Booking -->
-                        <div class="col-lg-6 d-flex flex-column justify-content-between">
-                            <div>
-                                <h3 class="fw-bold mb-2" id="detailTitle">Item Title</h3>
-                                <div class="d-flex align-items-baseline gap-2 mb-3">
-                                    <span class="fs-3 fw-extrabold text-dark" id="detailFinalPrice">Rs. 1,600</span>
-                                    <span class="text-muted text-decoration-line-through small" id="detailOriginalPrice"></span>
-                                    <span class="badge bg-danger" id="detailDiscountBadge"></span>
-                                    <span class="badge bg-secondary" id="detailPricingMode">Fixed Price</span>
-                                </div>
-
-                                <!-- Variant / Color Selection -->
-                                <div id="detailVariantsSection" class="mb-3 p-3 bg-light rounded-3 border">
-                                    <label class="fw-bold small d-block mb-2">
-                                        Select Color / Option: <span class="text-dark bg-warning px-2 py-1 rounded ms-1" id="selectedVariantLabel">Default</span>
-                                    </label>
-                                    <div class="d-flex flex-wrap gap-2" id="detailVariantsList">
-                                        <!-- Variant buttons injected dynamically -->
-                                    </div>
-                                </div>
-
-                                <!-- Description -->
-                                <div class="mb-4">
-                                    <h6 class="fw-bold text-uppercase small text-muted">Description & Details</h6>
-                                    <div id="detailDescription" class="small text-dark" style="white-space: pre-line; line-height: 1.65;"></div>
-                                </div>
-                            </div>
-
-                            <!-- Action Buttons -->
-                            <div class="d-grid gap-2 d-md-flex pt-3 border-top">
-                                <button class="btn btn-onehub flex-grow-1 py-3" onclick="addCurrentToCart()">
-                                    <i class="fa-solid fa-cart-plus me-2"></i> Add to Cart / Booking List
-                                </button>
-                                <button class="btn btn-success fw-bold py-3 px-4 rounded-3" onclick="orderDirectWhatsApp()">
-                                    <i class="fa-brands fa-whatsapp fa-lg me-1"></i> Book on WhatsApp
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <!-- ==================== UNIVERSAL MODAL ==================== -->
+    <div id="universal-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeModal()" class="absolute inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+        <div id="universal-modal-box" class="relative z-10 bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200"></div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- MODAL 3: CART & CHECKOUT SUMMARY                          -->
-    <!-- ========================================================= -->
-    <div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 rounded-4">
-                <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-bag-shopping text-warning me-2"></i>Your OneHub Order / Booking</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body" id="cartItemsContainer">
-                    <p class="text-muted text-center py-4">Your cart is empty.</p>
-                </div>
-                <div class="modal-footer justify-content-between bg-light">
-                    <div>
-                        <span class="small text-muted d-block">Estimated Total</span>
-                        <span class="fw-bold fs-5" id="cartTotalAmount">Rs. 0</span>
-                    </div>
-                    <button class="btn btn-success fw-bold rounded-3 px-4" onclick="checkoutViaWhatsApp()">
-                        <i class="fa-brands fa-whatsapp me-1"></i> Send Order on WhatsApp
-                    </button>
-                </div>
-            </div>
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-8 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p class="font-display font-bold text-white text-sm">One<span class="text-amber-400">Hub</span> Karachi</p>
+            <p>Complete Business, Facility &amp; Lifestyle Solutions</p>
+            <p class="text-slate-500 pt-1">Direct Support: +92 322 2384288</p>
         </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert">
-            <div class="d-flex">
-                <div class="toast-body" id="toastMessage">Item saved successfully!</div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    </footer>
 
     <script>
-        // ==========================================
-        // 1. INITIAL SAMPLE DATA (READY TO USE)
-        // ==========================================
-        const defaultItems = [
+        // ==================== STORAGE KEYS & INITIAL DATA ====================
+        const STORAGE_KEY = 'onehub_vip_state_v3';
+        const LEGACY_KEYS = ['onehub_vip_state_v2', 'onehub_vip_state_v1', 'onehub_state'];
+        const SEEDED_FLAG_KEY = 'onehub_initial_seeded_v3';
+        const CUSTOM_PACK_V4_KEY = 'onehub_custom_pack_v4';
+        const DELETED_IDS_KEY = 'onehub_deleted_ids_v3';
+        const ADMIN_PASS = 'onehub786';
+        const ONEHUB_WHATSAPP = '923222384288';
+
+        const DEFAULT_CATEGORIES = [
+            { id: 'cat-facility', name: 'Facility Management', icon: 'building-2', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Office Boy, Janitorial Staff, Electrician, Plumber & Security Services' },
+            { id: 'cat-corporate', name: 'Corporate & IT Supplies', icon: 'briefcase', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Stationery, Printing, Networking & Office Equipment' },
+            { id: 'cat-lifestyle', name: 'Lifestyle & Rentals', icon: 'car', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Rent a Car, Footwear, Apparel & Custom Requests' }
+        ];
+
+        const DEFAULT_SERVICES = [
             {
-                id: 1,
-                category: "Footwear & Fashion",
-                subSection: "Easy Walk Bridal & Festive Khussa",
-                title: "Easy Walk Handcrafted Peacock Embroidered Khussa (8 Colors)",
-                pricingMode: "Fixed Price",
-                price: 1600,
-                discount: 0,
-                variants: ["Royal Gold", "Blush Pink", "Deep Maroon", "Mint Green", "Jet Black", "Champagne Peach", "Peacock Teal", "Ivory Off-White"],
-                description: "Step into elegance and all-day comfort with Easy Walk’s signature handcrafted Peacock Embroidered Khussa collection. Designed for weddings, Eid, parties, and festive wear.\n\n• Intricate Handwork: Premium peacock-inspired embroidery with shimmering sequins, beads, and cut-dana detailing\n• Ultra-Comfortable Sole: Double-padded cushioned insole with a subtle low wedge heel\n• 8 Stunning Colors: Royal Gold, Blush Pink, Deep Maroon, Mint Green, Jet Black, Champagne Peach, Peacock Teal, and Ivory Off-White\n• Available Sizes: Standard women's sizes 6, 7, 8, 9, and 10\n• Cash on Delivery & Nationwide Shipping available via OneHub!",
-                images: [
-                    "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=800&q=80"
-                ]
-            },
-            {
-                id: 2,
-                category: "Deep Cleaning & Pest Control",
-                subSection: "Upholstery & Carpet Deep Cleaning",
-                title: "Professional Sofa & Carpet Deep Cleaning",
-                pricingMode: "Starting From",
-                price: 2500,
+                id: 'srv-sofa-clean',
+                categoryId: 'cat-facility',
+                section: '',
+                title: 'Sofa & Carpet Deep Cleaning',
+                priceType: 'fixed',
+                price: 350,
                 discount: 10,
-                variants: ["5-Seater Sofa", "7-Seater Sofa", "L-Shape Sofa", "Full Room Carpet"],
-                description: "Deep extraction cleaning and sanitization service for all types of fabric, velvet, and leather sofas & carpets.\n\n• High-Power Dry Vacuuming to Remove Dust & Mites\n• Eco-Friendly Foam Shampooing & Deep Scrubbing\n• Tough Stain, Spot & Odor Removal Treatment\n• Wet Vacuum Extraction for Fast Drying",
-                images: [
-                    "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80"
-                ]
+                note: 'Per seat deep stain removal & sanitization by trained staff.',
+                image: ''
             },
             {
-                id: 3,
-                category: "Car Wash & Detailing",
-                subSection: "Car Detailing & Washing Services",
-                title: "Premium Car Wash & Full Detailing Package",
-                pricingMode: "Fixed Price",
-                price: 4500,
-                discount: 15,
-                variants: ["Economy (Swift/Alto/Mira)", "Executive Sedan (Civic/Corolla)", "SUV & 4x4 (Prado/Fortuner/Revo)"],
-                description: "Complete professional auto care & detailing package for all vehicle types. Includes:\n\n• Exterior Snow Foam Wash & High-Pressure Rinse\n• Interior Deep Vacuuming, Carpet & Seat Shampooing\n• Dashboard, Console & Door Panel Cleaning & Polishing\n• Engine Bay Cleaning & Tire Dressing\n• Exterior Waxing & Paint Gloss Enhancement",
-                images: [
-                    "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=800&q=80"
-                ]
+                id: 'srv-electrician',
+                categoryId: 'cat-facility',
+                section: '',
+                title: 'Expert Electrician & Plumber Visit',
+                priceType: 'quote',
+                price: 0,
+                discount: 0,
+                note: 'Wiring, fixture installation, pipe repair & leak detection.',
+                image: ''
+            },
+            {
+                id: 'srv-office-boy',
+                categoryId: 'cat-facility',
+                section: '',
+                title: 'Monthly Office Boy & Janitorial Staff',
+                priceType: 'quote',
+                price: 0,
+                discount: 0,
+                note: 'Verified, uniformed staff for offices, clinics & commercial spaces.',
+                image: ''
             }
         ];
 
-        // Load from localStorage safely
-        let items = [];
-        try {
-            const saved = localStorage.getItem('onehub_items_v2');
-            items = saved ? JSON.parse(saved) : defaultItems;
-        } catch (e) {
-            items = defaultItems;
-        }
+        window.appState = {
+            categories: [],
+            services: [],
+            orders: [],
+            vendors: [],
+            cart: [],
+            activeCategory: 'all',
+            isAdminAuthenticated: false,
+            activeAdminTab: 'orders',
+            vendorServiceFilter: 'all',
+            selectedVendorDetailId: null
+        };
 
-        let currentCategory = 'All';
-        let uploadedCompressedImages = [];
-        let activeDetailItem = null;
-        let selectedVariant = '';
-        let cart = [];
-
-        // ==========================================
-        // 2. RENDER CARDS IN GRID
-        // ==========================================
-        function renderItems() {
-            const grid = document.getElementById('itemsGrid');
-            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
-            grid.innerHTML = '';
-
-            const filtered = items.filter(item => {
-                const matchCat = currentCategory === 'All' || item.category === currentCategory;
-                const matchSearch = item.title.toLowerCase().includes(searchQuery) ||
-                                    item.description.toLowerCase().includes(searchQuery) ||
-                                    (item.subSection && item.subSection.toLowerCase().includes(searchQuery));
-                return matchCat && matchSearch;
-            });
-
-            document.getElementById('itemCounter').innerText = `${filtered.length} Item${filtered.length !== 1 ? 's' : ''}`;
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <i class="fa-solid fa-box-open fa-3x text-muted mb-3"></i>
-                        <h5 class="fw-bold">No items found in this category</h5>
-                        <p class="text-muted small">Click "Add Service / Product" at the top right to add your item!</p>
-                    </div>
-                `;
-                return;
-            }
-
-            filtered.forEach(item => {
-                const finalPrice = item.discount > 0
-                    ? Math.round(item.price - (item.price * item.discount / 100))
-                    : item.price;
-
-                const mainImg = item.images && item.images.length > 0
-                    ? item.images[0]
-                    : 'https://placehold.co/600x400/111827/F59E0B?text=OneHub';
-
-                const photoCount = item.images ? item.images.length : 1;
-
-                const variantBadges = item.variants && item.variants.length > 0
-                    ? `<div class="d-flex flex-wrap gap-1 mt-2">
-                        ${item.variants.slice(0, 4).map(v => `<span class="variant-pill">${v}</span>`).join('')}
-                        ${item.variants.length > 4 ? `<span class="variant-pill bg-dark text-warning">+${item.variants.length - 4} more</span>` : ''}
-                       </div>`
-                    : '';
-
-                const cardHTML = `
-                    <div class="col-sm-6 col-lg-4 col-xl-3">
-                        <div class="item-card">
-                            <div class="card-img-wrapper" style="cursor:pointer;" onclick="openDetailModal(${item.id})">
-                                <img src="${mainImg}" alt="${item.title}">
-                                ${item.subSection ? `<span class="subsec-badge">${item.subSection}</span>` : ''}
-                                ${item.discount > 0 ? `<span class="discount-badge">-${item.discount}% OFF</span>` : ''}
-                                <button type="button" class="delete-card-btn" title="Remove Item" onclick="event.stopPropagation(); deleteItem(${item.id})">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                                <span class="multi-img-badge">
-                                    <i class="fa-regular fa-images me-1 text-warning"></i> ${photoCount} Photo${photoCount > 1 ? 's' : ''}
-                                </span>
-                            </div>
-                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
-                                <div>
-                                    <span class="text-muted small fw-semibold">${item.category}</span>
-                                    <h6 class="fw-bold mt-1 mb-1" style="cursor:pointer;" onclick="openDetailModal(${item.id})">${item.title}</h6>
-                                    ${variantBadges}
-                                </div>
-                                <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <span class="fw-extrabold text-dark fs-6">Rs. ${finalPrice.toLocaleString()}</span>
-                                        ${item.discount > 0 ? `<span class="text-muted text-decoration-line-through small ms-1">Rs. ${item.price.toLocaleString()}</span>` : ''}
-                                    </div>
-                                    <button class="btn btn-dark-onehub btn-sm" onclick="openDetailModal(${item.id})">
-                                        View <i class="fa-solid fa-arrow-right ms-1"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                grid.insertAdjacentHTML('beforeend', cardHTML);
-            });
-        }
-
-        function deleteItem(id) {
-            items = items.filter(i => i.id !== id);
-            saveToStorage();
-            renderItems();
-            showToast("Item removed.");
-        }
-
-        function saveToStorage() {
+        // ==================== STATE PERSISTENCE & SAFE RECOVERY ====================
+        function getDeletedIds() {
             try {
-                localStorage.setItem('onehub_items_v2', JSON.stringify(items));
+                return JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '[]');
             } catch (e) {
-                console.warn("Local storage quota reached, items remain active in current session.");
+                return [];
             }
         }
 
-        // ==========================================
-        // 3. CATEGORY, SEARCH & PRESETS
-        // ==========================================
-        function selectCategory(cat, btnElement) {
-            currentCategory = cat;
-            document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.remove('active'));
-            btnElement.classList.add('active');
-            document.getElementById('currentCategoryTitle').innerText = cat === 'All' ? 'All Services & Products' : cat;
-            renderItems();
-        }
-
-        function syncSearch(val) {
-            document.getElementById('searchInput').value = val;
-            renderItems();
-        }
-
-        function filterItems() {
-            renderItems();
-        }
-
-        function fillVariantPreset(type) {
-            const input = document.getElementById('formVariants');
-            if (type === 'khussa') {
-                input.value = "Royal Gold, Blush Pink, Deep Maroon, Mint Green, Jet Black, Champagne Peach, Peacock Teal, Ivory Off-White";
-            } else if (type === 'cars') {
-                input.value = "Economy (Swift/Alto/Mira), Executive Sedan (Civic/Corolla/City), SUV & 4x4 (Prado/Fortuner/Revo)";
-            } else if (type === 'livestock') {
-                input.value = "2 Daant (Teeth), 4 Daant (Teeth), Vaccinated & Healthy, Home Delivery Available";
+        function markIdAsDeleted(id) {
+            const list = getDeletedIds();
+            if (!list.includes(id)) {
+                list.push(id);
+                localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(list));
             }
         }
 
-        // ==========================================
-        // 4. IMAGE COMPRESSION & MULTI-UPLOAD
-        // ==========================================
-        function compressImage(file, maxWidth = 900, quality = 0.82) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const img = new Image();
-                    img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.src = event.target.result;
+        function saveAppState() {
+            try {
+                const toSave = {
+                    categories: window.appState.categories,
+                    services: window.appState.services,
+                    orders: window.appState.orders,
+                    vendors: window.appState.vendors,
+                    cart: window.appState.cart
                 };
-                reader.readAsDataURL(file);
-            });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+            } catch (e) {
+                console.error('Error saving state:', e);
+            }
         }
 
-        async function handleMultipleImages(event) {
-            const files = Array.from(event.target.files);
-            if (files.length === 0) return;
-
-            showToast(`Processing ${files.length} image(s)...`);
-
-            for (const file of files) {
-                if (uploadedCompressedImages.length >= 12) {
-                    showToast("Maximum 12 images allowed per item.");
-                    break;
+        function loadAppState() {
+            let loaded = false;
+            try {
+                let raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    for (const k of LEGACY_KEYS) {
+                        const legacyRaw = localStorage.getItem(k);
+                        if (legacyRaw) {
+                            raw = legacyRaw;
+                            break;
+                        }
+                    }
                 }
-                const compressedDataUrl = await compressImage(file);
-                uploadedCompressedImages.push(compressedDataUrl);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    window.appState.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
+                    window.appState.services = Array.isArray(parsed.services) ? parsed.services : [];
+                    window.appState.orders = Array.isArray(parsed.orders) ? parsed.orders : [];
+                    window.appState.vendors = Array.isArray(parsed.vendors) ? parsed.vendors : [];
+                    window.appState.cart = Array.isArray(parsed.cart) ? parsed.cart : [];
+                    loaded = true;
+                }
+            } catch (e) {
+                console.error('Error loading state:', e);
             }
 
-            renderUploadPreviews();
-            event.target.value = ''; // Reset input so same files can be re-selected if needed
+            const alreadySeeded = localStorage.getItem(SEEDED_FLAG_KEY);
+            const deletedIds = getDeletedIds();
+
+            if (!alreadySeeded && (!loaded || (window.appState.categories.length === 0 && window.appState.services.length === 0))) {
+                window.appState.categories = DEFAULT_CATEGORIES.filter(c => !deletedIds.includes(c.id));
+                window.appState.services = DEFAULT_SERVICES.filter(s => !deletedIds.includes(s.id));
+                localStorage.setItem(SEEDED_FLAG_KEY, '1');
+                saveAppState();
+            }
+
+            // One-time safe addition of Cattle Farming, Rent a Car, and Women Footwear
+            if (!localStorage.getItem(CUSTOM_PACK_V4_KEY)) {
+                const extraCategories = [
+                    {
+                        id: 'cat-cattle-farming',
+                        name: 'Cattle Farming',
+                        icon: 'sprout',
+                        color: 'from-slate-800 to-slate-950',
+                        discount: 0,
+                        desc: 'Healthy Goats, Sheep, Cows & Bulls — Live Weight & Farm Supply (Quotation Based)'
+                    },
+                    {
+                        id: 'cat-rent-a-car',
+                        name: 'Rent a Car',
+                        icon: 'car',
+                        color: 'from-slate-800 to-slate-950',
+                        discount: 0,
+                        desc: 'Luxury SUVs, Executive Sedans & Economy Hatchbacks — With or Without Driver'
+                    },
+                    {
+                        id: 'cat-women-footwear',
+                        name: 'Women Footwear',
+                        icon: 'shopping-bag',
+                        color: 'from-slate-800 to-slate-950',
+                        discount: 0,
+                        desc: 'Trendy Ladies Heels, Casual Sandals, Bridal Wear & Everyday Comfort Collection'
+                    }
+                ];
+
+                const extraServices = [
+                    // Cattle Farming (Quote Mode)
+                    {
+                        id: 'srv-cattle-goat-sheep',
+                        categoryId: 'cat-cattle-farming',
+                        section: 'Small Livestock',
+                        title: 'Goat & Sheep (Bakra / Dumba) Supply',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Healthy farm-raised goats & sheep for Qurbani, Sadqah, events, or bulk orders. Apna required weight aur quantity note mein likhein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-cattle-cow-bull',
+                        categoryId: 'cat-cattle-farming',
+                        section: 'Large Cattle',
+                        title: 'Cow & Bull (Bachra / Bail) Farm Supply',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Heavy & medium breed cattle directly from farm with health check & transport option.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-cattle-farm-booking',
+                        categoryId: 'cat-cattle-farming',
+                        section: 'Farm & Dairy',
+                        title: 'Custom Cattle Farming & Bulk Livestock Order',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Custom livestock sourcing, farm visit scheduling, aur wholesale cattle rates ke liye quote mangwayein.',
+                        image: ''
+                    },
+
+                    // Rent a Car (Quote Mode — Vehicle Tiers)
+                    {
+                        id: 'srv-car-suv-4x4',
+                        categoryId: 'cat-rent-a-car',
+                        section: 'SUV & 4x4 Luxury',
+                        title: 'SUV & 4x4 (Prado, Fortuner, Vigo / Revo)',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Protocol, out-of-city trips, corporate visits & weddings ke liye Prado, Toyota Fortuner aur Vigo/Revo. Date aur route mention karein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-car-sedan',
+                        categoryId: 'cat-rent-a-car',
+                        section: 'Executive Sedans',
+                        title: 'Executive Sedans (Honda Civic, Corolla, Honda City)',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Comfortable AC sedans (Civic, Grande/Corolla, Honda City, Yaris) daily, weekly ya monthly rental ke liye.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-car-economy',
+                        categoryId: 'cat-rent-a-car',
+                        section: 'Economy & Hatchbacks',
+                        title: 'Economy Cars (Suzuki Swift, Alto, Daihatsu Mira)',
+                        priceType: 'quote',
+                        price: 0,
+                        discount: 0,
+                        note: 'Fuel-efficient city drive cars (Swift, Alto, Mira, Cultus) within Karachi & outstation packages.',
+                        image: ''
+                    },
+
+                    // Women Footwear (Fixed Price Mode)
+                    {
+                        id: 'srv-wf-casual-flats',
+                        categoryId: 'cat-women-footwear',
+                        section: 'Casual & Everyday',
+                        title: 'Ladies Soft Comfort Flats & Daily Sandals',
+                        priceType: 'fixed',
+                        price: 1850,
+                        discount: 0,
+                        note: 'Lightweight cushioned sole everyday sandals & flats. Note mein apna shoe size (36–41) aur color likhein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-wf-party-heels',
+                        categoryId: 'cat-women-footwear',
+                        section: 'Party & Formal Wear',
+                        title: 'Stylish Block Heels & Festive Fancy Sandals',
+                        priceType: 'fixed',
+                        price: 2950,
+                        discount: 0,
+                        note: 'Elegant party & wedding wear block heels with anti-slip sole. Apna size (36–41) note box mein likhein.',
+                        image: ''
+                    },
+                    {
+                        id: 'srv-wf-khussa-slippers',
+                        categoryId: 'cat-women-footwear',
+                        section: 'Traditional & Ethnic',
+                        title: 'Handcrafted Embroidered Khussa & Ethnic Slippers',
+                        priceType: 'fixed',
+                        price: 2200,
+                        discount: 0,
+                        note: 'Soft padded traditional embroidered khussa for casual & festive outfits. Shoe size (36–41) note mein mention karein.',
+                        image: ''
+                    }
+                ];
+
+                let changed = false;
+                extraCategories.forEach(cat => {
+                    if (!deletedIds.includes(cat.id) && !window.appState.categories.some(c => c.id === cat.id)) {
+                        window.appState.categories.push(cat);
+                        changed = true;
+                    }
+                });
+
+                extraServices.forEach(srv => {
+                    if (!deletedIds.includes(srv.id) && !window.appState.services.some(s => s.id === srv.id)) {
+                        window.appState.services.push(srv);
+                        changed = true;
+                    }
+                });
+
+                localStorage.setItem(CUSTOM_PACK_V4_KEY, '1');
+                if (changed) saveAppState();
+            }
         }
 
-        function renderUploadPreviews() {
-            const container = document.getElementById('uploadPreviewList');
-            container.innerHTML = '';
-            uploadedCompressedImages.forEach((src, index) => {
-                container.insertAdjacentHTML('beforeend', `
-                    <div class="preview-thumb-box">
-                        <img src="${src}" alt="Preview ${index + 1}">
-                        ${index === 0 ? '<span class="cover-tag">COVER</span>' : ''}
-                        <button type="button" class="remove-img-btn" onclick="removeUploadedImage(${index})">&times;</button>
-                    </div>
-                `);
-            });
-        }
-
-        function removeUploadedImage(index) {
-            uploadedCompressedImages.splice(index, 1);
-            renderUploadPreviews();
-        }
-
-        function saveNewItem() {
-            const category = document.getElementById('formCategory').value;
-            const subSection = document.getElementById('formSubSection').value.trim();
-            const title = document.getElementById('formTitle').value.trim();
-            const pricingMode = document.getElementById('formPricingMode').value;
-            const price = parseFloat(document.getElementById('formPrice').value) || 0;
-            const discount = parseFloat(document.getElementById('formDiscount').value) || 0;
-            const variantsRaw = document.getElementById('formVariants').value.trim();
-            const description = document.getElementById('formDescription').value.trim();
-
-            if (!title) {
-                showToast("Please enter Title / Name!");
-                return;
+        // ==================== CORE HELPER & UTILITY FUNCTIONS ====================
+        window.checkAdminUrlParam = function() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('admin') === '1') {
+                    handleAdminNavClick();
+                }
+            } catch (e) {
+                console.warn('URL param check skipped:', e);
             }
-            if (!description) {
-                showToast("Please enter Full Description & Details!");
-                return;
-            }
-            if (uploadedCompressedImages.length === 0) {
-                showToast("Please upload at least 1 image!");
-                return;
-            }
+        };
 
-            const variants = variantsRaw
-                ? variantsRaw.split(',').map(v => v.trim()).filter(v => v !== '')
-                : [];
+        window.openModal = function(htmlContent) {
+            const modal = document.getElementById('universal-modal');
+            const box = document.getElementById('universal-modal-box');
+            if (!modal || !box) return;
+            box.innerHTML = htmlContent;
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        };
 
-            const newItem = {
-                id: Date.now(),
-                category,
-                subSection,
-                title,
-                pricingMode,
-                price,
-                discount,
-                variants,
-                description,
-                images: [...uploadedCompressedImages]
+        window.closeModal = function() {
+            const modal = document.getElementById('universal-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.showToast = function(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-950 border-emerald-500 text-emerald-100',
+                error: 'bg-rose-950 border-rose-500 text-rose-100',
+                info: 'bg-slate-900 border-amber-500 text-amber-100'
             };
 
-            items.unshift(newItem);
-            saveToStorage();
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold">✕</button>
+            `;
+            container.appendChild(toast);
 
-            // Reset Form
-            document.getElementById('addItemForm').reset();
-            uploadedCompressedImages = [];
-            renderUploadPreviews();
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove();
+            }, 3500);
+        };
 
-            // Close Modal & Refresh
-            const modalEl = document.getElementById('adminAddModal');
-            const modalInstance = bootstrap.Modal.getInstance(modalEl);
-            if (modalInstance) modalInstance.hide();
-
-            renderItems();
-            showToast("Saved! Display cover & swipe gallery are live.");
+        function getFallbackBannerUrl(title) {
+            const label = encodeURIComponent((title || 'OneHub').slice(0, 26));
+            return `https://placehold.co/800x500/0f172a/fbbf24?text=${label}`;
         }
 
-        // ==========================================
-        // 5. CUSTOMER SWIPE MODAL & VARIANT SYNC
-        // ==========================================
-        function openDetailModal(id) {
-            const item = items.find(i => i.id === id);
-            if (!item) return;
-            activeDetailItem = item;
-
-            document.getElementById('detailCategoryBadge').innerText = item.category;
-            document.getElementById('detailSubSectionText').innerText = item.subSection || '';
-            document.getElementById('detailTitle').innerText = item.title;
-            document.getElementById('detailPricingMode').innerText = item.pricingMode;
-            document.getElementById('detailDescription').innerText = item.description;
-
-            const finalPrice = item.discount > 0
-                ? Math.round(item.price - (item.price * item.discount / 100))
-                : item.price;
-
-            document.getElementById('detailFinalPrice').innerText = `Rs. ${finalPrice.toLocaleString()}`;
-            if (item.discount > 0) {
-                document.getElementById('detailOriginalPrice').innerText = `Rs. ${item.price.toLocaleString()}`;
-                document.getElementById('detailDiscountBadge').innerText = `${item.discount}% OFF`;
-                document.getElementById('detailDiscountBadge').style.display = 'inline-block';
-            } else {
-                document.getElementById('detailOriginalPrice').innerText = '';
-                document.getElementById('detailDiscountBadge').style.display = 'none';
-            }
-
-            // Render Variants / Colors
-            const variantsSection = document.getElementById('detailVariantsSection');
-            const variantsList = document.getElementById('detailVariantsList');
-            if (item.variants && item.variants.length > 0) {
-                variantsSection.style.display = 'block';
-                selectedVariant = item.variants[0];
-                document.getElementById('selectedVariantLabel').innerText = selectedVariant;
-                variantsList.innerHTML = item.variants.map((v, idx) => `
-                    <button type="button" class="variant-pill ${idx === 0 ? 'selected' : ''}" onclick="chooseVariant('${v.replace(/'/g, "\\'")}', this, ${idx})">${v}</button>
-                `).join('');
-            } else {
-                variantsSection.style.display = 'none';
-                selectedVariant = 'Standard';
-            }
-
-            // Render Swipe Carousel Slides & Thumbnails
-            const slidesContainer = document.getElementById('carouselInnerSlides');
-            const thumbsContainer = document.getElementById('carouselThumbnails');
-            slidesContainer.innerHTML = '';
-            thumbsContainer.innerHTML = '';
-
-            const imgs = item.images && item.images.length > 0 ? item.images : ['https://placehold.co/600x400/111827/F59E0B?text=OneHub'];
-
-            imgs.forEach((src, index) => {
-                slidesContainer.insertAdjacentHTML('beforeend', `
-                    <div class="carousel-item ${index === 0 ? 'active' : ''}">
-                        <img src="${src}" class="d-block w-100" alt="Photo ${index + 1}">
-                    </div>
-                `);
-
-                thumbsContainer.insertAdjacentHTML('beforeend', `
-                    <img src="${src}" class="thumb-nav-img ${index === 0 ? 'active' : ''}"
-                         onclick="goToSlide(${index}, this)">
-                `);
-            });
-
-            // Show/hide arrows if only 1 image
-            const showArrows = imgs.length > 1 ? 'flex' : 'none';
-            document.getElementById('carouselPrevBtn').style.display = showArrows;
-            document.getElementById('carouselNextBtn').style.display = showArrows;
-
-            // Sync thumbnail active state when user swipes on mobile/desktop
-            const carouselEl = document.getElementById('productSwipeCarousel');
-            carouselEl.addEventListener('slid.bs.carousel', function (event) {
-                const activeIdx = event.to;
-                const thumbs = document.querySelectorAll('#carouselThumbnails .thumb-nav-img');
-                thumbs.forEach((t, i) => {
-                    t.classList.toggle('active', i === activeIdx);
-                });
-            });
-
-            const detailModal = new bootstrap.Modal(document.getElementById('itemDetailModal'));
-            detailModal.show();
+        function renderSmartImage(src, altText, heightClass = 'h-48') {
+            const fallback = getFallbackBannerUrl(altText);
+            const finalSrc = src || fallback;
+            return `
+                <div class="smart-media-box w-full ${heightClass}">
+                    <img src="${finalSrc}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src='${fallback}'" class="bg-blur">
+                    <img src="${finalSrc}" alt="${altText || 'OneHub Item'}" onerror="this.onerror=null;this.src='${fallback}'" class="fg-fit">
+                </div>
+            `;
         }
 
-        function goToSlide(index, thumbEl) {
-            const carouselEl = document.getElementById('productSwipeCarousel');
-            const carousel = bootstrap.Carousel.getOrCreateInstance(carouselEl);
-            carousel.to(index);
-            document.querySelectorAll('#carouselThumbnails .thumb-nav-img').forEach(t => t.classList.remove('active'));
-            if (thumbEl) thumbEl.classList.add('active');
+        function compressUploadedImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 900;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.82));
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
-        function chooseVariant(variantName, btn, index) {
-            selectedVariant = variantName;
-            document.getElementById('selectedVariantLabel').innerText = variantName;
-            document.querySelectorAll('#detailVariantsList .variant-pill').forEach(b => b.classList.remove('selected'));
-            btn.classList.add('selected');
-
-            // Auto-slide to corresponding photo if available
-            const thumbs = document.querySelectorAll('#carouselThumbnails .thumb-nav-img');
-            if (index < thumbs.length) {
-                goToSlide(index, thumbs[index]);
-            }
+        function getEffectiveDiscount(srv) {
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const itemDisc = Number(srv.discount || 0);
+            const catDisc = Number(cat?.discount || 0);
+            return Math.max(itemDisc, catDisc);
         }
 
-        // ==========================================
-        // 6. CART & WHATSAPP BOOKING INTEGRATION
-        // ==========================================
-        function addCurrentToCart() {
-            if (!activeDetailItem) return;
-            const finalPrice = activeDetailItem.discount > 0
-                ? Math.round(activeDetailItem.price - (activeDetailItem.price * activeDetailItem.discount / 100))
-                : activeDetailItem.price;
-
-            cart.push({
-                title: activeDetailItem.title,
-                variant: selectedVariant,
-                price: finalPrice
-            });
-
-            updateCartUI();
-            bootstrap.Modal.getInstance(document.getElementById('itemDetailModal')).hide();
-            showToast("Added to your OneHub Booking Cart!");
+        function getEffectiveUnitPrice(srv) {
+            if (srv.priceType !== 'fixed') return 0;
+            const base = Number(srv.price || 0);
+            const disc = getEffectiveDiscount(srv);
+            if (disc <= 0) return base;
+            return Math.round(base * (1 - disc / 100));
         }
 
-        function updateCartUI() {
-            document.getElementById('cartCountBadge').innerText = cart.length;
-            const container = document.getElementById('cartItemsContainer');
-            let total = 0;
+        function formatPhoneForWA(rawPhone) {
+            const digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return ONEHUB_WHATSAPP;
+            if (digits.startsWith('0')) return '92' + digits.slice(1);
+            if (digits.startsWith('92')) return digits;
+            return '92' + digits;
+        }
 
-            if (cart.length === 0) {
-                container.innerHTML = '<p class="text-muted text-center py-4">Your cart is empty.</p>';
-                document.getElementById('cartTotalAmount').innerText = 'Rs. 0';
+        function getStatusBannerInfo(ord) {
+            const status = ord.status || 'Pending';
+            const map = {
+                'Pending': {
+                    badge: 'bg-amber-100 text-amber-900',
+                    box: 'bg-amber-50 border-amber-300 text-amber-950',
+                    title: 'Request Received / Pending Review',
+                    msg: 'Aapki request / order OneHub team ko mil gaya hai. Hamara representative jald details review karke update karega.'
+                },
+                'Quoted': {
+                    badge: 'bg-sky-100 text-sky-900',
+                    box: 'bg-sky-50 border-sky-300 text-sky-950',
+                    title: 'Official Quotation Sent',
+                    msg: 'Aapko quotation ke official rates bhej diye gaye hain. Neeche bill details check karein aur confirmation ke liye rabta karein.'
+                },
+                'In Progress': {
+                    badge: 'bg-indigo-100 text-indigo-900',
+                    box: 'bg-indigo-50 border-indigo-300 text-indigo-950',
+                    title: 'Order / Work In Progress',
+                    msg: 'Aapka order / kaam is waqt process mein hai. Hamari team mukammal hone par aapko foran update degi.'
+                },
+                'Completed': {
+                    badge: 'bg-emerald-100 text-emerald-900',
+                    box: 'bg-emerald-50 border-emerald-300 text-emerald-950',
+                    title: 'Order Successfully Completed',
+                    msg: 'Alhamdulillah! Aapka order / kaam mukammal ho gaya hai. OneHub Karachi ko muntakhib karne ka shukriya!'
+                },
+                'Cancelled': {
+                    badge: 'bg-rose-100 text-rose-900',
+                    box: 'bg-rose-50 border-rose-300 text-rose-950',
+                    title: 'Order / Request Cancelled',
+                    msg: 'Yeh order / request cancel kar di gayi hai. Mazeed maloomat ya dobara booking ke liye OneHub se rabta karein.'
+                }
+            };
+            return map[status] || map['Pending'];
+        }
+
+        window.sendOrderStatusToCustomerWA = function(orderId) {
+            const ord = window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+
+            const statusHeadings = {
+                'Pending': 'ORDER / REQUEST RECEIVED (PENDING)',
+                'Quoted': 'OFFICIAL QUOTATION & RATES',
+                'In Progress': 'ORDER UPDATE: IN PROGRESS',
+                'Completed': 'ORDER COMPLETED',
+                'Cancelled': 'ORDER / REQUEST CANCELLED'
+            };
+
+            const statusIntros = {
+                'Pending': 'Aapki request OneHub ko mil gayi hai, jald final rates/details share ki jayengi.',
+                'Quoted': 'Aapki request ke mutabiq official quotation rates neeche darj hain:',
+                'In Progress': 'Aapka order/kaam is waqt process mein hai aur jald mukammal ho jayega.',
+                'Completed': 'Aapka order/kaam mukammal ho gaya hai. Shukriya!',
+                'Cancelled': 'Itla di jati hai ke aapka yeh order/request cancel kar diya gaya hai.'
+            };
+
+            const heading = statusHeadings[ord.status] || `ORDER UPDATE (${ord.status.toUpperCase()})`;
+            const intro = statusIntros[ord.status] || '';
+
+            const itemsLines = (ord.items || []).map((it, i) => {
+                const ratePart = Number(it.price || 0) > 0
+                    ? `Rs. ${Number(it.price).toLocaleString()} × ${it.qty} = Rs. ${(Number(it.price) * Number(it.qty)).toLocaleString()}`
+                    : `Qty: ${it.qty} (Rate Pending)`;
+                const notePart = it.itemNote ? `\n   _Note:_ ${it.itemNote}` : '';
+                return `${i + 1}. *${it.title}* (${it.categoryName || 'OneHub'})\n   ${ratePart}${notePart}`;
+            }).join('\n');
+
+            const lines = [
+                `*ONEHUB KARACHI — ${heading}*`,
+                `*Ref ID:* ${ord.id}`,
+                `*Client:* ${ord.customerName}`,
+                ord.customerAddress ? `*Location:* ${ord.customerAddress}` : '',
+                `*Status:* ${ord.status}`,
+                '',
+                intro,
+                '',
+                '*Details & Breakdown:*',
+                itemsLines,
+                '',
+                `*Subtotal:* Rs. ${Number(ord.subtotal || 0).toLocaleString()}`,
+                Number(ord.discount || 0) > 0 ? `*Discount:* -Rs. ${Number(ord.discount).toLocaleString()}` : '',
+                `*Grand Total:* Rs. ${Number(ord.total || 0).toLocaleString()}`,
+                ord.adminNote ? `\n*Terms / Note:* ${ord.adminNote}` : '',
+                '\n_Thank you for choosing OneHub Karachi (+92 322 2384288)_'
+            ].filter(Boolean).join('\n');
+
+            const targetPhone = formatPhoneForWA(ord.customerPhone);
+            const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(lines)}`;
+            window.open(waUrl, '_blank');
+        };
+
+        window.showStorefrontHome = function() {
+            document.getElementById('admin-portal-view')?.classList.add('hidden');
+            document.getElementById('storefront-view')?.classList.remove('hidden');
+            closeServiceDetailScreen();
+            renderCategoryPills();
+            renderCategoryShowcase();
+            renderServicesGrid();
+        };
+
+        window.selectCategory = function(catId) {
+            window.appState.activeCategory = catId;
+            closeServiceDetailScreen();
+            renderCategoryPills();
+            renderCategoryShowcase();
+            renderServicesGrid();
+        };
+
+        function renderCategoryPills() {
+            const bar = document.getElementById('category-pills-bar');
+            if (!bar) return;
+            const active = window.appState.activeCategory || 'all';
+            const allBtn = `
+                <button onclick="selectCategory('all')" class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${active === 'all' ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">
+                    All Categories
+                </button>
+            `;
+            const catBtns = window.appState.categories.map(cat => `
+                <button onclick="selectCategory('${cat.id}')" class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${active === cat.id ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">
+                    ${cat.name}
+                </button>
+            `).join('');
+            bar.innerHTML = allBtn + catBtns;
+        }
+
+        function renderCategoryShowcase() {
+            const container = document.getElementById('category-cards-showcase');
+            if (!container) return;
+
+            const active = window.appState.activeCategory || 'all';
+            if (active !== 'all') {
+                container.innerHTML = '';
                 return;
             }
 
-            container.innerHTML = cart.map((c, idx) => {
-                total += c.price;
+            container.innerHTML = window.appState.categories.map(cat => {
+                const count = window.appState.services.filter(s => s.categoryId === cat.id).length;
                 return `
-                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                        <div>
-                            <div class="fw-bold small">${c.title}</div>
-                            <span class="badge bg-light text-dark border small">${c.variant}</span>
+                    <button onclick="selectCategory('${cat.id}')" class="p-4 rounded-2xl bg-gradient-to-br ${cat.color || 'from-slate-800 to-slate-950'} hover:scale-[1.02] border border-amber-500/30 text-left transition shadow-md group">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-2.5">
+                            <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="fw-bold small">Rs. ${c.price.toLocaleString()}</span>
-                            <button class="btn btn-sm text-danger" onclick="removeCartItem(${idx})"><i class="fa-solid fa-trash"></i></button>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-white truncate">${cat.name}</p>
+                        <p class="text-[11px] text-amber-300/90 mt-0.5 font-semibold">${count} Services / Items</p>
+                    </button>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ==================== STOREFRONT CATALOG & SINGLE-ITEM DETAIL SCREEN ====================
+        window.renderServicesGrid = function() {
+            const grid = document.getElementById('services-grid');
+            if (!grid) return;
+
+            const activeCat = window.appState.activeCategory || 'all';
+            const searchQuery = (document.getElementById('service-search-input')?.value || '').trim().toLowerCase();
+
+            const selectedCatObj = window.appState.categories.find(c => c.id === activeCat);
+            const titleEl = document.getElementById('active-category-title');
+            const subEl = document.getElementById('active-category-subtitle');
+            const badgeEl = document.getElementById('service-count-badge');
+
+            if (titleEl) {
+                titleEl.textContent = selectedCatObj ? selectedCatObj.name : 'All Business Services & Products';
+            }
+            if (subEl) {
+                subEl.textContent = selectedCatObj
+                    ? (selectedCatObj.desc || 'Select any service or product below to view full details or add to cart')
+                    : 'Select any service or product below to view full details, add custom notes, or add to cart';
+            }
+
+            const filtered = window.appState.services.filter(srv => {
+                const matchesCat = activeCat === 'all' || srv.categoryId === activeCat;
+                const catName = (window.appState.categories.find(c => c.id === srv.categoryId)?.name || '').toLowerCase();
+                const matchesSearch = !searchQuery ||
+                    (srv.title || '').toLowerCase().includes(searchQuery) ||
+                    (srv.note || '').toLowerCase().includes(searchQuery) ||
+                    (srv.section || '').toLowerCase().includes(searchQuery) ||
+                    catName.includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            if (badgeEl) {
+                badgeEl.textContent = `${filtered.length} Available`;
+            }
+
+            if (!filtered.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 text-xs sm:text-sm text-slate-500">
+                        Is category mein abhi koi item nahi mila. Doosri category ya search try karein.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(srv => {
+                const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                const effPrice = getEffectiveUnitPrice(srv);
+                const disc = getEffectiveDiscount(srv);
+
+                const priceLabel = srv.priceType === 'fixed'
+                    ? `Rs. ${effPrice.toLocaleString()}`
+                    : 'On Request / Quote';
+                const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700';
+
+                return `
+                    <div onclick="openServiceDetailScreen('${srv.id}')" class="cursor-pointer bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-lg hover:border-amber-400 transition flex flex-col justify-between group">
+                        <div>
+                            <div class="relative">
+                                ${renderSmartImage(srv.image, srv.title, 'h-48')}
+                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-slate-950/90 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
+                                    ${cat ? cat.name : 'Service'}
+                                </span>
+                                ${disc > 0 ? `<span class="absolute top-3 right-3 z-10 px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold">${disc}% OFF</span>` : ''}
+                            </div>
+                            <div class="p-4 space-y-1.5">
+                                ${srv.section ? `<p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">${srv.section}</p>` : ''}
+                                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-amber-700 transition">${srv.title}</h3>
+                                <p class="text-xs text-slate-500 line-clamp-2">${srv.note || 'View complete details & add to cart'}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+                            <div>
+                                <span class="font-display font-extrabold text-sm ${priceClass}">${priceLabel}</span>
+                                ${disc > 0 ? `<span class="block text-[10px] text-slate-400 line-through">Rs. ${Number(srv.price).toLocaleString()}</span>` : ''}
+                            </div>
+                            <span class="px-3.5 py-2 rounded-xl bg-slate-900 group-hover:bg-amber-500 text-white group-hover:text-slate-950 font-bold text-xs transition">
+                                View &amp; Book →
+                            </span>
                         </div>
                     </div>
                 `;
             }).join('');
+        };
 
-            document.getElementById('cartTotalAmount').innerText = `Rs. ${total.toLocaleString()}`;
-        }
+        window.openServiceDetailScreen = function(serviceId) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const effPrice = getEffectiveUnitPrice(srv);
+            const disc = getEffectiveDiscount(srv);
 
-        function removeCartItem(index) {
-            cart.splice(index, 1);
+            const detailEl = document.getElementById('service-detail-screen');
+            const catalogEl = document.getElementById('services-catalog-section');
+            const showcaseEl = document.getElementById('category-cards-showcase');
+            if (!detailEl) return;
+
+            if (catalogEl) catalogEl.classList.add('hidden');
+            if (showcaseEl) showcaseEl.classList.add('hidden');
+            detailEl.classList.remove('hidden');
+
+            const priceLabel = srv.priceType === 'fixed'
+                ? `Rs. ${effPrice.toLocaleString()}${disc > 0 ? ` (Was Rs. ${Number(srv.price).toLocaleString()} • ${disc}% OFF)` : ''}`
+                : 'On Request / Custom Quotation';
+
+            detailEl.innerHTML = `
+                <div class="mb-4">
+                    <button onclick="closeServiceDetailScreen()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-800 shadow-2xs">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Back to ${cat ? cat.name : 'Services'}</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+                    <div class="bg-slate-950 flex items-center justify-center">
+                        ${renderSmartImage(srv.image, srv.title, 'h-72 sm:h-96 lg:h-full')}
+                    </div>
+
+                    <div class="p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold uppercase">${cat ? cat.name : 'OneHub'}</span>
+                                ${srv.section ? `<span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${srv.section}</span>` : ''}
+                                ${disc > 0 ? `<span class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold">${disc}% OFF</span>` : ''}
+                            </div>
+
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">${srv.title}</h2>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Price / Rate:</span>
+                                <span class="font-display font-extrabold text-lg text-slate-900">${priceLabel}</span>
+                            </div>
+
+                            <div class="space-y-1">
+                                <h4 class="text-xs font-extrabold uppercase text-slate-400">Description &amp; Details</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${srv.note || 'Professional service & quality assured by OneHub.'}</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Quantity / Units</label>
+                                    <input type="number" id="detail-srv-qty" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Custom Note / Size / Specification (Optional)</label>
+                                    <input type="text" id="detail-srv-note" placeholder="e.g. Size, color, timing, location instruction..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 pt-3 border-t border-slate-100">
+                            <button onclick="addServiceFromDetail('${srv.id}', false)" class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-amber-400 font-display font-extrabold text-sm transition">
+                                Add to Cart
+                            </button>
+                            <button onclick="addServiceFromDetail('${srv.id}', true)" class="flex-1 py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-amber-500/20 transition">
+                                Add &amp; Checkout Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.closeServiceDetailScreen = function() {
+            document.getElementById('service-detail-screen')?.classList.add('hidden');
+            document.getElementById('services-catalog-section')?.classList.remove('hidden');
+            if ((window.appState.activeCategory || 'all') === 'all') {
+                document.getElementById('category-cards-showcase')?.classList.remove('hidden');
+            }
+        };
+
+        window.addServiceFromDetail = function(serviceId, openCheckoutAfter = false) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const qty = Math.max(1, parseInt(document.getElementById('detail-srv-qty')?.value || '1', 10));
+            const customNote = (document.getElementById('detail-srv-note')?.value || '').trim();
+            const unitPrice = getEffectiveUnitPrice(srv);
+
+            window.appState.cart.push({
+                cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                serviceId: srv.id,
+                title: srv.title,
+                categoryName: cat ? cat.name : 'General',
+                priceType: srv.priceType,
+                price: unitPrice,
+                qty: qty,
+                itemNote: customNote
+            });
+
+            saveAppState();
             updateCartUI();
+            showToast(`"${srv.title}" cart mein add ho gayi!`, 'success');
+            if (openCheckoutAfter) {
+                openCartDrawer();
+            }
+        };
+
+        // ==================== CART DRAWER & ORDER SUBMISSION ====================
+        window.openCartDrawer = function() {
+            renderCartItems();
+            document.getElementById('cart-drawer')?.classList.remove('hidden');
+        };
+
+        window.closeCartDrawer = function() {
+            document.getElementById('cart-drawer')?.classList.add('hidden');
+        };
+
+        function updateCartUI() {
+            const badge = document.getElementById('header-cart-badge');
+            if (badge) {
+                const count = window.appState.cart.reduce((sum, it) => sum + Number(it.qty || 1), 0);
+                badge.textContent = count;
+            }
+            renderCartItems();
         }
 
-        function orderDirectWhatsApp() {
-            if (!activeDetailItem) return;
-            const finalPrice = activeDetailItem.discount > 0
-                ? Math.round(activeDetailItem.price - (activeDetailItem.price * activeDetailItem.discount / 100))
-                : activeDetailItem.price;
+        function renderCartItems() {
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total-display');
+            const splitNotice = document.getElementById('cart-split-notice');
+            if (!container) return;
 
-            const msg = `Assalam-o-Alaikum OneHub! I want to book/order:\n\n*Item:* ${activeDetailItem.title}\n*Selected Option/Color:* ${selectedVariant}\n*Price:* Rs. ${finalPrice.toLocaleString()}\n\nPlease confirm availability.`;
-            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-        }
-
-        function checkoutViaWhatsApp() {
-            if (cart.length === 0) {
-                showToast("Your cart is empty!");
+            if (!window.appState.cart.length) {
+                container.innerHTML = `<div class="text-center py-12 text-xs sm:text-sm text-slate-400">Aapka cart abhi khali hai. Koi bhi service ya product select karke add karein.</div>`;
+                if (totalEl) totalEl.textContent = 'Rs. 0';
+                if (splitNotice) splitNotice.classList.add('hidden');
                 return;
             }
-            let total = 0;
-            let lines = cart.map((c, i) => {
-                total += c.price;
-                return `${i + 1}. ${c.title} (${c.variant}) - Rs. ${c.price.toLocaleString()}`;
-            }).join('\n');
 
-            const msg = `Assalam-o-Alaikum OneHub! Here is my booking/order list:\n\n${lines}\n\n*Total Amount:* Rs. ${total.toLocaleString()}`;
-            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+            let fixedTotal = 0;
+            let hasFixed = false;
+            let hasQuote = false;
+
+            container.innerHTML = window.appState.cart.map((it, idx) => {
+                if (it.priceType === 'fixed') {
+                    hasFixed = true;
+                    fixedTotal += Number(it.price || 0) * Number(it.qty || 1);
+                } else {
+                    hasQuote = true;
+                }
+                return `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <span class="text-[10px] font-bold uppercase text-amber-700">${it.categoryName}</span>
+                            <h4 class="font-bold text-xs sm:text-sm text-slate-900">${it.title}</h4>
+                            ${it.itemNote ? `<p class="text-[11px] text-slate-600">${it.itemNote}</p>` : ''}
+                            <p class="text-xs font-extrabold text-slate-800 pt-1">
+                                ${it.priceType === 'fixed' ? `Rs. ${Number(it.price).toLocaleString()} × ${it.qty}` : `Qty: ${it.qty} (Quotation Request)`}
+                            </p>
+                        </div>
+                        <button onclick="removeCartItem(${idx})" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+                    </div>
+                `;
+            }).join('');
+
+            if (totalEl) totalEl.textContent = `Rs. ${fixedTotal.toLocaleString()}`;
+            if (splitNotice) splitNotice.classList.toggle('hidden', !(hasFixed && hasQuote));
         }
 
-        function showToast(message) {
-            document.getElementById('toastMessage').innerText = message;
-            const toast = new bootstrap.Toast(document.getElementById('liveToast'));
-            toast.show();
+        window.removeCartItem = function(idx) {
+            window.appState.cart.splice(idx, 1);
+            saveAppState();
+            updateCartUI();
+        };
+
+        window.submitCustomerOrder = function() {
+            if (!window.appState.cart.length) {
+                showToast('Pehle cart mein koi service ya item add karein!', 'error');
+                return;
+            }
+            const name = (document.getElementById('cust-name')?.value || '').trim();
+            const phone = (document.getElementById('cust-phone')?.value || '').trim();
+            const address = (document.getElementById('cust-address')?.value || '').trim();
+
+            if (!name || !phone) {
+                showToast('Apna naam aur WhatsApp number likhna zaroori hai!', 'error');
+                return;
+            }
+
+            const fixedItems = window.appState.cart.filter(i => i.priceType === 'fixed');
+            const quoteItems = window.appState.cart.filter(i => i.priceType !== 'fixed');
+            const createdOrders = [];
+            const nowStr = new Date().toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' });
+
+            if (fixedItems.length) {
+                const sub = fixedItems.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
+                const ord = {
+                    id: 'OH-' + Math.floor(100000 + Math.random() * 900000),
+                    type: 'fixed',
+                    status: 'Pending',
+                    customerName: name,
+                    customerPhone: phone,
+                    customerAddress: address,
+                    items: fixedItems,
+                    subtotal: sub,
+                    discount: 0,
+                    total: sub,
+                    adminNote: '',
+                    createdAt: nowStr
+                };
+                window.appState.orders.unshift(ord);
+                createdOrders.push(ord);
+            }
+
+            if (quoteItems.length) {
+                const ord = {
+                    id: 'OH-Q' + Math.floor(10000 + Math.random() * 90000),
+                    type: 'quote',
+                    status: 'Pending',
+                    customerName: name,
+                    customerPhone: phone,
+                    customerAddress: address,
+                    items: quoteItems,
+                    subtotal: 0,
+                    discount: 0,
+                    total: 0,
+                    adminNote: '',
+                    createdAt: nowStr
+                };
+                window.appState.orders.unshift(ord);
+                createdOrders.push(ord);
+            }
+
+            window.appState.cart = [];
+            saveAppState();
+            updateCartUI();
+            closeCartDrawer();
+            showToast('Aapka order / quotation request submit ho gayi!', 'success');
+            if (createdOrders[0]) openOrderReceiptModal(createdOrders[0].id);
+        };
+
+        // ==================== CLIENT TRACK / MY BILLS & RECEIPT MODAL ====================
+        window.openTrackOrdersModal = function() {
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-900">Track Orders &amp; My Bills</h3>
+                            <p class="text-xs text-slate-500">Apna WhatsApp Number ya Order ID likh kar latest status aur bill dekhein</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="text" id="track-search-input" oninput="filterClientTrackOrders()" placeholder="Enter Phone (03xx...) or Order ID (OH-...)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <button onclick="filterClientTrackOrders()" class="px-4 py-2.5 rounded-xl bg-slate-950 text-amber-400 text-xs font-extrabold">Search</button>
+                    </div>
+
+                    <div id="client-track-results" class="space-y-3 max-h-[60vh] overflow-y-auto"></div>
+                </div>
+            `);
+            filterClientTrackOrders();
+        };
+
+        window.filterClientTrackOrders = function() {
+            const box = document.getElementById('client-track-results');
+            if (!box) return;
+            const q = (document.getElementById('track-search-input')?.value || '').trim().toLowerCase();
+
+            const matches = window.appState.orders.filter(o => {
+                if (!q) return true;
+                return (o.id || '').toLowerCase().includes(q) ||
+                    (o.customerPhone || '').toLowerCase().includes(q) ||
+                    (o.customerName || '').toLowerCase().includes(q);
+            });
+
+            if (!matches.length) {
+                box.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl">Koi matching order ya bill nahi mila.</div>`;
+                return;
+            }
+
+            box.innerHTML = matches.map(ord => {
+                const info = getStatusBannerInfo(ord);
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span class="font-display font-extrabold text-sm text-slate-900">${ord.id}</span>
+                                <span class="text-xs text-slate-500 ml-2">${ord.createdAt}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${info.badge}">${ord.status}</span>
+                        </div>
+                        <div class="p-3 rounded-xl border text-xs ${info.box}">
+                            <p class="font-extrabold">${info.title}</p>
+                            <p class="mt-0.5">${info.msg}</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs pt-1">
+                            <span class="font-bold text-slate-800">Total: Rs. ${Number(ord.total || 0).toLocaleString()}</span>
+                            <button onclick="openOrderReceiptModal('${ord.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-400 font-bold">View Full Bill / Slip</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.openOrderReceiptModal = function(orderId) {
+            const ord = window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            const info = getStatusBannerInfo(ord);
+
+            const waToAdminMsg = encodeURIComponent(
+                `Assalam-o-Alaikum OneHub! Mera Order/Quote Ref *${ord.id}* (${ord.customerName}) submit ho gaya hai. Status: *${ord.status}*.`
+            );
+
+            openModal(`
+                <div id="printable-document-area" class="p-6 space-y-4">
+                    <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+                        <div>
+                            <span class="font-display font-extrabold text-xl text-slate-950">One<span class="text-amber-500">Hub</span> Karachi</span>
+                            <p class="text-xs text-slate-500">Official Order &amp; Quotation Slip • Ref: <strong>${ord.id}</strong></p>
+                        </div>
+                        <button onclick="closeModal()" class="no-print p-2 rounded-xl bg-slate-100">✕</button>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl border text-xs ${info.box}">
+                        <p class="font-extrabold uppercase tracking-wide">${info.title} (${ord.status})</p>
+                        <p class="mt-1">${info.msg}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                        <div>
+                            <p class="text-slate-400 font-bold uppercase text-[10px]">Client Details</p>
+                            <p class="font-bold text-slate-900 mt-0.5">${ord.customerName}</p>
+                            <p class="text-slate-600">${ord.customerPhone}</p>
+                            <p class="text-slate-600">${ord.customerAddress || ''}</p>
+                        </div>
+                        <div class="sm:text-right">
+                            <p class="text-slate-400 font-bold uppercase text-[10px]">Date &amp; Status</p>
+                            <p class="font-bold text-slate-900 mt-0.5">${ord.createdAt}</p>
+                            <p class="font-extrabold text-amber-700">${ord.status}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        ${ord.items.map(it => `
+                            <div class="flex justify-between py-2 border-b border-slate-100">
+                                <div>
+                                    <p class="font-bold text-slate-900">${it.title} × ${it.qty}</p>
+                                    ${it.itemNote ? `<p class="text-slate-500">${it.itemNote}</p>` : ''}
+                                </div>
+                                <span class="font-extrabold text-slate-900">${it.price > 0 ? `Rs. ${(it.price * it.qty).toLocaleString()}` : 'Pending Quote'}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${ord.adminNote ? `
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                            <strong>Note / Terms:</strong> ${ord.adminNote}
+                        </div>
+                    ` : ''}
+
+                    <div class="pt-2 space-y-1 text-right text-xs">
+                        <p class="text-slate-600">Subtotal: <strong>Rs. ${Number(ord.subtotal || 0).toLocaleString()}</strong></p>
+                        ${Number(ord.discount || 0) > 0 ? `<p class="text-emerald-700">Discount: <strong>-Rs. ${Number(ord.discount).toLocaleString()}</strong></p>` : ''}
+                        <p class="font-display font-extrabold text-base text-slate-950">Grand Total: Rs. ${Number(ord.total || 0).toLocaleString()}</p>
+                    </div>
+
+                    <div class="no-print flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-200">
+                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Print / Save PDF</button>
+                        <a href="https://wa.me/${ONEHUB_WHATSAPP}?text=${waToAdminMsg}" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Confirm on OneHub WhatsApp</a>
+                    </div>
+                </div>
+            `);
+        };
+
+        // ==================== ADMIN AUTH, TABS & ORDERS MANAGEMENT ====================
+        window.handleAdminNavClick = function() {
+            if (window.appState.isAdminAuthenticated) {
+                openAdminPortal();
+                return;
+            }
+            openModal(`
+                <div class="p-6 space-y-4 max-w-md mx-auto">
+                    <h3 class="font-display font-extrabold text-lg text-slate-900">OneHub Admin Access</h3>
+                    <p class="text-xs text-slate-500">Admin password enter karein:</p>
+                    <input type="password" id="admin-pass-input" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <div class="flex justify-end gap-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="verifyAdminLogin()" class="px-5 py-2 rounded-xl bg-slate-950 text-amber-400 text-xs font-extrabold">Unlock Portal</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.verifyAdminLogin = function() {
+            const val = document.getElementById('admin-pass-input')?.value || '';
+            if (val === ADMIN_PASS) {
+                window.appState.isAdminAuthenticated = true;
+                closeModal();
+                openAdminPortal();
+                showToast('Welcome to OneHub VIP Admin Portal!', 'success');
+            } else {
+                showToast('Ghalat password!', 'error');
+            }
+        };
+
+        window.adminLogout = function() {
+            window.appState.isAdminAuthenticated = false;
+            showStorefrontHome();
+        };
+
+        window.openAdminPortal = function() {
+            document.getElementById('storefront-view').classList.add('hidden');
+            document.getElementById('admin-portal-view').classList.remove('hidden');
+            switchAdminTab(window.appState.activeAdminTab || 'orders');
+        };
+
+        window.switchAdminTab = function(tabName) {
+            window.appState.activeAdminTab = tabName;
+            ['orders', 'services', 'categories', 'vendors'].forEach(t => {
+                const panel = document.getElementById(`admin-tab-${t}`);
+                const btn = document.getElementById(`admin-tab-btn-${t}`);
+                if (panel) panel.classList.toggle('hidden', t !== tabName);
+                if (btn) {
+                    btn.className = t === tabName
+                        ? 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400 flex items-center gap-1.5'
+                        : 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5';
+                }
+            });
+            if (tabName === 'orders') renderAdminOrders();
+            if (tabName === 'services') renderAdminServices();
+            if (tabName === 'categories') renderAdminCategories();
+            if (tabName === 'vendors') renderAdminVendors();
+            if (window.lucide) lucide.createIcons();
+        };
+
+        function renderAdminOrders() {
+            const box = document.getElementById('admin-tab-orders');
+            if (!box) return;
+
+            if (!window.appState.orders.length) {
+                box.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm text-slate-500">Abhi tak koi customer order ya quotation request nahi aayi.</div>`;
+                return;
+            }
+
+            box.innerHTML = window.appState.orders.map(ord => {
+                const info = getStatusBannerInfo(ord);
+                return `
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-display font-extrabold text-base text-slate-900">${ord.id}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${info.badge}">${ord.status}</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 mt-1">${ord.customerName} • ${ord.customerPhone}</p>
+                                <p class="text-xs text-slate-500">${ord.customerAddress || 'No address'} • ${ord.createdAt}</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select onchange="updateOrderStatusQuick('${ord.id}', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                                    ${['Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                                <button onclick="openAdminQuoteBuilderModal('${ord.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">
+                                    Edit Rates / Quote
+                                </button>
+                                <button onclick="sendOrderStatusToCustomerWA('${ord.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+                                    WhatsApp Update (${ord.status})
+                                </button>
+                                <button onclick="deleteAdminOrder('${ord.id}')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1">
+                            ${ord.items.map(it => `
+                                <div class="flex justify-between">
+                                    <span><strong>${it.title}</strong> × ${it.qty} ${it.itemNote ? `(${it.itemNote})` : ''}</span>
+                                    <span class="font-bold">${it.price > 0 ? `Rs. ${(it.price * it.qty).toLocaleString()}` : 'Quote Pending'}</span>
+                                </div>
+                            `).join('')}
+                            <div class="border-t border-slate-200 pt-1.5 mt-1.5 flex justify-between font-extrabold text-slate-900">
+                                <span>Grand Total (Discount: Rs. ${Number(ord.discount || 0).toLocaleString()})</span>
+                                <span>Rs. ${Number(ord.total || 0).toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        // Initialize on Load
-        document.addEventListener('DOMContentLoaded', renderItems);
+        window.updateOrderStatusQuick = function(orderId, newStatus) {
+            const ord = window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            ord.status = newStatus;
+            saveAppState();
+            renderAdminOrders();
+            showToast(`Status updated to ${newStatus}`, 'success');
+        };
+
+        window.deleteAdminOrder = function(orderId) {
+            window.appState.orders = window.appState.orders.filter(o => o.id !== orderId);
+            saveAppState();
+            renderAdminOrders();
+            showToast('Order deleted.', 'info');
+        };
+
+        window.openAdminQuoteBuilderModal = function(orderId) {
+            const ord = window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-900">Quotation &amp; Bill Editor (${ord.id})</h3>
+                            <p class="text-xs text-slate-500">Client: ${ord.customerName} (${ord.customerPhone})</p>
+                        </div>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${ord.items.map((it, idx) => `
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="font-bold text-xs sm:text-sm text-slate-900">${it.title} (Qty: ${it.qty})</p>
+                                    ${it.itemNote ? `<p class="text-[11px] text-slate-500">${it.itemNote}</p>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs font-bold text-slate-600">Unit Rate (Rs.):</label>
+                                    <input type="number" id="qb-rate-${idx}" value="${it.price || 0}" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold">
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Discount (Rs.)</label>
+                            <input type="number" id="qb-discount" value="${ord.discount || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Order / Quote Status</label>
+                            <select id="qb-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                ${['Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Admin Note / Site Visit Terms (Client ko show hoga)</label>
+                        <textarea id="qb-note" rows="2" placeholder="e.g. Material + labor included, 50% advance..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${ord.adminNote || ''}</textarea>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 pt-2">
+                        <button onclick="saveQuoteBuilder('${ord.id}', false)" class="px-4 py-2.5 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Save Rates</button>
+                        <button onclick="saveQuoteBuilder('${ord.id}', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save &amp; Send on WhatsApp</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveQuoteBuilder = function(orderId, sendWA) {
+            const ord = window.appState.orders.find(o => o.id === orderId);
+            if (!ord) return;
+            let sub = 0;
+            ord.items.forEach((it, idx) => {
+                const rate = Number(document.getElementById(`qb-rate-${idx}`)?.value || 0);
+                it.price = rate;
+                sub += rate * Number(it.qty || 1);
+            });
+            const disc = Number(document.getElementById('qb-discount')?.value || 0);
+            ord.subtotal = sub;
+            ord.discount = disc;
+            ord.total = Math.max(0, sub - disc);
+            ord.status = document.getElementById('qb-status')?.value || ord.status;
+            ord.adminNote = (document.getElementById('qb-note')?.value || '').trim();
+
+            saveAppState();
+            closeModal();
+            renderAdminOrders();
+            showToast('Quotation / Bill updated!', 'success');
+            if (sendWA) sendOrderStatusToCustomerWA(orderId);
+        };
+
+        // ==================== ADMIN SERVICES & CATEGORIES ====================
+        function renderAdminServices() {
+            const box = document.getElementById('admin-tab-services');
+            if (!box) return;
+
+            box.innerHTML = `
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display font-extrabold text-lg text-slate-900">Manage Services &amp; Products (${window.appState.services.length})</h3>
+                        <p class="text-xs text-slate-500">Add, edit, or delete services/products. Deleted items stay permanently deleted.</p>
+                    </div>
+                    <button onclick="openServiceEditorModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+                        + Add New Service / Product
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${window.appState.services.map(srv => {
+                        const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                        return `
+                            <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between">
+                                <div>
+                                    ${renderSmartImage(srv.image, srv.title, 'h-40')}
+                                    <div class="p-4 space-y-1">
+                                        <span class="text-[10px] font-extrabold uppercase text-amber-700">${cat ? cat.name : 'Category'} ${srv.section ? `• ${srv.section}` : ''}</span>
+                                        <h4 class="font-bold text-sm text-slate-900">${srv.title}</h4>
+                                        <p class="text-xs text-slate-500 line-clamp-2">${srv.note || ''}</p>
+                                        <p class="text-xs font-extrabold text-slate-800 pt-1">
+                                            ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()} (${srv.discount || 0}% off)` : 'Quote Mode'}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="px-4 pb-4 flex gap-2">
+                                    <button onclick="openServiceEditorModal('${srv.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Edit</button>
+                                    <button onclick="deleteServiceItem('${srv.id}')" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        window.openServiceEditorModal = function(serviceId = null) {
+            const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <h3 class="font-display font-extrabold text-lg text-slate-900">${srv ? 'Edit Service / Product' : 'Add Service / Product'}</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+                            <select id="srv-form-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                ${window.appState.categories.map(c => `<option value="${c.id}" ${srv?.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sub-Section (Optional)</label>
+                            <input type="text" id="srv-form-section" value="${srv?.section || ''}" placeholder="Optional section name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Title / Name *</label>
+                        <input type="text" id="srv-form-title" value="${srv?.title || ''}" placeholder="Service or Product Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pricing Mode</label>
+                            <select id="srv-form-pricetype" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <option value="fixed" ${srv?.priceType === 'fixed' ? 'selected' : ''}>Fixed Price</option>
+                                <option value="quote" ${srv?.priceType === 'quote' ? 'selected' : ''}>On Request / Quote</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Price (Rs.)</label>
+                            <input type="number" id="srv-form-price" value="${srv?.price || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Item Discount (%)</label>
+                            <input type="number" id="srv-form-discount" min="0" max="90" value="${srv?.discount || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Full Description &amp; Details</label>
+                        <textarea id="srv-form-note" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${srv?.note || ''}</textarea>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-700">Upload Image (Auto-Fits Any Size)</label>
+                        <input type="file" accept="image/*" onchange="handleServiceImageUpload(this)" class="text-xs">
+                        <input type="hidden" id="srv-form-image" value="${srv?.image || ''}">
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveServiceEditor('${srv ? srv.id : ''}')" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save Item</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.handleServiceImageUpload = function(input) {
+            if (!input.files || !input.files[0]) return;
+            compressUploadedImage(input.files[0], (dataUrl) => {
+                const hidden = document.getElementById('srv-form-image');
+                if (hidden) hidden.value = dataUrl;
+                showToast('Image uploaded & auto-fitted!', 'success');
+            });
+        };
+
+        window.saveServiceEditor = function(existingId) {
+            const title = (document.getElementById('srv-form-title')?.value || '').trim();
+            if (!title) {
+                showToast('Title likhna zaroori hai!', 'error');
+                return;
+            }
+
+            const payload = {
+                id: existingId || ('srv-' + Date.now()),
+                categoryId: document.getElementById('srv-form-cat')?.value || (window.appState.categories[0]?.id || ''),
+                section: (document.getElementById('srv-form-section')?.value || '').trim(),
+                title: title,
+                priceType: document.getElementById('srv-form-pricetype')?.value || 'fixed',
+                price: Number(document.getElementById('srv-form-price')?.value || 0),
+                discount: Number(document.getElementById('srv-form-discount')?.value || 0),
+                note: (document.getElementById('srv-form-note')?.value || '').trim(),
+                image: document.getElementById('srv-form-image')?.value || ''
+            };
+
+            if (existingId) {
+                const idx = window.appState.services.findIndex(s => s.id === existingId);
+                if (idx !== -1) window.appState.services[idx] = payload;
+            } else {
+                window.appState.services.unshift(payload);
+            }
+
+            saveAppState();
+            closeModal();
+            renderAdminServices();
+            showToast('Service / Product saved!', 'success');
+        };
+
+        window.deleteServiceItem = function(serviceId) {
+            markIdAsDeleted(serviceId);
+            window.appState.services = window.appState.services.filter(s => s.id !== serviceId);
+            saveAppState();
+            renderAdminServices();
+            showToast('Service permanently deleted.', 'info');
+        };
+
+        function renderAdminCategories() {
+            const box = document.getElementById('admin-tab-categories');
+            if (!box) return;
+
+            box.innerHTML = `
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-4">
+                    <h3 class="font-display font-extrabold text-lg text-slate-900">Add New Category</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <input type="text" id="new-cat-name" placeholder="Category Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
+                        <input type="text" id="new-cat-desc" placeholder="Short Description" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
+                        <button onclick="addNewCategory()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">+ Create Category</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${window.appState.categories.map(cat => `
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-display font-extrabold text-base text-slate-900">${cat.name}</h4>
+                                    <p class="text-xs text-slate-500">${cat.desc || ''}</p>
+                                </div>
+                                <button onclick="deleteCategoryItem('${cat.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+                                <label class="text-xs font-bold text-slate-700">Category Discount: <span class="text-rose-600">${cat.discount || 0}%</span></label>
+                                <input type="range" min="0" max="75" step="5" value="${cat.discount || 0}" onchange="updateCategoryDiscount('${cat.id}', this.value)" class="w-36 accent-amber-500">
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        window.addNewCategory = function() {
+            const name = (document.getElementById('new-cat-name')?.value || '').trim();
+            if (!name) {
+                showToast('Category ka naam likhein!', 'error');
+                return;
+            }
+            const desc = (document.getElementById('new-cat-desc')?.value || '').trim();
+            window.appState.categories.push({
+                id: 'cat-' + Date.now(),
+                name,
+                desc,
+                icon: 'layers',
+                color: 'from-slate-800 to-slate-950',
+                discount: 0
+            });
+            saveAppState();
+            renderAdminCategories();
+            showToast(`Category "${name}" add ho gayi!`, 'success');
+        };
+
+        window.updateCategoryDiscount = function(catId, val) {
+            const cat = window.appState.categories.find(c => c.id === catId);
+            if (!cat) return;
+            cat.discount = Number(val || 0);
+            saveAppState();
+            renderAdminCategories();
+            showToast(`Discount updated to ${cat.discount}%`, 'success');
+        };
+
+        window.deleteCategoryItem = function(catId) {
+            markIdAsDeleted(catId);
+            window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
+            window.appState.services = window.appState.services.filter(s => s.categoryId !== catId);
+            saveAppState();
+            renderAdminCategories();
+            showToast('Category aur uski services delete ho gayi.', 'info');
+        };
+
+        // ==================== VENDORS DIRECTORY (LINKED TO SERVICES + WHATSAPP) ====================
+        function renderAdminVendors() {
+            const box = document.getElementById('admin-tab-vendors');
+            if (!box) return;
+
+            const filterSrv = window.appState.vendorServiceFilter || 'all';
+            const filteredVendors = window.appState.vendors.filter(v => {
+                if (filterSrv === 'all') return true;
+                return Array.isArray(v.serviceIds) && v.serviceIds.includes(filterSrv);
+            });
+
+            const detailVendor = window.appState.selectedVendorDetailId
+                ? window.appState.vendors.find(v => v.id === window.appState.selectedVendorDetailId)
+                : null;
+
+            box.innerHTML = `
+                <div class="bg-white rounded-3xl p-5 border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex-1 min-w-[240px]">
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1.5">1. Select Service / Product (Filter Vendors):</label>
+                        <select onchange="setVendorServiceFilter(this.value)" class="w-full max-w-md px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-slate-50">
+                            <option value="all" ${filterSrv === 'all' ? 'selected' : ''}>All Services &amp; Products (${window.appState.vendors.length} Vendors)</option>
+                            ${window.appState.services.map(s => `<option value="${s.id}" ${filterSrv === s.id ? 'selected' : ''}>${s.title}</option>`).join('')}
+                        </select>
+                    </div>
+                    <button onclick="openVendorEditorModal()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
+                        + Add New Vendor / Supplier
+                    </button>
+                </div>
+
+                ${detailVendor ? `
+                    <div class="bg-slate-950 text-white rounded-3xl p-6 border border-amber-500/40 space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">Vendor Rate Sheet &amp; Notes</span>
+                                <h3 class="font-display font-extrabold text-xl mt-1">${detailVendor.name} ${detailVendor.company ? `(${detailVendor.company})` : ''}</h3>
+                                <p class="text-xs text-slate-300 mt-0.5">Phone: ${detailVendor.phone} • Location: ${detailVendor.location || 'Karachi'}</p>
+                            </div>
+                            <button onclick="closeVendorDetailView()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">Close</button>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs space-y-2">
+                            <p class="text-amber-400 font-extrabold">Vendor Base Cost / Rate: ${detailVendor.vendorRate || 'See notes below'}</p>
+                            <p class="text-slate-200 whitespace-pre-line leading-relaxed">${detailVendor.notes || 'No rate notes saved.'}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="https://wa.me/${formatPhoneForWA(detailVendor.phone)}?text=${encodeURIComponent(`Assalam-o-Alaikum ${detailVendor.name}, OneHub Karachi se rabta kar raha hoon.`)}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+                                Chat on WhatsApp
+                            </a>
+                            <button onclick="openVendorEditorModal('${detailVendor.id}')" class="px-4 py-2 rounded-xl bg-slate-800 text-amber-400 text-xs font-bold">Edit Vendor</button>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${!filteredVendors.length ? `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm text-slate-500">
+                        Is service ke liye abhi koi vendor save nahi hai. Upar "+ Add New Vendor" se add karein.
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${filteredVendors.map(v => {
+                            const linkedNames = (v.serviceIds || [])
+                                .map(sid => window.appState.services.find(s => s.id === sid)?.title)
+                                .filter(Boolean);
+                            return `
+                                <div class="bg-white rounded-3xl p-5 border border-slate-200 hover:border-amber-400 transition flex flex-col justify-between space-y-3">
+                                    <div onclick="viewVendorDetail('${v.id}')" class="cursor-pointer space-y-1.5">
+                                        <div class="flex items-center justify-between">
+                                            <h4 class="font-display font-extrabold text-base text-slate-900">${v.name}</h4>
+                                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${v.vendorRate || 'Rate Saved'}</span>
+                                        </div>
+                                        ${v.company ? `<p class="text-xs font-semibold text-slate-600">${v.company}</p>` : ''}
+                                        <p class="text-xs text-slate-500">📍 ${v.location || 'Karachi'} • 📞 ${v.phone}</p>
+                                        <div class="flex flex-wrap gap-1 pt-1">
+                                            ${linkedNames.map(n => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${n}</span>`).join('')}
+                                        </div>
+                                        <p class="text-xs text-slate-500 line-clamp-2 pt-1">${v.notes || ''}</p>
+                                    </div>
+
+                                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                        <button onclick="viewVendorDetail('${v.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Rates &amp; Notes</button>
+                                        <a href="https://wa.me/${formatPhoneForWA(v.phone)}?text=${encodeURIComponent(`Assalam-o-Alaikum ${v.name}, OneHub Karachi se rabta kar raha hoon.`)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
+                                            WhatsApp
+                                        </a>
+                                        <button onclick="deleteVendorItem('${v.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
+            `;
+        }
+
+        window.setVendorServiceFilter = function(srvId) {
+            window.appState.vendorServiceFilter = srvId;
+            renderAdminVendors();
+        };
+
+        window.viewVendorDetail = function(vendorId) {
+            window.appState.selectedVendorDetailId = vendorId;
+            renderAdminVendors();
+        };
+
+        window.closeVendorDetailView = function() {
+            window.appState.selectedVendorDetailId = null;
+            renderAdminVendors();
+        };
+
+        window.openVendorEditorModal = function(vendorId = null) {
+            const v = vendorId ? window.appState.vendors.find(x => x.id === vendorId) : null;
+            const selectedIds = v && Array.isArray(v.serviceIds) ? v.serviceIds : [];
+
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <h3 class="font-display font-extrabold text-lg text-slate-900">${v ? 'Edit Vendor' : 'Add Vendor / Supplier'}</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Vendor Name *</label>
+                            <input type="text" id="vnd-name" value="${v?.name || ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Shop / Company Name</label>
+                            <input type="text" id="vnd-company" value="${v?.company || ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone *</label>
+                            <input type="tel" id="vnd-phone" value="${v?.phone || ''}" placeholder="03xx-xxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Vendor Base Cost / Rate</label>
+                            <input type="text" id="vnd-rate" value="${v?.vendorRate || ''}" placeholder="e.g. Rs. 1,450 / piece" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Location / Market Address</label>
+                        <input type="text" id="vnd-location" value="${v?.location || ''}" placeholder="e.g. Bolton Market, Saddar, Site Area..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Link to Services / Products (Tick relevant items):</label>
+                        <div class="max-h-36 overflow-y-auto p-3 rounded-xl border border-slate-200 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${window.appState.services.map(s => `
+                                <label class="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
+                                    <input type="checkbox" class="vnd-srv-chk rounded" value="${s.id}" ${selectedIds.includes(s.id) ? 'checked' : ''}>
+                                    <span class="truncate">${s.title}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Complete Rate Sheet &amp; Product Notes</label>
+                        <textarea id="vnd-notes" rows="3" placeholder="Write wholesale rates, minimum order qty, quality notes..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${v?.notes || ''}</textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+                        <button onclick="saveVendorEditor('${v ? v.id : ''}')" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save Vendor</button>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.saveVendorEditor = function(existingId) {
+            const name = (document.getElementById('vnd-name')?.value || '').trim();
+            const phone = (document.getElementById('vnd-phone')?.value || '').trim();
+            if (!name || !phone) {
+                showToast('Vendor ka naam aur phone number likhein!', 'error');
+                return;
+            }
+            const checkedIds = Array.from(document.querySelectorAll('.vnd-srv-chk:checked')).map(el => el.value);
+
+            const payload = {
+                id: existingId || ('vnd-' + Date.now()),
+                name,
+                company: (document.getElementById('vnd-company')?.value || '').trim(),
+                phone,
+                vendorRate: (document.getElementById('vnd-rate')?.value || '').trim(),
+                location: (document.getElementById('vnd-location')?.value || '').trim(),
+                serviceIds: checkedIds,
+                notes: (document.getElementById('vnd-notes')?.value || '').trim()
+            };
+
+            if (existingId) {
+                const idx = window.appState.vendors.findIndex(x => x.id === existingId);
+                if (idx !== -1) window.appState.vendors[idx] = payload;
+            } else {
+                window.appState.vendors.unshift(payload);
+            }
+
+            saveAppState();
+            closeModal();
+            renderAdminVendors();
+            showToast('Vendor details saved!', 'success');
+        };
+
+        window.deleteVendorItem = function(vendorId) {
+            window.appState.vendors = window.appState.vendors.filter(v => v.id !== vendorId);
+            if (window.appState.selectedVendorDetailId === vendorId) window.appState.selectedVendorDetailId = null;
+            saveAppState();
+            renderAdminVendors();
+            showToast('Vendor deleted.', 'info');
+        };
+
+        // ==================== INITIALIZE APP ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            checkAdminUrlParam();
+            renderCategoryPills();
+            renderCategoryShowcase();
+            renderServicesGrid();
+            updateCartUI();
+            if (window.lucide) lucide.createIcons();
+        });
     </script>
 </body>
 </html>
