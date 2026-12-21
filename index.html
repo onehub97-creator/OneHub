@@ -50,6 +50,8 @@
             height: 100%;
             object-fit: contain;
         }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @media print {
             body * { visibility: hidden !important; }
             #printable-document-area, #printable-document-area * { visibility: visible !important; }
@@ -279,7 +281,9 @@
                 price: 350,
                 discount: 10,
                 note: 'Per seat deep stain removal & sanitization by trained staff.',
-                image: ''
+                options: ['5-Seater Sofa', '7-Seater Sofa', 'L-Shape Sofa', 'Full Room Carpet'],
+                image: '',
+                images: []
             },
             {
                 id: 'srv-electrician',
@@ -290,7 +294,9 @@
                 price: 0,
                 discount: 0,
                 note: 'Wiring, fixture installation, pipe repair & leak detection.',
-                image: ''
+                options: [],
+                image: '',
+                images: []
             },
             {
                 id: 'srv-office-boy',
@@ -301,7 +307,9 @@
                 price: 0,
                 discount: 0,
                 note: 'Verified, uniformed staff for offices, clinics & commercial spaces.',
-                image: ''
+                options: [],
+                image: '',
+                images: []
             }
         ];
 
@@ -315,7 +323,14 @@
             isAdminAuthenticated: false,
             activeAdminTab: 'orders',
             vendorServiceFilter: 'all',
-            selectedVendorDetailId: null
+            selectedVendorDetailId: null,
+            // Temporary buffers for multi-image upload & cover selection in Admin
+            adminUploadImages: [],
+            adminCoverIndex: 0,
+            editingServiceId: null,
+            // Detail view gallery & variant state
+            detailSlideIndex: 0,
+            detailSelectedOption: ''
         };
 
         // ==================== STATE PERSISTENCE & SAFE RECOVERY ====================
@@ -347,7 +362,23 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
             } catch (e) {
                 console.error('Error saving state:', e);
+                showToast('Storage warning: Kuch images zyada bhari hain, purani unused items delete karke space banayein.', 'error');
             }
+        }
+
+        function normalizeServiceMedia(srv) {
+            if (!Array.isArray(srv.images)) {
+                srv.images = srv.image ? [srv.image] : [];
+            } else if (srv.images.length === 0 && srv.image) {
+                srv.images = [srv.image];
+            }
+            if (srv.images.length > 0 && !srv.image) {
+                srv.image = srv.images[0];
+            }
+            if (!Array.isArray(srv.options)) {
+                srv.options = [];
+            }
+            return srv;
         }
 
         function loadAppState() {
@@ -366,7 +397,7 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     window.appState.categories = Array.isArray(parsed.categories) ? parsed.categories : [];
-                    window.appState.services = Array.isArray(parsed.services) ? parsed.services : [];
+                    window.appState.services = Array.isArray(parsed.services) ? parsed.services.map(normalizeServiceMedia) : [];
                     window.appState.orders = Array.isArray(parsed.orders) ? parsed.orders : [];
                     window.appState.vendors = Array.isArray(parsed.vendors) ? parsed.vendors : [];
                     window.appState.cart = Array.isArray(parsed.cart) ? parsed.cart : [];
@@ -381,7 +412,7 @@
 
             if (!alreadySeeded && (!loaded || (window.appState.categories.length === 0 && window.appState.services.length === 0))) {
                 window.appState.categories = DEFAULT_CATEGORIES.filter(c => !deletedIds.includes(c.id));
-                window.appState.services = DEFAULT_SERVICES.filter(s => !deletedIds.includes(s.id));
+                window.appState.services = DEFAULT_SERVICES.filter(s => !deletedIds.includes(s.id)).map(normalizeServiceMedia);
                 localStorage.setItem(SEEDED_FLAG_KEY, '1');
                 saveAppState();
             }
@@ -416,7 +447,6 @@
                 ];
 
                 const extraServices = [
-                    // Cattle Farming (Quote Mode)
                     {
                         id: 'srv-cattle-goat-sheep',
                         categoryId: 'cat-cattle-farming',
@@ -426,7 +456,9 @@
                         price: 0,
                         discount: 0,
                         note: 'Healthy farm-raised goats & sheep for Qurbani, Sadqah, events, or bulk orders. Apna required weight aur quantity note mein likhein.',
-                        image: ''
+                        options: ['2 Daant (Teeth)', '4 Daant (Teeth)', 'Live Weight Basis', 'Farm Visit'],
+                        image: '',
+                        images: []
                     },
                     {
                         id: 'srv-cattle-cow-bull',
@@ -437,7 +469,9 @@
                         price: 0,
                         discount: 0,
                         note: 'Heavy & medium breed cattle directly from farm with health check & transport option.',
-                        image: ''
+                        options: [],
+                        image: '',
+                        images: []
                     },
                     {
                         id: 'srv-cattle-farm-booking',
@@ -448,10 +482,10 @@
                         price: 0,
                         discount: 0,
                         note: 'Custom livestock sourcing, farm visit scheduling, aur wholesale cattle rates ke liye quote mangwayein.',
-                        image: ''
+                        options: [],
+                        image: '',
+                        images: []
                     },
-
-                    // Rent a Car (Quote Mode — Vehicle Tiers)
                     {
                         id: 'srv-car-suv-4x4',
                         categoryId: 'cat-rent-a-car',
@@ -461,7 +495,9 @@
                         price: 0,
                         discount: 0,
                         note: 'Protocol, out-of-city trips, corporate visits & weddings ke liye Prado, Toyota Fortuner aur Vigo/Revo. Date aur route mention karein.',
-                        image: ''
+                        options: ['Toyota Prado', 'Toyota Fortuner', 'Hilux Vigo / Revo'],
+                        image: '',
+                        images: []
                     },
                     {
                         id: 'srv-car-sedan',
@@ -472,7 +508,9 @@
                         price: 0,
                         discount: 0,
                         note: 'Comfortable AC sedans (Civic, Grande/Corolla, Honda City, Yaris) daily, weekly ya monthly rental ke liye.',
-                        image: ''
+                        options: ['Honda Civic', 'Toyota Corolla Grande', 'Honda City', 'Toyota Yaris'],
+                        image: '',
+                        images: []
                     },
                     {
                         id: 'srv-car-economy',
@@ -483,10 +521,10 @@
                         price: 0,
                         discount: 0,
                         note: 'Fuel-efficient city drive cars (Swift, Alto, Mira, Cultus) within Karachi & outstation packages.',
-                        image: ''
+                        options: ['Suzuki Swift', 'Suzuki Alto', 'Daihatsu Mira'],
+                        image: '',
+                        images: []
                     },
-
-                    // Women Footwear (Fixed Price Mode)
                     {
                         id: 'srv-wf-casual-flats',
                         categoryId: 'cat-women-footwear',
@@ -496,7 +534,9 @@
                         price: 1850,
                         discount: 0,
                         note: 'Lightweight cushioned sole everyday sandals & flats. Note mein apna shoe size (36–41) aur color likhein.',
-                        image: ''
+                        options: [],
+                        image: '',
+                        images: []
                     },
                     {
                         id: 'srv-wf-party-heels',
@@ -507,7 +547,9 @@
                         price: 2950,
                         discount: 0,
                         note: 'Elegant party & wedding wear block heels with anti-slip sole. Apna size (36–41) note box mein likhein.',
-                        image: ''
+                        options: [],
+                        image: '',
+                        images: []
                     },
                     {
                         id: 'srv-wf-khussa-slippers',
@@ -518,7 +560,9 @@
                         price: 2200,
                         discount: 0,
                         note: 'Soft padded traditional embroidered khussa for casual & festive outfits. Shoe size (36–41) note mein mention karein.',
-                        image: ''
+                        options: ['Royal Gold', 'Blush Pink', 'Deep Maroon', 'Mint Green', 'Jet Black', 'Champagne Peach', 'Peacock Teal', 'Ivory Off-White'],
+                        image: '',
+                        images: []
                     }
                 ];
 
@@ -532,7 +576,7 @@
 
                 extraServices.forEach(srv => {
                     if (!deletedIds.includes(srv.id) && !window.appState.services.some(s => s.id === srv.id)) {
-                        window.appState.services.push(srv);
+                        window.appState.services.push(normalizeServiceMedia(srv));
                         changed = true;
                     }
                 });
@@ -612,7 +656,7 @@
             reader.onload = function(ev) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxDim = 900;
+                    const maxDim = 850;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -629,7 +673,7 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.82));
+                    callback(canvas.toDataURL('image/jpeg', 0.78));
                 };
                 img.src = ev.target.result;
             };
@@ -723,8 +767,9 @@
                 const ratePart = Number(it.price || 0) > 0
                     ? `Rs. ${Number(it.price).toLocaleString()} × ${it.qty} = Rs. ${(Number(it.price) * Number(it.qty)).toLocaleString()}`
                     : `Qty: ${it.qty} (Rate Pending)`;
+                const optPart = it.selectedOption ? ` [${it.selectedOption}]` : '';
                 const notePart = it.itemNote ? `\n   _Note:_ ${it.itemNote}` : '';
-                return `${i + 1}. *${it.title}* (${it.categoryName || 'OneHub'})\n   ${ratePart}${notePart}`;
+                return `${i + 1}. *${it.title}*${optPart} (${it.categoryName || 'OneHub'})\n   ${ratePart}${notePart}`;
             }).join('\n');
 
             const lines = [
@@ -860,26 +905,43 @@
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
                 const effPrice = getEffectiveUnitPrice(srv);
                 const disc = getEffectiveDiscount(srv);
+                const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : []);
+                const coverImg = imgs[0] || '';
+                const photoCount = imgs.length;
 
                 const priceLabel = srv.priceType === 'fixed'
                     ? `Rs. ${effPrice.toLocaleString()}`
                     : 'On Request / Quote';
                 const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700';
 
+                const optionsPreview = Array.isArray(srv.options) && srv.options.length > 0
+                    ? `<div class="flex flex-wrap gap-1 pt-1">
+                        ${srv.options.slice(0, 3).map(opt => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${opt}</span>`).join('')}
+                        ${srv.options.length > 3 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">+${srv.options.length - 3} more</span>` : ''}
+                       </div>`
+                    : '';
+
                 return `
                     <div onclick="openServiceDetailScreen('${srv.id}')" class="cursor-pointer bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-lg hover:border-amber-400 transition flex flex-col justify-between group">
                         <div>
                             <div class="relative">
-                                ${renderSmartImage(srv.image, srv.title, 'h-48')}
+                                ${renderSmartImage(coverImg, srv.title, 'h-48')}
                                 <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-slate-950/90 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
                                     ${cat ? cat.name : 'Service'}
                                 </span>
                                 ${disc > 0 ? `<span class="absolute top-3 right-3 z-10 px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold">${disc}% OFF</span>` : ''}
+                                ${photoCount > 1 ? `
+                                    <span class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-1 rounded-full bg-slate-950/85 text-white text-[10px] font-bold flex items-center gap-1 border border-white/10">
+                                        <i data-lucide="images" class="w-3 h-3 text-amber-400"></i>
+                                        <span>${photoCount} Photos</span>
+                                    </span>
+                                ` : ''}
                             </div>
                             <div class="p-4 space-y-1.5">
                                 ${srv.section ? `<p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">${srv.section}</p>` : ''}
                                 <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-amber-700 transition">${srv.title}</h3>
                                 <p class="text-xs text-slate-500 line-clamp-2">${srv.note || 'View complete details & add to cart'}</p>
+                                ${optionsPreview}
                             </div>
                         </div>
 
@@ -895,14 +957,22 @@
                     </div>
                 `;
             }).join('');
+            if (window.lucide) lucide.createIcons();
         };
 
+        // ==================== DETAIL SCREEN WITH SWIPE GALLERY & COLOR/OPTION SELECTOR ====================
         window.openServiceDetailScreen = function(serviceId) {
             const srv = window.appState.services.find(s => s.id === serviceId);
             if (!srv) return;
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
             const effPrice = getEffectiveUnitPrice(srv);
             const disc = getEffectiveDiscount(srv);
+
+            const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : ['']);
+            const options = Array.isArray(srv.options) ? srv.options : [];
+
+            window.appState.detailSlideIndex = 0;
+            window.appState.detailSelectedOption = options.length > 0 ? options[0] : '';
 
             const detailEl = document.getElementById('service-detail-screen');
             const catalogEl = document.getElementById('services-catalog-section');
@@ -914,8 +984,42 @@
             detailEl.classList.remove('hidden');
 
             const priceLabel = srv.priceType === 'fixed'
-                ? `Rs. ${effPrice.toLocaleString()}${disc > 0 ? ` (Was Rs. ${Number(srv.price).toLocaleString()} • ${disc}% OFF)` : ''}`
+                ? `Rs. ${effPrice.toLocaleString()}${disc > 0 ? ` <span class="text-xs text-slate-400 line-through font-normal ml-1">Rs. ${Number(srv.price).toLocaleString()}</span>` : ''}`
                 : 'On Request / Custom Quotation';
+
+            const colorOptionSelectorHtml = options.length > 0 ? `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-900">Select Color / Option:</span>
+                        <span id="detail-selected-option-badge" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold shadow-2xs">${options[0]}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="detail-option-pills">
+                        ${options.map((opt, idx) => `
+                            <button type="button" onclick="selectDetailOption('${srv.id}', ${idx})" data-opt-idx="${idx}"
+                                class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${idx === 0 ? 'bg-slate-950 text-amber-400 border-slate-950 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-400'}">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            const thumbnailsHtml = imgs.length > 1 ? `
+                <div class="p-3 bg-slate-900/95 border-t border-slate-800">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-1">
+                        <span><i data-lucide="hand" class="w-3 h-3 inline text-amber-400 mr-1"></i>Swipe left/right or tap photo</span>
+                        <span id="detail-slide-counter" class="font-bold text-amber-400">1 / ${imgs.length}</span>
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="detail-thumbs-row">
+                        ${imgs.map((imgSrc, i) => `
+                            <button type="button" onclick="setDetailSlide('${srv.id}', ${i})" data-thumb-idx="${i}"
+                                class="w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition ${i === 0 ? 'border-amber-400 scale-105' : 'border-transparent opacity-60 hover:opacity-100'}">
+                                <img src="${imgSrc || getFallbackBannerUrl(srv.title)}" class="w-full h-full object-cover" alt="Photo ${i + 1}">
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
 
             detailEl.innerHTML = `
                 <div class="mb-4">
@@ -926,12 +1030,27 @@
                 </div>
 
                 <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2">
-                    <div class="bg-slate-950 flex items-center justify-center">
-                        ${renderSmartImage(srv.image, srv.title, 'h-72 sm:h-96 lg:h-full')}
+                    <!-- Left: Swipeable Multi-Photo Gallery -->
+                    <div class="bg-slate-950 flex flex-col justify-between">
+                        <div id="detail-swipe-area" class="relative flex-1 flex items-center justify-center select-none touch-pan-y">
+                            <div id="detail-main-media" class="w-full h-full">
+                                ${renderSmartImage(imgs[0], srv.title, 'h-72 sm:h-96')}
+                            </div>
+                            ${imgs.length > 1 ? `
+                                <button type="button" onclick="stepDetailSlide('${srv.id}', -1)" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/80 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center border border-white/15 shadow-lg transition">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                </button>
+                                <button type="button" onclick="stepDetailSlide('${srv.id}', 1)" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-slate-950/80 hover:bg-amber-500 text-white hover:text-slate-950 flex items-center justify-center border border-white/15 shadow-lg transition">
+                                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                        ${thumbnailsHtml}
                     </div>
 
+                    <!-- Right: Details, Color/Option Box & Cart -->
                     <div class="p-6 sm:p-8 flex flex-col justify-between space-y-5">
-                        <div class="space-y-3">
+                        <div class="space-y-4">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold uppercase">${cat ? cat.name : 'OneHub'}</span>
                                 ${srv.section ? `<span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${srv.section}</span>` : ''}
@@ -942,22 +1061,24 @@
 
                             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-500 uppercase">Price / Rate:</span>
-                                <span class="font-display font-extrabold text-lg text-slate-900">${priceLabel}</span>
+                                <span class="font-display font-extrabold text-lg sm:text-xl text-slate-900">${priceLabel}</span>
                             </div>
+
+                            ${colorOptionSelectorHtml}
 
                             <div class="space-y-1">
                                 <h4 class="text-xs font-extrabold uppercase text-slate-400">Description &amp; Details</h4>
                                 <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${srv.note || 'Professional service & quality assured by OneHub.'}</p>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Quantity / Units</label>
                                     <input type="number" id="detail-srv-qty" min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-xs font-bold text-slate-700 mb-1">Custom Note / Size / Specification (Optional)</label>
-                                    <input type="text" id="detail-srv-note" placeholder="e.g. Size, color, timing, location instruction..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                    <input type="text" id="detail-srv-note" placeholder="e.g. Size 8, timing, location instruction..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                                 </div>
                             </div>
                         </div>
@@ -973,8 +1094,80 @@
                     </div>
                 </div>
             `;
+
+            // Touch Swipe Support on Mobile
+            const swipeArea = document.getElementById('detail-swipe-area');
+            if (swipeArea && imgs.length > 1) {
+                let touchStartX = 0;
+                swipeArea.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                swipeArea.addEventListener('touchend', (e) => {
+                    const diff = e.changedTouches[0].screenX - touchStartX;
+                    if (Math.abs(diff) > 40) {
+                        stepDetailSlide(srv.id, diff < 0 ? 1 : -1);
+                    }
+                }, { passive: true });
+            }
+
             detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (window.lucide) lucide.createIcons();
+        };
+
+        window.setDetailSlide = function(serviceId, index) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : ['']);
+            if (!imgs.length) return;
+
+            const safeIdx = ((index % imgs.length) + imgs.length) % imgs.length;
+            window.appState.detailSlideIndex = safeIdx;
+
+            const mediaBox = document.getElementById('detail-main-media');
+            if (mediaBox) {
+                mediaBox.innerHTML = renderSmartImage(imgs[safeIdx], srv.title, 'h-72 sm:h-96');
+            }
+            const counter = document.getElementById('detail-slide-counter');
+            if (counter) {
+                counter.textContent = `${safeIdx + 1} / ${imgs.length}`;
+            }
+            document.querySelectorAll('#detail-thumbs-row button').forEach((btn, i) => {
+                if (i === safeIdx) {
+                    btn.classList.add('border-amber-400', 'scale-105');
+                    btn.classList.remove('border-transparent', 'opacity-60');
+                } else {
+                    btn.classList.remove('border-amber-400', 'scale-105');
+                    btn.classList.add('border-transparent', 'opacity-60');
+                }
+            });
+        };
+
+        window.stepDetailSlide = function(serviceId, delta) {
+            setDetailSlide(serviceId, (window.appState.detailSlideIndex || 0) + delta);
+        };
+
+        window.selectDetailOption = function(serviceId, optIdx) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv || !Array.isArray(srv.options)) return;
+            const chosen = srv.options[optIdx] || '';
+            window.appState.detailSelectedOption = chosen;
+
+            const badge = document.getElementById('detail-selected-option-badge');
+            if (badge) badge.textContent = chosen;
+
+            document.querySelectorAll('#detail-option-pills button').forEach((btn, idx) => {
+                if (idx === optIdx) {
+                    btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-slate-950 text-amber-400 border-slate-950 shadow-sm';
+                } else {
+                    btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:border-amber-400';
+                }
+            });
+
+            // Sync image slide if a matching photo exists
+            const imgs = Array.isArray(srv.images) ? srv.images : [];
+            if (optIdx < imgs.length) {
+                setDetailSlide(serviceId, optIdx);
+            }
         };
 
         window.closeServiceDetailScreen = function() {
@@ -991,17 +1184,21 @@
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
             const qty = Math.max(1, parseInt(document.getElementById('detail-srv-qty')?.value || '1', 10));
             const customNote = (document.getElementById('detail-srv-note')?.value || '').trim();
+            const chosenOpt = window.appState.detailSelectedOption || '';
             const unitPrice = getEffectiveUnitPrice(srv);
+
+            const combinedNote = [chosenOpt ? `Selected: ${chosenOpt}` : '', customNote].filter(Boolean).join(' • ');
 
             window.appState.cart.push({
                 cartItemId: 'ci-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 serviceId: srv.id,
                 title: srv.title,
+                selectedOption: chosenOpt,
                 categoryName: cat ? cat.name : 'General',
                 priceType: srv.priceType,
                 price: unitPrice,
                 qty: qty,
-                itemNote: customNote
+                itemNote: combinedNote
             });
 
             saveAppState();
@@ -1202,8 +1399,8 @@
                             <p class="mt-0.5">${info.msg}</p>
                         </div>
                         <div class="flex items-center justify-between text-xs pt-1">
-                            <span class="font-bold text-slate-800">Total: Rs. ${Number(ord.total || 0).toLocaleString()}</span>
-                            <button onclick="openOrderReceiptModal('${ord.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-400 font-bold">View Full Bill / Slip</button>
+                            <span class="font-bold text-slate-700">Total: Rs. ${Number(ord.total || 0).toLocaleString()}</span>
+                            <button onclick="openOrderReceiptModal('${ord.id}')" class="px-3 py-1.5 rounded-xl bg-slate-950 text-amber-400 font-bold">View Slip / Bill</button>
                         </div>
                     </div>
                 `;
@@ -1215,97 +1412,102 @@
             if (!ord) return;
             const info = getStatusBannerInfo(ord);
 
-            const waToAdminMsg = encodeURIComponent(
-                `Assalam-o-Alaikum OneHub! Mera Order/Quote Ref *${ord.id}* (${ord.customerName}) submit ho gaya hai. Status: *${ord.status}*.`
-            );
+            const itemsHtml = (ord.items || []).map((it, i) => `
+                <tr class="border-b border-slate-100">
+                    <td class="py-2 pr-2 font-semibold text-slate-800">${i + 1}. ${it.title}${it.itemNote ? `<span class="block text-[11px] font-normal text-slate-500">${it.itemNote}</span>` : ''}</td>
+                    <td class="py-2 text-center">${it.qty}</td>
+                    <td class="py-2 text-right font-bold">${Number(it.price || 0) > 0 ? 'Rs. ' + (Number(it.price) * Number(it.qty)).toLocaleString() : 'Pending'}</td>
+                </tr>
+            `).join('');
 
             openModal(`
-                <div id="printable-document-area" class="p-6 space-y-4">
-                    <div class="flex items-start justify-between border-b border-slate-200 pb-4">
-                        <div>
-                            <span class="font-display font-extrabold text-xl text-slate-950">One<span class="text-amber-500">Hub</span> Karachi</span>
-                            <p class="text-xs text-slate-500">Official Order &amp; Quotation Slip • Ref: <strong>${ord.id}</strong></p>
-                        </div>
-                        <button onclick="closeModal()" class="no-print p-2 rounded-xl bg-slate-100">✕</button>
-                    </div>
-
-                    <div class="p-3.5 rounded-2xl border text-xs ${info.box}">
-                        <p class="font-extrabold uppercase tracking-wide">${info.title} (${ord.status})</p>
-                        <p class="mt-1">${info.msg}</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                        <div>
-                            <p class="text-slate-400 font-bold uppercase text-[10px]">Client Details</p>
-                            <p class="font-bold text-slate-900 mt-0.5">${ord.customerName}</p>
-                            <p class="text-slate-600">${ord.customerPhone}</p>
-                            <p class="text-slate-600">${ord.customerAddress || ''}</p>
-                        </div>
-                        <div class="sm:text-right">
-                            <p class="text-slate-400 font-bold uppercase text-[10px]">Date &amp; Status</p>
-                            <p class="font-bold text-slate-900 mt-0.5">${ord.createdAt}</p>
-                            <p class="font-extrabold text-amber-700">${ord.status}</p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2 text-xs">
-                        ${ord.items.map(it => `
-                            <div class="flex justify-between py-2 border-b border-slate-100">
-                                <div>
-                                    <p class="font-bold text-slate-900">${it.title} × ${it.qty}</p>
-                                    ${it.itemNote ? `<p class="text-slate-500">${it.itemNote}</p>` : ''}
-                                </div>
-                                <span class="font-extrabold text-slate-900">${it.price > 0 ? `Rs. ${(it.price * it.qty).toLocaleString()}` : 'Pending Quote'}</span>
+                <div class="p-6 space-y-4">
+                    <div id="printable-document-area" class="space-y-4">
+                        <div class="flex items-start justify-between border-b border-slate-200 pb-4">
+                            <div>
+                                <h3 class="font-display font-extrabold text-xl text-slate-900">One<span class="text-amber-500">Hub</span> Karachi</h3>
+                                <p class="text-xs text-slate-500">Official ${ord.type === 'quote' ? 'Quotation / Estimate' : 'Order Invoice'}</p>
                             </div>
-                        `).join('')}
-                    </div>
-
-                    ${ord.adminNote ? `
-                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
-                            <strong>Note / Terms:</strong> ${ord.adminNote}
+                            <div class="text-right text-xs">
+                                <p class="font-extrabold text-slate-900">${ord.id}</p>
+                                <p class="text-slate-500">${ord.createdAt}</p>
+                                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full font-bold ${info.badge}">${ord.status}</span>
+                            </div>
                         </div>
-                    ` : ''}
 
-                    <div class="pt-2 space-y-1 text-right text-xs">
-                        <p class="text-slate-600">Subtotal: <strong>Rs. ${Number(ord.subtotal || 0).toLocaleString()}</strong></p>
-                        ${Number(ord.discount || 0) > 0 ? `<p class="text-emerald-700">Discount: <strong>-Rs. ${Number(ord.discount).toLocaleString()}</strong></p>` : ''}
-                        <p class="font-display font-extrabold text-base text-slate-950">Grand Total: Rs. ${Number(ord.total || 0).toLocaleString()}</p>
+                        <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-2xl">
+                            <div>
+                                <p class="text-slate-400 font-bold uppercase text-[10px]">Client Details</p>
+                                <p class="font-extrabold text-slate-900 mt-0.5">${ord.customerName}</p>
+                                <p class="text-slate-600">${ord.customerPhone}</p>
+                            </div>
+                            <div>
+                                <p class="text-slate-400 font-bold uppercase text-[10px]">Location / Address</p>
+                                <p class="text-slate-700 mt-0.5">${ord.customerAddress || 'Karachi'}</p>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                                    <th class="py-2 text-left">Service / Item</th>
+                                    <th class="py-2 text-center">Qty</th>
+                                    <th class="py-2 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>${itemsHtml}</tbody>
+                        </table>
+
+                        <div class="border-t border-slate-200 pt-3 text-xs space-y-1 text-right">
+                            <p class="text-slate-500">Subtotal: <span class="font-bold text-slate-800">Rs. ${Number(ord.subtotal || 0).toLocaleString()}</span></p>
+                            ${Number(ord.discount || 0) > 0 ? `<p class="text-emerald-600">Discount: <span class="font-bold">-Rs. ${Number(ord.discount).toLocaleString()}</span></p>` : ''}
+                            <p class="text-base font-display font-extrabold text-slate-900">Grand Total: Rs. ${Number(ord.total || 0).toLocaleString()}</p>
+                        </div>
+
+                        ${ord.adminNote ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950"><strong>Note:</strong> ${ord.adminNote}</div>` : ''}
                     </div>
 
-                    <div class="no-print flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-200">
-                        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Print / Save PDF</button>
-                        <a href="https://wa.me/${ONEHUB_WHATSAPP}?text=${waToAdminMsg}" target="_blank" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Confirm on OneHub WhatsApp</a>
+                    <div class="flex flex-wrap gap-2 pt-2 no-print">
+                        <button onclick="sendOrderStatusToCustomerWA('${ord.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
+                            Send on WhatsApp
+                        </button>
+                        <button onclick="window.print()" class="py-2.5 px-4 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs">
+                            Print / PDF
+                        </button>
+                        <button onclick="closeModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+                            Close
+                        </button>
                     </div>
                 </div>
             `);
         };
 
-        // ==================== ADMIN AUTH, TABS & ORDERS MANAGEMENT ====================
+        // ==================== ADMIN AUTH & DASHBOARD TABS ====================
         window.handleAdminNavClick = function() {
             if (window.appState.isAdminAuthenticated) {
-                openAdminPortal();
+                openAdminDashboard();
                 return;
             }
             openModal(`
-                <div class="p-6 space-y-4 max-w-md mx-auto">
-                    <h3 class="font-display font-extrabold text-lg text-slate-900">OneHub Admin Access</h3>
-                    <p class="text-xs text-slate-500">Admin password enter karein:</p>
-                    <input type="password" id="admin-pass-input" onkeydown="if(event.key==='Enter') verifyAdminLogin()" placeholder="Enter Admin Password" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-                        <button onclick="verifyAdminLogin()" class="px-5 py-2 rounded-xl bg-slate-950 text-amber-400 text-xs font-extrabold">Unlock Portal</button>
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-extrabold text-lg text-slate-900">OneHub Admin Access</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
                     </div>
+                    <p class="text-xs text-slate-500">Admin Console kholne ke liye password enter karein.</p>
+                    <input type="password" id="admin-pass-input" onkeydown="if(event.key==='Enter') verifyAdminPass()" placeholder="Enter Admin Password..." class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <button onclick="verifyAdminPass()" class="w-full py-3 rounded-xl bg-slate-950 text-amber-400 font-extrabold text-sm">Unlock Admin Dashboard</button>
                 </div>
             `);
         };
 
-        window.verifyAdminLogin = function() {
+        window.verifyAdminPass = function() {
             const val = document.getElementById('admin-pass-input')?.value || '';
             if (val === ADMIN_PASS) {
                 window.appState.isAdminAuthenticated = true;
                 closeModal();
-                openAdminPortal();
-                showToast('Welcome to OneHub VIP Admin Portal!', 'success');
+                openAdminDashboard();
+                showToast('Welcome to OneHub Admin Console!', 'success');
             } else {
                 showToast('Ghalat password!', 'error');
             }
@@ -1314,39 +1516,43 @@
         window.adminLogout = function() {
             window.appState.isAdminAuthenticated = false;
             showStorefrontHome();
+            showToast('Admin locked.', 'info');
         };
 
-        window.openAdminPortal = function() {
-            document.getElementById('storefront-view').classList.add('hidden');
-            document.getElementById('admin-portal-view').classList.remove('hidden');
+        function openAdminDashboard() {
+            document.getElementById('storefront-view')?.classList.add('hidden');
+            document.getElementById('admin-portal-view')?.classList.remove('hidden');
             switchAdminTab(window.appState.activeAdminTab || 'orders');
-        };
+        }
 
-        window.switchAdminTab = function(tabName) {
-            window.appState.activeAdminTab = tabName;
+        window.switchAdminTab = function(tab) {
+            window.appState.activeAdminTab = tab;
             ['orders', 'services', 'categories', 'vendors'].forEach(t => {
-                const panel = document.getElementById(`admin-tab-${t}`);
-                const btn = document.getElementById(`admin-tab-btn-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== tabName);
+                const el = document.getElementById('admin-tab-' + t);
+                const btn = document.getElementById('admin-tab-btn-' + t);
+                if (el) el.classList.toggle('hidden', t !== tab);
                 if (btn) {
-                    btn.className = t === tabName
-                        ? 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400 flex items-center gap-1.5'
-                        : 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5';
+                    if (t === tab) {
+                        btn.className = 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400';
+                    } else {
+                        btn.className = 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200';
+                    }
                 }
             });
-            if (tabName === 'orders') renderAdminOrders();
-            if (tabName === 'services') renderAdminServices();
-            if (tabName === 'categories') renderAdminCategories();
-            if (tabName === 'vendors') renderAdminVendors();
+            if (tab === 'orders') renderAdminOrders();
+            if (tab === 'services') renderAdminServices();
+            if (tab === 'categories') renderAdminCategories();
+            if (tab === 'vendors') renderAdminVendors();
             if (window.lucide) lucide.createIcons();
         };
 
+        // ==================== ADMIN: ORDERS TAB ====================
         function renderAdminOrders() {
             const box = document.getElementById('admin-tab-orders');
             if (!box) return;
 
             if (!window.appState.orders.length) {
-                box.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm text-slate-500">Abhi tak koi customer order ya quotation request nahi aayi.</div>`;
+                box.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-xs sm:text-sm text-slate-500">Abhi tak koi customer order ya quotation request nahi aayi.</div>`;
                 return;
             }
 
@@ -1354,48 +1560,31 @@
                 const info = getStatusBannerInfo(ord);
                 return `
                     <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-3">
-                        <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-display font-extrabold text-base text-slate-900">${ord.id}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${info.badge}">${ord.status}</span>
-                                </div>
-                                <p class="text-xs font-bold text-slate-700 mt-1">${ord.customerName} • ${ord.customerPhone}</p>
-                                <p class="text-xs text-slate-500">${ord.customerAddress || 'No address'} • ${ord.createdAt}</p>
+                                <span class="font-display font-extrabold text-base text-slate-900">${ord.id}</span>
+                                <span class="ml-2 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${info.badge}">${ord.status}</span>
+                                <p class="text-xs text-slate-500 mt-0.5">${ord.customerName} • ${ord.customerPhone} • ${ord.customerAddress || 'Karachi'} (${ord.createdAt})</p>
                             </div>
-
                             <div class="flex flex-wrap items-center gap-2">
-                                <select onchange="updateOrderStatusQuick('${ord.id}', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
-                                    ${['Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                <select onchange="updateOrderStatus('${ord.id}', this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                                    ${['Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'].map(st => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                                 </select>
-                                <button onclick="openAdminQuoteBuilderModal('${ord.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">
-                                    Edit Rates / Quote
-                                </button>
-                                <button onclick="sendOrderStatusToCustomerWA('${ord.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
-                                    WhatsApp Update (${ord.status})
-                                </button>
-                                <button onclick="deleteAdminOrder('${ord.id}')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+                                <button onclick="openEditOrderQuoteModal('${ord.id}')" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">Edit Rates / Bill</button>
+                                <button onclick="sendOrderStatusToCustomerWA('${ord.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">WhatsApp Update</button>
+                                <button onclick="deleteOrder('${ord.id}')" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">✕</button>
                             </div>
                         </div>
-
-                        <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1">
-                            ${ord.items.map(it => `
-                                <div class="flex justify-between">
-                                    <span><strong>${it.title}</strong> × ${it.qty} ${it.itemNote ? `(${it.itemNote})` : ''}</span>
-                                    <span class="font-bold">${it.price > 0 ? `Rs. ${(it.price * it.qty).toLocaleString()}` : 'Quote Pending'}</span>
-                                </div>
-                            `).join('')}
-                            <div class="border-t border-slate-200 pt-1.5 mt-1.5 flex justify-between font-extrabold text-slate-900">
-                                <span>Grand Total (Discount: Rs. ${Number(ord.discount || 0).toLocaleString()})</span>
-                                <span>Rs. ${Number(ord.total || 0).toLocaleString()}</span>
-                            </div>
+                        <div class="text-xs text-slate-700 bg-slate-50 p-3 rounded-2xl space-y-1">
+                            ${(ord.items || []).map(it => `<p>• <strong>${it.title}</strong> (Qty: ${it.qty}) — Rs. ${Number(it.price || 0).toLocaleString()} ${it.itemNote ? `<span class="text-slate-500">[${it.itemNote}]</span>` : ''}</p>`).join('')}
+                            <p class="pt-1 font-extrabold text-slate-900">Grand Total: Rs. ${Number(ord.total || 0).toLocaleString()}</p>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        window.updateOrderStatusQuick = function(orderId, newStatus) {
+        window.updateOrderStatus = function(orderId, newStatus) {
             const ord = window.appState.orders.find(o => o.id === orderId);
             if (!ord) return;
             ord.status = newStatus;
@@ -1404,275 +1593,378 @@
             showToast(`Status updated to ${newStatus}`, 'success');
         };
 
-        window.deleteAdminOrder = function(orderId) {
-            window.appState.orders = window.appState.orders.filter(o => o.id !== orderId);
-            saveAppState();
-            renderAdminOrders();
-            showToast('Order deleted.', 'info');
-        };
-
-        window.openAdminQuoteBuilderModal = function(orderId) {
+        window.openEditOrderQuoteModal = function(orderId) {
             const ord = window.appState.orders.find(o => o.id === orderId);
             if (!ord) return;
-
             openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                        <div>
-                            <h3 class="font-display font-extrabold text-lg text-slate-900">Quotation &amp; Bill Editor (${ord.id})</h3>
-                            <p class="text-xs text-slate-500">Client: ${ord.customerName} (${ord.customerPhone})</p>
-                        </div>
+                        <h3 class="font-display font-extrabold text-lg">Update Rates / Quotation (${ord.id})</h3>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
                     </div>
-
                     <div class="space-y-3">
-                        ${ord.items.map((it, idx) => `
-                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <p class="font-bold text-xs sm:text-sm text-slate-900">${it.title} (Qty: ${it.qty})</p>
-                                    ${it.itemNote ? `<p class="text-[11px] text-slate-500">${it.itemNote}</p>` : ''}
+                        ${ord.items.map((it, i) => `
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                                <div class="text-xs">
+                                    <p class="font-bold text-slate-900">${it.title}</p>
+                                    <p class="text-slate-500">Qty: ${it.qty}</p>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <label class="text-xs font-bold text-slate-600">Unit Rate (Rs.):</label>
-                                    <input type="number" id="qb-rate-${idx}" value="${it.price || 0}" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold">
-                                </div>
+                                <input type="number" id="quote-item-price-${i}" value="${it.price || 0}" placeholder="Unit Rate (Rs.)" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
                             </div>
                         `).join('')}
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Discount (Rs.)</label>
-                            <input type="number" id="qb-discount" value="${ord.discount || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                            <label class="block text-xs font-bold mb-1">Overall Discount (Rs.)</label>
+                            <input type="number" id="quote-discount-input" value="${ord.discount || 0}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Order / Quote Status</label>
-                            <select id="qb-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                                ${['Pending', 'Quoted', 'In Progress', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${ord.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                            </select>
+                            <label class="block text-xs font-bold mb-1">Terms / Admin Note</label>
+                            <textarea id="quote-admin-note" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs">${ord.adminNote || ''}</textarea>
                         </div>
                     </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Admin Note / Site Visit Terms (Client ko show hoga)</label>
-                        <textarea id="qb-note" rows="2" placeholder="e.g. Material + labor included, 50% advance..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${ord.adminNote || ''}</textarea>
-                    </div>
-
-                    <div class="flex flex-wrap justify-end gap-2 pt-2">
-                        <button onclick="saveQuoteBuilder('${ord.id}', false)" class="px-4 py-2.5 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Save Rates</button>
-                        <button onclick="saveQuoteBuilder('${ord.id}', true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save &amp; Send on WhatsApp</button>
-                    </div>
+                    <button onclick="saveOrderQuoteRates('${ord.id}')" class="w-full py-3 rounded-xl bg-slate-950 text-amber-400 font-extrabold text-xs">Save Rates &amp; Mark Quoted</button>
                 </div>
             `);
         };
 
-        window.saveQuoteBuilder = function(orderId, sendWA) {
+        window.saveOrderQuoteRates = function(orderId) {
             const ord = window.appState.orders.find(o => o.id === orderId);
             if (!ord) return;
             let sub = 0;
-            ord.items.forEach((it, idx) => {
-                const rate = Number(document.getElementById(`qb-rate-${idx}`)?.value || 0);
-                it.price = rate;
-                sub += rate * Number(it.qty || 1);
+            ord.items.forEach((it, i) => {
+                const val = Number(document.getElementById(`quote-item-price-${i}`)?.value || 0);
+                it.price = val;
+                sub += val * Number(it.qty || 1);
             });
-            const disc = Number(document.getElementById('qb-discount')?.value || 0);
+            const disc = Number(document.getElementById('quote-discount-input')?.value || 0);
             ord.subtotal = sub;
             ord.discount = disc;
             ord.total = Math.max(0, sub - disc);
-            ord.status = document.getElementById('qb-status')?.value || ord.status;
-            ord.adminNote = (document.getElementById('qb-note')?.value || '').trim();
-
+            ord.adminNote = (document.getElementById('quote-admin-note')?.value || '').trim();
+            ord.status = 'Quoted';
             saveAppState();
             closeModal();
             renderAdminOrders();
-            showToast('Quotation / Bill updated!', 'success');
-            if (sendWA) sendOrderStatusToCustomerWA(orderId);
+            showToast('Quotation rates saved!', 'success');
         };
 
-        // ==================== ADMIN SERVICES & CATEGORIES ====================
+        window.deleteOrder = function(orderId) {
+            window.appState.orders = window.appState.orders.filter(o => o.id !== orderId);
+            saveAppState();
+            renderAdminOrders();
+        };
+
+        // ==================== ADMIN: SERVICES & PRODUCTS (MULTI-UPLOAD + COVER SELECTOR + OPTIONS) ====================
         function renderAdminServices() {
             const box = document.getElementById('admin-tab-services');
             if (!box) return;
 
+            const isEditing = Boolean(window.appState.editingServiceId);
+
             box.innerHTML = `
-                <div class="bg-white rounded-3xl p-5 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h3 class="font-display font-extrabold text-lg text-slate-900">Manage Services &amp; Products (${window.appState.services.length})</h3>
-                        <p class="text-xs text-slate-500">Add, edit, or delete services/products. Deleted items stay permanently deleted.</p>
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900">
+                            ${isEditing ? 'Edit Service / Product' : 'Add New Service / Product'}
+                        </h3>
+                        ${isEditing ? `<button type="button" onclick="resetAdminServiceForm()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel Edit</button>` : ''}
                     </div>
-                    <button onclick="openServiceEditorModal()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
-                        + Add New Service / Product
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+                            <select id="adm-srv-cat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                ${window.appState.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Sub-Section (Optional)</label>
+                            <input type="text" id="adm-srv-section" placeholder="e.g. Easy Walk Bridal Khussa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Title / Name *</label>
+                            <input type="text" id="adm-srv-title" placeholder="Service or Product Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pricing Mode</label>
+                            <select id="adm-srv-pricetype" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                                <option value="fixed">Fixed Price</option>
+                                <option value="quote">Custom Quotation (On Request)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Price (Rs.)</label>
+                            <input type="number" id="adm-srv-price" value="0" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Item Discount (%)</label>
+                            <input type="number" id="adm-srv-discount" value="0" min="0" max="95" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Colors / Options (Comma Separated) -->
+                    <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="text-xs font-extrabold text-slate-900">Colors / Options (Comma Separated — Optional)</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="fillAdminOptionPreset('khussa')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold">+ 8 Khussa Colors</button>
+                                <button type="button" onclick="fillAdminOptionPreset('sofa')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold">+ Sofa / Carpet</button>
+                                <button type="button" onclick="fillAdminOptionPreset('cars')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold">+ Car Types</button>
+                            </div>
+                        </div>
+                        <input type="text" id="adm-srv-options" placeholder="e.g. Royal Gold, Blush Pink, Deep Maroon, Mint Green, Jet Black, Peach, Teal, Off-White" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm">
+                    </div>
+
+                    <!-- Multiple Image Upload + Cover Photo Selector -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-900">Upload Multiple Photos (Colors / Angles)</p>
+                                <p class="text-[11px] text-slate-500">Ek saath multiple pics select karein. Kisi bhi pic par click karke usay <strong>Main Cover Pic</strong> set kar sakte hain!</p>
+                            </div>
+                            <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-400 text-xs font-extrabold inline-flex items-center gap-1.5">
+                                <i data-lucide="images" class="w-4 h-4"></i>
+                                <span>Choose Photos</span>
+                                <input type="file" id="adm-srv-files" multiple accept="image/*" onchange="handleAdminMultiImageSelect(event)" class="hidden">
+                            </label>
+                        </div>
+                        <div id="adm-srv-image-previews" class="flex flex-wrap gap-3"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Full Description &amp; Details</label>
+                        <textarea id="adm-srv-note" rows="4" placeholder="Complete service or product details, sizes, features..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
+                    </div>
+
+                    <button type="button" onclick="saveAdminServiceItem()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition">
+                        ${isEditing ? 'Update Service / Product' : '+ Save Service / Product'}
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Existing Services List -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     ${window.appState.services.map(srv => {
                         const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+                        const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : []);
                         return `
                             <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between">
                                 <div>
-                                    ${renderSmartImage(srv.image, srv.title, 'h-40')}
+                                    <div class="relative">
+                                        ${renderSmartImage(imgs[0] || '', srv.title, 'h-40')}
+                                        <span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded-full bg-slate-950/85 text-amber-400 text-[10px] font-bold">
+                                            ${imgs.length} Photo${imgs.length !== 1 ? 's' : ''}
+                                        </span>
+                                    </div>
                                     <div class="p-4 space-y-1">
-                                        <span class="text-[10px] font-extrabold uppercase text-amber-700">${cat ? cat.name : 'Category'} ${srv.section ? `• ${srv.section}` : ''}</span>
+                                        <span class="text-[10px] font-extrabold uppercase text-amber-700">${cat ? cat.name : 'Category'}</span>
                                         <h4 class="font-bold text-sm text-slate-900">${srv.title}</h4>
-                                        <p class="text-xs text-slate-500 line-clamp-2">${srv.note || ''}</p>
-                                        <p class="text-xs font-extrabold text-slate-800 pt-1">
-                                            ${srv.priceType === 'fixed' ? `Rs. ${Number(srv.price).toLocaleString()} (${srv.discount || 0}% off)` : 'Quote Mode'}
-                                        </p>
+                                        <p class="text-xs font-extrabold text-slate-700">${srv.priceType === 'fixed' ? 'Rs. ' + Number(srv.price).toLocaleString() : 'Quotation Based'}</p>
                                     </div>
                                 </div>
                                 <div class="px-4 pb-4 flex gap-2">
-                                    <button onclick="openServiceEditorModal('${srv.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Edit</button>
-                                    <button onclick="deleteServiceItem('${srv.id}')" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+                                    <button onclick="editAdminServiceItem('${srv.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs">Edit</button>
+                                    <button onclick="deleteAdminServiceItem('${srv.id}')" class="py-2 px-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button>
                                 </div>
                             </div>
                         `;
                     }).join('')}
                 </div>
             `;
+
+            renderAdminImagePreviews();
+            if (window.lucide) lucide.createIcons();
         }
 
-        window.openServiceEditorModal = function(serviceId = null) {
-            const srv = serviceId ? window.appState.services.find(s => s.id === serviceId) : null;
-
-            openModal(`
-                <div class="p-6 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                        <h3 class="font-display font-extrabold text-lg text-slate-900">${srv ? 'Edit Service / Product' : 'Add Service / Product'}</h3>
-                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
-                            <select id="srv-form-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                                ${window.appState.categories.map(c => `<option value="${c.id}" ${srv?.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Sub-Section (Optional)</label>
-                            <input type="text" id="srv-form-section" value="${srv?.section || ''}" placeholder="Optional section name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Title / Name *</label>
-                        <input type="text" id="srv-form-title" value="${srv?.title || ''}" placeholder="Service or Product Name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Pricing Mode</label>
-                            <select id="srv-form-pricetype" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                                <option value="fixed" ${srv?.priceType === 'fixed' ? 'selected' : ''}>Fixed Price</option>
-                                <option value="quote" ${srv?.priceType === 'quote' ? 'selected' : ''}>On Request / Quote</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Price (Rs.)</label>
-                            <input type="number" id="srv-form-price" value="${srv?.price || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Item Discount (%)</label>
-                            <input type="number" id="srv-form-discount" min="0" max="90" value="${srv?.discount || 0}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Full Description &amp; Details</label>
-                        <textarea id="srv-form-note" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${srv?.note || ''}</textarea>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="block text-xs font-bold text-slate-700">Upload Image (Auto-Fits Any Size)</label>
-                        <input type="file" accept="image/*" onchange="handleServiceImageUpload(this)" class="text-xs">
-                        <input type="hidden" id="srv-form-image" value="${srv?.image || ''}">
-                    </div>
-
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-                        <button onclick="saveServiceEditor('${srv ? srv.id : ''}')" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Save Item</button>
-                    </div>
-                </div>
-            `);
+        window.fillAdminOptionPreset = function(type) {
+            const el = document.getElementById('adm-srv-options');
+            if (!el) return;
+            if (type === 'khussa') {
+                el.value = 'Royal Gold, Blush Pink, Deep Maroon, Mint Green, Jet Black, Champagne Peach, Peacock Teal, Ivory Off-White';
+            } else if (type === 'sofa') {
+                el.value = '5-Seater Sofa, 7-Seater Sofa, L-Shape Sofa, Full Room Carpet';
+            } else if (type === 'cars') {
+                el.value = 'Economy (Swift/Alto), Executive Sedan (Civic/Corolla), SUV & 4x4 (Prado/Fortuner)';
+            }
         };
 
-        window.handleServiceImageUpload = function(input) {
-            if (!input.files || !input.files[0]) return;
-            compressUploadedImage(input.files[0], (dataUrl) => {
-                const hidden = document.getElementById('srv-form-image');
-                if (hidden) hidden.value = dataUrl;
-                showToast('Image uploaded & auto-fitted!', 'success');
+        window.handleAdminMultiImageSelect = function(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            showToast(`Compressing ${files.length} photo(s)...`, 'info');
+
+            files.forEach(file => {
+                if (window.appState.adminUploadImages.length >= 10) return;
+                compressUploadedImage(file, (dataUrl) => {
+                    window.appState.adminUploadImages.push(dataUrl);
+                    renderAdminImagePreviews();
+                });
             });
+            event.target.value = '';
         };
 
-        window.saveServiceEditor = function(existingId) {
-            const title = (document.getElementById('srv-form-title')?.value || '').trim();
-            if (!title) {
-                showToast('Title likhna zaroori hai!', 'error');
+        function renderAdminImagePreviews() {
+            const container = document.getElementById('adm-srv-image-previews');
+            if (!container) return;
+            const imgs = window.appState.adminUploadImages || [];
+            const coverIdx = Math.min(window.appState.adminCoverIndex || 0, Math.max(0, imgs.length - 1));
+            window.appState.adminCoverIndex = coverIdx;
+
+            if (!imgs.length) {
+                container.innerHTML = `<p class="text-[11px] text-slate-400">Abhi koi photo select nahi ki gayi.</p>`;
                 return;
             }
 
-            const payload = {
-                id: existingId || ('srv-' + Date.now()),
-                categoryId: document.getElementById('srv-form-cat')?.value || (window.appState.categories[0]?.id || ''),
-                section: (document.getElementById('srv-form-section')?.value || '').trim(),
-                title: title,
-                priceType: document.getElementById('srv-form-pricetype')?.value || 'fixed',
-                price: Number(document.getElementById('srv-form-price')?.value || 0),
-                discount: Number(document.getElementById('srv-form-discount')?.value || 0),
-                note: (document.getElementById('srv-form-note')?.value || '').trim(),
-                image: document.getElementById('srv-form-image')?.value || ''
-            };
+            container.innerHTML = imgs.map((src, idx) => {
+                const isCover = idx === coverIdx;
+                return `
+                    <div class="relative w-20 h-20 rounded-2xl overflow-hidden border-2 ${isCover ? 'border-amber-500 ring-2 ring-amber-400/50' : 'border-slate-300'} bg-white group">
+                        <img src="${src}" onclick="setAdminCoverImage(${idx})" title="Click to set as Display Cover" class="w-full h-full object-cover cursor-pointer">
+                        <button type="button" onclick="removeAdminUploadImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+                        <button type="button" onclick="setAdminCoverImage(${idx})" class="absolute bottom-0 inset-x-0 text-[9px] font-extrabold text-center py-0.5 ${isCover ? 'bg-amber-500 text-slate-950' : 'bg-slate-950/80 text-white'}">
+                            ${isCover ? '★ COVER PIC' : 'Set Cover'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
 
-            if (existingId) {
-                const idx = window.appState.services.findIndex(s => s.id === existingId);
-                if (idx !== -1) window.appState.services[idx] = payload;
+        window.setAdminCoverImage = function(idx) {
+            window.appState.adminCoverIndex = idx;
+            renderAdminImagePreviews();
+            showToast('Display Cover Pic updated!', 'success');
+        };
+
+        window.removeAdminUploadImage = function(idx) {
+            window.appState.adminUploadImages.splice(idx, 1);
+            if (window.appState.adminCoverIndex >= window.appState.adminUploadImages.length) {
+                window.appState.adminCoverIndex = 0;
+            }
+            renderAdminImagePreviews();
+        };
+
+        window.saveAdminServiceItem = function() {
+            const categoryId = document.getElementById('adm-srv-cat')?.value;
+            const section = (document.getElementById('adm-srv-section')?.value || '').trim();
+            const title = (document.getElementById('adm-srv-title')?.value || '').trim();
+            const priceType = document.getElementById('adm-srv-pricetype')?.value || 'fixed';
+            const price = Number(document.getElementById('adm-srv-price')?.value || 0);
+            const discount = Number(document.getElementById('adm-srv-discount')?.value || 0);
+            const note = (document.getElementById('adm-srv-note')?.value || '').trim();
+            const optionsRaw = (document.getElementById('adm-srv-options')?.value || '').trim();
+            const options = optionsRaw ? optionsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+            if (!title) {
+                showToast('Title / Name likhna zaroori hai!', 'error');
+                return;
+            }
+
+            // Reorder images so chosen Cover Pic is placed first (index 0)
+            let orderedImages = [...(window.appState.adminUploadImages || [])];
+            const coverIdx = window.appState.adminCoverIndex || 0;
+            if (orderedImages.length > 1 && coverIdx > 0 && coverIdx < orderedImages.length) {
+                const [coverImg] = orderedImages.splice(coverIdx, 1);
+                orderedImages.unshift(coverImg);
+            }
+            const mainCover = orderedImages[0] || '';
+
+            if (window.appState.editingServiceId) {
+                const existing = window.appState.services.find(s => s.id === window.appState.editingServiceId);
+                if (existing) {
+                    existing.categoryId = categoryId;
+                    existing.section = section;
+                    existing.title = title;
+                    existing.priceType = priceType;
+                    existing.price = price;
+                    existing.discount = discount;
+                    existing.note = note;
+                    existing.options = options;
+                    existing.images = orderedImages;
+                    existing.image = mainCover;
+                }
+                showToast('Service / Product updated!', 'success');
             } else {
-                window.appState.services.unshift(payload);
+                window.appState.services.unshift({
+                    id: 'srv-' + Date.now(),
+                    categoryId,
+                    section,
+                    title,
+                    priceType,
+                    price,
+                    discount,
+                    note,
+                    options,
+                    images: orderedImages,
+                    image: mainCover
+                });
+                showToast('New Service / Product added!', 'success');
             }
 
             saveAppState();
-            closeModal();
-            renderAdminServices();
-            showToast('Service / Product saved!', 'success');
+            resetAdminServiceForm();
+            renderServicesGrid();
         };
 
-        window.deleteServiceItem = function(serviceId) {
+        window.editAdminServiceItem = function(serviceId) {
+            const srv = window.appState.services.find(s => s.id === serviceId);
+            if (!srv) return;
+            window.appState.editingServiceId = srv.id;
+            window.appState.adminUploadImages = Array.isArray(srv.images) && srv.images.length ? [...srv.images] : (srv.image ? [srv.image] : []);
+            window.appState.adminCoverIndex = 0;
+
+            renderAdminServices();
+
+            document.getElementById('adm-srv-cat').value = srv.categoryId;
+            document.getElementById('adm-srv-section').value = srv.section || '';
+            document.getElementById('adm-srv-title').value = srv.title || '';
+            document.getElementById('adm-srv-pricetype').value = srv.priceType || 'fixed';
+            document.getElementById('adm-srv-price').value = srv.price || 0;
+            document.getElementById('adm-srv-discount').value = srv.discount || 0;
+            document.getElementById('adm-srv-options').value = Array.isArray(srv.options) ? srv.options.join(', ') : '';
+            document.getElementById('adm-srv-note').value = srv.note || '';
+            document.getElementById('admin-tab-services')?.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.resetAdminServiceForm = function() {
+            window.appState.editingServiceId = null;
+            window.appState.adminUploadImages = [];
+            window.appState.adminCoverIndex = 0;
+            renderAdminServices();
+        };
+
+        window.deleteAdminServiceItem = function(serviceId) {
             markIdAsDeleted(serviceId);
             window.appState.services = window.appState.services.filter(s => s.id !== serviceId);
             saveAppState();
             renderAdminServices();
-            showToast('Service permanently deleted.', 'info');
+            renderServicesGrid();
+            showToast('Item deleted.', 'info');
         };
 
+        // ==================== ADMIN: CATEGORIES & DISCOUNTS TAB ====================
         function renderAdminCategories() {
             const box = document.getElementById('admin-tab-categories');
             if (!box) return;
 
             box.innerHTML = `
-                <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-4">
-                    <h3 class="font-display font-extrabold text-lg text-slate-900">Add New Category</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                        <input type="text" id="new-cat-name" placeholder="Category Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
-                        <input type="text" id="new-cat-desc" placeholder="Short Description" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs">
-                        <button onclick="addNewCategory()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">+ Create Category</button>
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 space-y-4">
+                    <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900">Add New Category</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="adm-cat-name" placeholder="Category Title (e.g. Deep Cleaning & Pest Control)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="text" id="adm-cat-desc" placeholder="Short Description" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="number" id="adm-cat-disc" value="0" min="0" max="90" placeholder="Category Discount (%)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                     </div>
+                    <button onclick="addAdminCategory()" class="px-5 py-2.5 rounded-xl bg-slate-950 text-amber-400 font-extrabold text-xs">+ Add Category</button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     ${window.appState.categories.map(cat => `
-                        <div class="bg-white rounded-3xl p-5 border border-slate-200 space-y-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h4 class="font-display font-extrabold text-base text-slate-900">${cat.name}</h4>
-                                    <p class="text-xs text-slate-500">${cat.desc || ''}</p>
-                                </div>
-                                <button onclick="deleteCategoryItem('${cat.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Delete</button>
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200 flex flex-col justify-between gap-3">
+                            <div>
+                                <h4 class="font-display font-extrabold text-base text-slate-900">${cat.name}</h4>
+                                <p class="text-xs text-slate-500 mt-1">${cat.desc || ''}</p>
                             </div>
-                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
-                                <label class="text-xs font-bold text-slate-700">Category Discount: <span class="text-rose-600">${cat.discount || 0}%</span></label>
-                                <input type="range" min="0" max="75" step="5" value="${cat.discount || 0}" onchange="updateCategoryDiscount('${cat.id}', this.value)" class="w-36 accent-amber-500">
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                <span class="text-xs font-bold text-emerald-700">Discount: ${cat.discount || 0}%</span>
+                                <button onclick="deleteAdminCategory('${cat.id}')" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">Delete</button>
                             </div>
                         </div>
                     `).join('')}
@@ -1680,263 +1972,94 @@
             `;
         }
 
-        window.addNewCategory = function() {
-            const name = (document.getElementById('new-cat-name')?.value || '').trim();
+        window.addAdminCategory = function() {
+            const name = (document.getElementById('adm-cat-name')?.value || '').trim();
+            const desc = (document.getElementById('adm-cat-desc')?.value || '').trim();
+            const discount = Number(document.getElementById('adm-cat-disc')?.value || 0);
             if (!name) {
-                showToast('Category ka naam likhein!', 'error');
+                showToast('Category title likhein!', 'error');
                 return;
             }
-            const desc = (document.getElementById('new-cat-desc')?.value || '').trim();
             window.appState.categories.push({
                 id: 'cat-' + Date.now(),
                 name,
-                desc,
-                icon: 'layers',
+                icon: 'sparkles',
                 color: 'from-slate-800 to-slate-950',
-                discount: 0
+                discount,
+                desc
             });
             saveAppState();
             renderAdminCategories();
-            showToast(`Category "${name}" add ho gayi!`, 'success');
+            renderCategoryPills();
+            renderCategoryShowcase();
+            showToast('Category added!', 'success');
         };
 
-        window.updateCategoryDiscount = function(catId, val) {
-            const cat = window.appState.categories.find(c => c.id === catId);
-            if (!cat) return;
-            cat.discount = Number(val || 0);
-            saveAppState();
-            renderAdminCategories();
-            showToast(`Discount updated to ${cat.discount}%`, 'success');
-        };
-
-        window.deleteCategoryItem = function(catId) {
+        window.deleteAdminCategory = function(catId) {
             markIdAsDeleted(catId);
             window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
-            window.appState.services = window.appState.services.filter(s => s.categoryId !== catId);
             saveAppState();
             renderAdminCategories();
-            showToast('Category aur uski services delete ho gayi.', 'info');
+            renderCategoryPills();
+            renderCategoryShowcase();
         };
 
-        // ==================== VENDORS DIRECTORY (LINKED TO SERVICES + WHATSAPP) ====================
+        // ==================== ADMIN: VENDORS DIRECTORY TAB ====================
         function renderAdminVendors() {
             const box = document.getElementById('admin-tab-vendors');
             if (!box) return;
 
-            const filterSrv = window.appState.vendorServiceFilter || 'all';
-            const filteredVendors = window.appState.vendors.filter(v => {
-                if (filterSrv === 'all') return true;
-                return Array.isArray(v.serviceIds) && v.serviceIds.includes(filterSrv);
-            });
-
-            const detailVendor = window.appState.selectedVendorDetailId
-                ? window.appState.vendors.find(v => v.id === window.appState.selectedVendorDetailId)
-                : null;
-
             box.innerHTML = `
-                <div class="bg-white rounded-3xl p-5 border border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex-1 min-w-[240px]">
-                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1.5">1. Select Service / Product (Filter Vendors):</label>
-                        <select onchange="setVendorServiceFilter(this.value)" class="w-full max-w-md px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-slate-50">
-                            <option value="all" ${filterSrv === 'all' ? 'selected' : ''}>All Services &amp; Products (${window.appState.vendors.length} Vendors)</option>
-                            ${window.appState.services.map(s => `<option value="${s.id}" ${filterSrv === s.id ? 'selected' : ''}>${s.title}</option>`).join('')}
-                        </select>
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 space-y-4">
+                    <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900">Add Vendor / Supplier Contact</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="adm-vnd-name" placeholder="Vendor / Supplier Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="text" id="adm-vnd-phone" placeholder="Phone / WhatsApp" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="text" id="adm-vnd-service" placeholder="Service / Category (e.g. Khussa, AC, Tank)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                     </div>
-                    <button onclick="openVendorEditorModal()" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
-                        + Add New Vendor / Supplier
-                    </button>
+                    <button onclick="addAdminVendor()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">+ Save Vendor</button>
                 </div>
 
-                ${detailVendor ? `
-                    <div class="bg-slate-950 text-white rounded-3xl p-6 border border-amber-500/40 space-y-3">
-                        <div class="flex items-start justify-between gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${window.appState.vendors.map(v => `
+                        <div class="bg-white rounded-3xl p-4 border border-slate-200 flex items-center justify-between">
                             <div>
-                                <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">Vendor Rate Sheet &amp; Notes</span>
-                                <h3 class="font-display font-extrabold text-xl mt-1">${detailVendor.name} ${detailVendor.company ? `(${detailVendor.company})` : ''}</h3>
-                                <p class="text-xs text-slate-300 mt-0.5">Phone: ${detailVendor.phone} • Location: ${detailVendor.location || 'Karachi'}</p>
+                                <h4 class="font-bold text-sm text-slate-900">${v.name}</h4>
+                                <p class="text-xs text-slate-500">${v.service} • ${v.phone}</p>
                             </div>
-                            <button onclick="closeVendorDetailView()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">Close</button>
+                            <button onclick="deleteAdminVendor('${v.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
                         </div>
-                        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs space-y-2">
-                            <p class="text-amber-400 font-extrabold">Vendor Base Cost / Rate: ${detailVendor.vendorRate || 'See notes below'}</p>
-                            <p class="text-slate-200 whitespace-pre-line leading-relaxed">${detailVendor.notes || 'No rate notes saved.'}</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <a href="https://wa.me/${formatPhoneForWA(detailVendor.phone)}?text=${encodeURIComponent(`Assalam-o-Alaikum ${detailVendor.name}, OneHub Karachi se rabta kar raha hoon.`)}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
-                                Chat on WhatsApp
-                            </a>
-                            <button onclick="openVendorEditorModal('${detailVendor.id}')" class="px-4 py-2 rounded-xl bg-slate-800 text-amber-400 text-xs font-bold">Edit Vendor</button>
-                        </div>
-                    </div>
-                ` : ''}
-
-                ${!filteredVendors.length ? `
-                    <div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-sm text-slate-500">
-                        Is service ke liye abhi koi vendor save nahi hai. Upar "+ Add New Vendor" se add karein.
-                    </div>
-                ` : `
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        ${filteredVendors.map(v => {
-                            const linkedNames = (v.serviceIds || [])
-                                .map(sid => window.appState.services.find(s => s.id === sid)?.title)
-                                .filter(Boolean);
-                            return `
-                                <div class="bg-white rounded-3xl p-5 border border-slate-200 hover:border-amber-400 transition flex flex-col justify-between space-y-3">
-                                    <div onclick="viewVendorDetail('${v.id}')" class="cursor-pointer space-y-1.5">
-                                        <div class="flex items-center justify-between">
-                                            <h4 class="font-display font-extrabold text-base text-slate-900">${v.name}</h4>
-                                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${v.vendorRate || 'Rate Saved'}</span>
-                                        </div>
-                                        ${v.company ? `<p class="text-xs font-semibold text-slate-600">${v.company}</p>` : ''}
-                                        <p class="text-xs text-slate-500">📍 ${v.location || 'Karachi'} • 📞 ${v.phone}</p>
-                                        <div class="flex flex-wrap gap-1 pt-1">
-                                            ${linkedNames.map(n => `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${n}</span>`).join('')}
-                                        </div>
-                                        <p class="text-xs text-slate-500 line-clamp-2 pt-1">${v.notes || ''}</p>
-                                    </div>
-
-                                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                                        <button onclick="viewVendorDetail('${v.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold">Rates &amp; Notes</button>
-                                        <a href="https://wa.me/${formatPhoneForWA(v.phone)}?text=${encodeURIComponent(`Assalam-o-Alaikum ${v.name}, OneHub Karachi se rabta kar raha hoon.`)}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">
-                                            WhatsApp
-                                        </a>
-                                        <button onclick="deleteVendorItem('${v.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `}
+                    `).join('')}
+                </div>
             `;
         }
 
-        window.setVendorServiceFilter = function(srvId) {
-            window.appState.vendorServiceFilter = srvId;
-            renderAdminVendors();
-        };
-
-        window.viewVendorDetail = function(vendorId) {
-            window.appState.selectedVendorDetailId = vendorId;
-            renderAdminVendors();
-        };
-
-        window.closeVendorDetailView = function() {
-            window.appState.selectedVendorDetailId = null;
-            renderAdminVendors();
-        };
-
-        window.openVendorEditorModal = function(vendorId = null) {
-            const v = vendorId ? window.appState.vendors.find(x => x.id === vendorId) : null;
-            const selectedIds = v && Array.isArray(v.serviceIds) ? v.serviceIds : [];
-
-            openModal(`
-                <div class="p-6 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                        <h3 class="font-display font-extrabold text-lg text-slate-900">${v ? 'Edit Vendor' : 'Add Vendor / Supplier'}</h3>
-                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Vendor Name *</label>
-                            <input type="text" id="vnd-name" value="${v?.name || ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Shop / Company Name</label>
-                            <input type="text" id="vnd-company" value="${v?.company || ''}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone *</label>
-                            <input type="tel" id="vnd-phone" value="${v?.phone || ''}" placeholder="03xx-xxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Vendor Base Cost / Rate</label>
-                            <input type="text" id="vnd-rate" value="${v?.vendorRate || ''}" placeholder="e.g. Rs. 1,450 / piece" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Location / Market Address</label>
-                        <input type="text" id="vnd-location" value="${v?.location || ''}" placeholder="e.g. Bolton Market, Saddar, Site Area..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Link to Services / Products (Tick relevant items):</label>
-                        <div class="max-h-36 overflow-y-auto p-3 rounded-xl border border-slate-200 bg-slate-50 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            ${window.appState.services.map(s => `
-                                <label class="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
-                                    <input type="checkbox" class="vnd-srv-chk rounded" value="${s.id}" ${selectedIds.includes(s.id) ? 'checked' : ''}>
-                                    <span class="truncate">${s.title}</span>
-                                </label>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Complete Rate Sheet &amp; Product Notes</label>
-                        <textarea id="vnd-notes" rows="3" placeholder="Write wholesale rates, minimum order qty, quality notes..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">${v?.notes || ''}</textarea>
-                    </div>
-
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
-                        <button onclick="saveVendorEditor('${v ? v.id : ''}')" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Save Vendor</button>
-                    </div>
-                </div>
-            `);
-        };
-
-        window.saveVendorEditor = function(existingId) {
-            const name = (document.getElementById('vnd-name')?.value || '').trim();
-            const phone = (document.getElementById('vnd-phone')?.value || '').trim();
+        window.addAdminVendor = function() {
+            const name = (document.getElementById('adm-vnd-name')?.value || '').trim();
+            const phone = (document.getElementById('adm-vnd-phone')?.value || '').trim();
+            const service = (document.getElementById('adm-vnd-service')?.value || '').trim();
             if (!name || !phone) {
-                showToast('Vendor ka naam aur phone number likhein!', 'error');
+                showToast('Vendor name aur phone likhein!', 'error');
                 return;
             }
-            const checkedIds = Array.from(document.querySelectorAll('.vnd-srv-chk:checked')).map(el => el.value);
-
-            const payload = {
-                id: existingId || ('vnd-' + Date.now()),
-                name,
-                company: (document.getElementById('vnd-company')?.value || '').trim(),
-                phone,
-                vendorRate: (document.getElementById('vnd-rate')?.value || '').trim(),
-                location: (document.getElementById('vnd-location')?.value || '').trim(),
-                serviceIds: checkedIds,
-                notes: (document.getElementById('vnd-notes')?.value || '').trim()
-            };
-
-            if (existingId) {
-                const idx = window.appState.vendors.findIndex(x => x.id === existingId);
-                if (idx !== -1) window.appState.vendors[idx] = payload;
-            } else {
-                window.appState.vendors.unshift(payload);
-            }
-
-            saveAppState();
-            closeModal();
-            renderAdminVendors();
-            showToast('Vendor details saved!', 'success');
-        };
-
-        window.deleteVendorItem = function(vendorId) {
-            window.appState.vendors = window.appState.vendors.filter(v => v.id !== vendorId);
-            if (window.appState.selectedVendorDetailId === vendorId) window.appState.selectedVendorDetailId = null;
+            window.appState.vendors.unshift({ id: 'vnd-' + Date.now(), name, phone, service });
             saveAppState();
             renderAdminVendors();
-            showToast('Vendor deleted.', 'info');
+            showToast('Vendor added!', 'success');
         };
 
-        // ==================== INITIALIZE APP ====================
+        window.deleteAdminVendor = function(id) {
+            window.appState.vendors = window.appState.vendors.filter(v => v.id !== id);
+            saveAppState();
+            renderAdminVendors();
+        };
+
+        // ==================== INITIALIZE ON LOAD ====================
         document.addEventListener('DOMContentLoaded', () => {
             loadAppState();
-            checkAdminUrlParam();
-            renderCategoryPills();
-            renderCategoryShowcase();
-            renderServicesGrid();
             updateCartUI();
+            showStorefrontHome();
+            checkAdminUrlParam();
             if (window.lucide) lucide.createIcons();
         });
     </script>
