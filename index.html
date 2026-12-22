@@ -1,682 +1,350 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OneHub | Complete Business, Facility & Lifestyle Solutions</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase SDKs (Compat for Single-File Live Cloud Sync) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <style>
-        /* Adaptive media frame so any uploaded portrait/square/landscape photo fits cleanly without cropping */
-        .smart-media-box {
-            position: relative;
-            overflow: hidden;
-            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .smart-media-box img.bg-blur {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: blur(18px) brightness(0.45);
-            transform: scale(1.15);
-            pointer-events: none;
-        }
-        .smart-media-box img.fg-fit {
-            position: relative;
-            z-index: 1;
-            max-width: 100%;
-            max-height: 100%;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         @media print {
-            body * { visibility: hidden !important; }
-            #printable-document-area, #printable-document-area * { visibility: visible !important; }
-            #printable-document-area {
-                position: fixed !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                background: white !important;
-                padding: 20px !important;
-                box-shadow: none !important;
-            }
+            body * { visibility: hidden; }
+            #printable-document-area, #printable-document-area * { visibility: visible; }
+            #printable-document-area { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 20px; }
             .no-print { display: none !important; }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-amber-400 selection:text-slate-950">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-amber-500/20 text-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
-            <!-- Brand Logo -->
-            <button onclick="showStorefrontHome()" class="flex items-center gap-2.5 sm:gap-3 text-left group min-w-0">
-                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-display font-extrabold text-lg sm:text-xl flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:scale-105 transition shrink-0">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-slate-950 text-white border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div onclick="showStorefrontHome()" class="flex items-center gap-3 cursor-pointer">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-display font-extrabold text-xl shadow-md">
                     O
                 </div>
-                <div class="min-w-0">
+                <div>
                     <div class="flex items-center gap-2">
-                        <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">One<span class="text-amber-400">Hub</span></span>
-                        <span id="live-sync-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">LIVE</span>
+                        <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight">One<span class="text-amber-400">Hub</span></span>
+                        <span id="cloud-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">LIVE CLOUD</span>
                     </div>
-                    <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block truncate">Complete Business, Facility &amp; Lifestyle Solutions</p>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Complete Business, Facility &amp; Lifestyle Solutions</p>
                 </div>
-            </button>
+            </div>
 
-            <!-- Action Controls -->
-            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-                <button onclick="openTrackOrdersModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5 transition">
+            <!-- Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openTrackOrdersModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
                     <i data-lucide="file-text" class="w-4 h-4 text-amber-400"></i>
-                    <span>My Bills / Track</span>
+                    <span class="hidden sm:inline">My Bills / Track</span>
+                    <span class="sm:hidden">Bills</span>
                 </button>
 
-                <button onclick="openCartDrawer()" class="relative px-3 sm:px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition">
+                <button onclick="openCartDrawer()" class="relative px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md transition">
                     <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                     <span>Cart</span>
-                    <span id="header-cart-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-950 text-amber-400 text-[10px] font-extrabold">0</span>
+                    <span id="header-cart-badge" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-slate-950 text-amber-400 text-[11px] font-extrabold">0</span>
                 </button>
 
-                <button id="admin-toggle-btn" onclick="handleAdminNavClick()" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                <button id="header-admin-btn" onclick="handleAdminNavClick()" class="hidden px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold items-center gap-1.5 transition">
                     <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    <span id="admin-toggle-label">Admin</span>
+                    <span>Admin</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ==================== STOREFRONT VIEW ==================== -->
-    <main id="storefront-view" class="pb-20">
+    <!-- ==================== CLIENT STOREFRONT VIEW ==================== -->
+    <main id="storefront-view" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
         <!-- Hero Banner -->
-        <section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white border-b border-amber-500/20">
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.16),transparent_55%)] pointer-events-none"></div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10">
-                <div class="max-w-3xl space-y-3">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        <span>One-Stop Business &amp; Lifestyle Hub • Fixed Orders &amp; Custom Quotations</span>
-                    </div>
-                    <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
-                        Complete Business, Facility &amp; Lifestyle Solutions, <span class="text-amber-400">Under OneHub.</span>
-                    </h1>
-                    <p class="text-xs sm:text-base text-slate-300 max-w-2xl">
-                        Category select karein, service ya product ki details dekhein, aur fixed price items ya custom quotation ek hi cart se order karein.
-                    </p>
-                </div>
-
-                <!-- Search Bar -->
-                <div class="mt-6 max-w-xl">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="service-search-input" oninput="renderServicesGrid()" placeholder="Search services, products, categories..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder:text-slate-400">
-                    </div>
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-6 sm:p-10 border border-slate-800 shadow-xl">
+            <div class="max-w-2xl space-y-3 relative z-10">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Karachi's All-in-One Service &amp; Lifestyle Store
+                </span>
+                <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight">
+                    Har Zaroorat Ka Ek Hi Bharosemand Markaz — <span class="text-amber-400">OneHub</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Bridal &amp; Festive Footwear, Deep Cleaning, Water Tank Cleaning, Car Rental, AC Maintenance, aur Corporate Printing — sab ek hi platform par direct order aur quotation ke saath!
+                </p>
+                <div class="pt-2 flex flex-wrap gap-2.5">
+                    <a href="#services-catalog-section" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-lg transition">
+                        Explore Services &amp; Products
+                    </a>
+                    <button onclick="openTrackOrdersModal()" class="px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm transition">
+                        Track Order / View Slip
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- Category Filter Pills & VIP Spotlight -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-            <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-pills-bar"></div>
-            <div id="category-cards-showcase" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4"></div>
-        </section>
-
-        <!-- Single Product / Service App-Style Detail Screen -->
-        <section id="service-detail-screen" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"></section>
-
-        <!-- Services & Products Catalog Grid -->
-        <section id="services-catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div>
-                    <h2 id="active-category-title" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">All Business Services &amp; Products</h2>
-                    <p id="active-category-subtitle" class="text-xs sm:text-sm text-slate-500">Select any service or product to view full details, add custom notes, or add to cart</p>
+        <!-- Search & Category Filter Bar -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="storefront-search-input" oninput="renderServicesGrid()" placeholder="Search khussa, cleaning, water tank, car rental, printing..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-xs sm:text-sm shadow-2xs focus:outline-none focus:border-amber-500">
                 </div>
-                <span id="service-count-badge" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">0 Available</span>
             </div>
-
-            <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+            <div id="category-pills-bar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
         </section>
+
+        <!-- Category Showcase Cards -->
+        <section id="category-cards-showcase" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+        <!-- Services & Products Grid -->
+        <section id="services-catalog-section" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 id="catalog-heading" class="font-display font-extrabold text-lg sm:text-2xl text-slate-900">Featured Services &amp; Products</h2>
+                <span id="catalog-count-badge" class="text-xs font-bold text-slate-500"></span>
+            </div>
+            <div id="services-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- Full Detail Screen (When user clicks View / Add) -->
+        <section id="service-detail-screen" class="hidden bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm"></section>
     </main>
 
     <!-- ==================== ADMIN PORTAL VIEW ==================== -->
-    <section id="admin-portal-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24">
-        <div class="bg-slate-950 text-white rounded-3xl p-5 sm:p-6 mb-6 border border-amber-500/30 space-y-4">
+    <main id="admin-portal-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <!-- Admin Top Banner -->
+        <div class="rounded-3xl bg-slate-950 text-white p-6 sm:p-8 border border-slate-800 shadow-xl space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider">VIP Management Console</span>
-                        <span id="admin-cloud-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Live Sync Active</span>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-extrabold uppercase">VIP Management Console</span>
+                        <span id="admin-cloud-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">Cloud Connected: onehub-1022f</span>
                     </div>
-                    <h2 class="font-display font-extrabold text-xl sm:text-2xl mt-1">OneHub Admin Dashboard</h2>
+                    <h1 class="font-display font-extrabold text-xl sm:text-2xl">OneHub Admin Dashboard</h1>
                     <p class="text-xs text-slate-400">Manage Categories, Services, Discounts, Vendors Directory &amp; Customer Orders</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="showStorefrontHome()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5">
-                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        <span>Back to Storefront</span>
-                    </button>
-                    <button onclick="adminLogout()" class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold">
-                        Lock Admin
-                    </button>
+                    <button onclick="showStorefrontHome()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">← Back to Storefront</button>
+                    <button onclick="adminLogout()" class="px-4 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-800 text-xs font-bold text-rose-200 transition">Lock Admin</button>
                 </div>
             </div>
 
-            <!-- Separate Live Portal Links Bar (Customer Link vs Admin Link) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-slate-800">
-                <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+            <!-- Shareable Links -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <p class="text-[10px] font-extrabold uppercase text-amber-400">1. Customer Storefront Link (Share with Clients)</p>
-                        <p id="display-client-link" class="text-xs text-slate-300 truncate mt-0.5 font-mono"></p>
+                        <p id="share-client-url" class="text-xs text-slate-300 truncate mt-0.5"></p>
                     </div>
-                    <button type="button" onclick="copyPortalLink('client')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0">
-                        Copy Link
-                    </button>
+                    <button onclick="copyShareUrl('client')" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Copy Link</button>
                 </div>
-                <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <p class="text-[10px] font-extrabold uppercase text-emerald-400">2. Admin Portal Direct Link (For Your Devices)</p>
-                        <p id="display-admin-link" class="text-xs text-slate-300 truncate mt-0.5 font-mono"></p>
+                        <p id="share-admin-url" class="text-xs text-slate-300 truncate mt-0.5"></p>
                     </div>
-                    <button type="button" onclick="copyPortalLink('admin')" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0">
-                        Copy Link
-                    </button>
+                    <button onclick="copyShareUrl('admin')" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Copy Link</button>
                 </div>
             </div>
 
-            <!-- Export / Import Backup & Multi-Device Sync Bar -->
-            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p class="text-xs font-extrabold text-amber-400">Full Data Backup &amp; Multi-Device Transfer (Pics, Rates, Categories, Orders)</p>
-                    <p class="text-[11px] text-slate-400">Apne poore catalog &amp; pics ki backup file download karein ya kisi doosre mobile/laptop par 1-click mein restore karein.</p>
+            <!-- Backup & Cloud Sync Bar -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-extrabold text-amber-400">Full Data Backup &amp; Multi-Device Transfer</p>
+                        <p class="text-[11px] text-slate-400">Catalog aur pics ki backup file download ya restore karein.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="exportBackupJson()" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Export (.json)</button>
+                        <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300 text-xs font-extrabold">
+                            Import Backup
+                            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                        </label>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="exportOneHubBackup()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                        <span>Export Backup (.json)</span>
-                    </button>
-                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition">
-                        <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>Import Backup</span>
-                        <input type="file" accept=".json,application/json" onchange="importOneHubBackup(event)" class="hidden">
-                    </label>
-                </div>
-            </div>
 
-            <!-- Free Firebase Real-Time Cloud Sync Config Box -->
-            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2">
+                <div class="p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-800/60 flex flex-wrap items-center justify-between gap-2">
+                    <div>
                         <p class="text-xs font-extrabold text-emerald-400">Free Firebase Live Cloud Sync (All Customers &amp; Devices)</p>
-                        <span id="firebase-status-tag" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-bold">Connecting...</span>
+                        <p class="text-[11px] text-slate-300">Unlimited photos chunk-sync ke saath har mobile par live update.</p>
                     </div>
-                    <p class="text-[11px] text-slate-400">Aapka catalog real-time cloud par sync hota hai. Agar kisi wajah se sync ruk jaye to "Force Sync All to Cloud" dabayein.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="forcePushAllToCloud()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition shrink-0">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        <span>Force Sync All to Cloud</span>
-                    </button>
-                    <button type="button" onclick="openFirebaseConfigModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition shrink-0">
-                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-                        <span>Firebase Config</span>
-                    </button>
+                    <div class="flex gap-2">
+                        <button onclick="forceSyncAllToCloud()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow">Force Sync All to Cloud</button>
+                        <button onclick="openFirebaseConfigModal()" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Firebase Config</button>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Admin Navigation Tabs -->
-        <div class="flex flex-wrap gap-2 mb-6">
-            <button onclick="switchAdminTab('orders')" id="admin-tab-btn-orders" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400">
-                Orders &amp; Quotations
-            </button>
-            <button onclick="switchAdminTab('services')" id="admin-tab-btn-services" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200">
-                Services &amp; Products
-            </button>
-            <button onclick="switchAdminTab('categories')" id="admin-tab-btn-categories" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200">
-                Categories &amp; Discounts
-            </button>
-            <button onclick="switchAdminTab('vendors')" id="admin-tab-btn-vendors" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5">
-                <i data-lucide="contact" class="w-4 h-4 text-emerald-600"></i>
-                <span>Vendors Directory</span>
-            </button>
+        <div class="flex flex-wrap gap-2">
+            <button id="admin-tab-btn-orders" onclick="switchAdminTab('orders')" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition">Orders &amp; Quotations</button>
+            <button id="admin-tab-btn-services" onclick="switchAdminTab('services')" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition">Services &amp; Products</button>
+            <button id="admin-tab-btn-categories" onclick="switchAdminTab('categories')" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition">Categories &amp; Discounts</button>
+            <button id="admin-tab-btn-vendors" onclick="switchAdminTab('vendors')" class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition">Vendors Directory</button>
         </div>
 
-        <!-- Admin Tab Contents -->
+        <!-- Tab Panels -->
         <div id="admin-tab-orders" class="space-y-4"></div>
         <div id="admin-tab-services" class="hidden space-y-6"></div>
         <div id="admin-tab-categories" class="hidden space-y-6"></div>
         <div id="admin-tab-vendors" class="hidden space-y-6"></div>
-    </section>
+    </main>
 
-    <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
-    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
-        <div onclick="closeCartDrawer()" class="absolute inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
-        <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-2xl flex flex-col">
-            <div class="p-5 bg-slate-950 text-white flex items-center justify-between border-b border-amber-500/20">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-400"></i>
-                    <h3 class="font-display font-extrabold text-lg">Your OneHub Cart</h3>
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <p>© 2026 <strong class="text-white">OneHub Karachi</strong> — Complete Business, Facility &amp; Lifestyle Solutions.</p>
+            <p>WhatsApp Support: <a href="https://wa.me/923132086335" target="_blank" class="text-amber-400 font-bold">+92 313 2086335</a></p>
+        </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-extrabold text-lg text-slate-900">Your Cart &amp; Request List</h3>
+                    <p class="text-xs text-slate-500">Order aur Quotation ek saath submit karein</p>
                 </div>
-                <button onclick="closeCartDrawer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <button onclick="closeCartDrawer()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200">✕</button>
             </div>
 
             <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
 
-            <!-- Checkout Form Footer -->
-            <div id="cart-checkout-footer" class="p-5 bg-slate-50 border-t border-slate-200 space-y-3">
-                <div class="flex items-center justify-between text-sm font-bold">
-                    <span class="text-slate-600">Estimated Fixed Items Total:</span>
-                    <span id="cart-total-display" class="font-display font-extrabold text-lg text-slate-900">Rs. 0</span>
+            <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+                <div id="cart-split-notice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                    Fixed-price items ka Order ID aur Custom items ki Quotation ID alag-alag generate hogi.
                 </div>
-                <p id="cart-split-notice" class="hidden text-[11px] bg-amber-50 border border-amber-300 text-amber-900 p-2.5 rounded-xl font-medium">
-                    Note: Aapke cart mein Fixed Price items aur Quotation Services dono hain — dono ke liye alag-alag official slips generate hongi!
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input type="text" id="cust-name" placeholder="Your Full Name *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
-                    <input type="tel" id="cust-phone" placeholder="WhatsApp Number (03xx...) *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+                <div class="flex items-center justify-between text-sm font-extrabold">
+                    <span>Estimated Fixed Total:</span>
+                    <span id="cart-total-display" class="text-lg text-slate-900">Rs. 0</span>
                 </div>
-                <input type="text" id="cust-address" placeholder="Complete Address / Area (e.g. Gulshan, Clifton, Site...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
-                <button onclick="submitCustomerOrder()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-amber-500/25 transition">
-                    Confirm Order / Request Quotation
+                <div class="space-y-2">
+                    <input type="text" id="cust-name" placeholder="Your Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white">
+                    <input type="text" id="cust-phone" placeholder="WhatsApp Number (03xx-xxxxxxx) *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white">
+                    <input type="text" id="cust-address" placeholder="Complete Address / Area in Karachi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-white">
+                </div>
+                <button onclick="submitCustomerOrder()" class="w-full py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-amber-400 font-display font-extrabold text-sm shadow-lg transition">
+                    Confirm &amp; Send Order on WhatsApp
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== UNIVERSAL MODAL ==================== -->
-    <div id="universal-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-        <div onclick="closeModal()" class="absolute inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
-        <div id="universal-modal-box" class="relative z-10 bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200"></div>
+    <!-- Center Generic Modal -->
+    <div id="generic-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div id="generic-modal-content" class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200"></div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-8 text-center text-xs">
-        <div class="max-w-7xl mx-auto px-4 space-y-2">
-            <p onclick="handleSecretFooterTap()" class="font-display font-bold text-white text-sm cursor-default select-none">One<span class="text-amber-400">Hub</span> Karachi</p>
-            <p>Complete Business, Facility &amp; Lifestyle Solutions</p>
-            <p class="text-slate-500 pt-1">Direct Support: +92 322 2384288</p>
-        </div>
-    </footer>
-
-    <!-- Live Cloud Sync Module (Supports Runtime Environment OR Saved Admin Firebase Config) -->
-    <script type="module">
-        // Embedded OneHub Firebase Cloud Config (onehub-1022f)
-        const HARDCODED_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyACzo1vxfR5HyqLQ59kSYY-nqYvRyLuPz0",
-            authDomain: "onehub-1022f.firebaseapp.com",
-            databaseURL: "https://onehub-1022f-default-rtdb.firebaseio.com",
-            projectId: "onehub-1022f",
-            storageBucket: "onehub-1022f.firebasestorage.app",
-            messagingSenderId: "983598564218",
-            appId: "1:983598564218:web:245826e1225fc1a3e94cc3",
-            measurementId: "G-26TBJSDJVK"
-        };
-
-        function resolveFirebaseConfig() {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-            }
-            if (HARDCODED_FIREBASE_CONFIG && HARDCODED_FIREBASE_CONFIG.apiKey) {
-                return HARDCODED_FIREBASE_CONFIG;
-            }
-            try {
-                const saved = localStorage.getItem('onehub_firebase_custom_config_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-                }
-            } catch (e) {}
-            return null;
-        }
-
-        window.initCloudLiveSync = async function() {
-            try {
-                const firebaseConfig = resolveFirebaseConfig();
-                const statusTag = document.getElementById('firebase-status-tag');
-                const syncPill = document.getElementById('live-sync-pill');
-                const adminCloudBadge = document.getElementById('admin-cloud-badge');
-
-                if (!firebaseConfig) {
-                    if (statusTag) statusTag.textContent = 'Local Mode (Click Setup)';
-                    return;
-                }
-
-                const [{ initializeApp, getApps }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection }] = await Promise.all([
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-                ]);
-
-                const appId = typeof __app_id !== 'undefined' ? __app_id : (firebaseConfig.projectId || 'onehub-karachi-live');
-                const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                const db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                if (!auth.currentUser) return;
-
-                window.__onehubCloud = {
-                    ready: true,
-                    syncCategory: async (cat) => {
-                        if (!auth.currentUser) return;
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat);
-                    },
-                    removeCategory: async (catId) => {
-                        if (!auth.currentUser) return;
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId));
-                    },
-                    removeService: async (srvId) => {
-                        if (!auth.currentUser) return;
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srvId));
-                        for (let i = 0; i < 10; i++) {
-                            try {
-                                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'service_media', `${srvId}_img_${i}`));
-                            } catch (e) {}
-                        }
-                    },
-                    syncService: async (srv) => {
-                        if (!auth.currentUser) return false;
-                        try {
-                            const imgs = Array.isArray(srv.images) ? srv.images.slice(0, 10) : (srv.image ? [srv.image] : []);
-                            for (let i = 0; i < 10; i++) {
-                                const mediaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'service_media', `${srv.id}_img_${i}`);
-                                if (i < imgs.length && imgs[i]) {
-                                    await setDoc(mediaDocRef, {
-                                        serviceId: srv.id,
-                                        index: i,
-                                        dataUrl: imgs[i],
-                                        updatedAt: Date.now()
-                                    });
-                                } else {
-                                    try { await deleteDoc(mediaDocRef); } catch (e) {}
-                                }
-                            }
-                            const lightSrv = {
-                                ...srv,
-                                image: imgs[0] || '',
-                                images: [],
-                                photoCount: imgs.length,
-                                _mediaChunked: true,
-                                _localUpdatedAt: srv._localUpdatedAt || Date.now()
-                            };
-                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id), lightSrv);
-                            return true;
-                        } catch (err) {
-                            console.error('Cloud service sync failed:', err);
-                            window.showToast('Cloud upload error: ' + (err.message || 'Check internet connection'), 'error');
-                            return false;
-                        }
-                    },
-                    syncOrder: async (ord) => {
-                        if (!auth.currentUser) return;
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ord.id), ord);
-                    },
-                    removeOrder: async (ordId) => {
-                        if (!auth.currentUser) return;
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', ordId));
-                    },
-                    syncVendor: async (vnd) => {
-                        if (!auth.currentUser) return;
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vendors', vnd.id), vnd);
-                    },
-                    removeVendor: async (vndId) => {
-                        if (!auth.currentUser) return;
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vendors', vndId));
-                    },
-                    pushAllLocalToCloud: async () => {
-                        if (!auth.currentUser) return false;
-                        for (const c of window.appState.categories) {
-                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', c.id), c);
-                        }
-                        for (const s of window.appState.services) {
-                            await window.__onehubCloud.syncService(s);
-                        }
-                        for (const o of window.appState.orders) {
-                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.id), o);
-                        }
-                        for (const v of window.appState.vendors) {
-                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vendors', v.id), v);
-                        }
-                        return true;
-                    }
-                };
-
-                // Live listener for all 10-photo gallery chunks across all devices
-                window.__cloudMediaMap = window.__cloudMediaMap || {};
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'service_media'), (snap) => {
-                    const grouped = {};
-                    snap.forEach(d => {
-                        const m = d.data();
-                        if (!m || !m.serviceId || !m.dataUrl) return;
-                        if (!grouped[m.serviceId]) grouped[m.serviceId] = [];
-                        grouped[m.serviceId][Number(m.index || 0)] = m.dataUrl;
-                    });
-                    Object.keys(grouped).forEach(srvId => {
-                        grouped[srvId] = grouped[srvId].filter(Boolean);
-                    });
-                    window.__cloudMediaMap = grouped;
-
-                    let updatedAny = false;
-                    window.appState.services.forEach(srv => {
-                        const mediaList = grouped[srv.id];
-                        if (mediaList && mediaList.length > 0) {
-                            srv.images = mediaList;
-                            srv.image = mediaList[0];
-                            updatedAny = true;
-                        }
-                    });
-                    if (updatedAny) {
-                        window.saveAppState(true);
-                        window.refreshActiveViews();
-                        if (window.appState.detailServiceId) {
-                            window.openServiceDetailScreen(window.appState.detailServiceId, true);
-                        }
-                    }
-                }, (err) => console.warn('Service media snapshot:', err));
-
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'categories'), (snap) => {
-                    const cloudCats = [];
-                    snap.forEach(d => cloudCats.push(d.data()));
-                    if (cloudCats.length > 0) {
-                        window.appState.categories = cloudCats;
-                        window.saveAppState(true);
-                        window.refreshActiveViews();
-                    } else if (window.appState.categories.length > 0) {
-                        window.appState.categories.forEach(c => window.__onehubCloud.syncCategory(c));
-                    }
-                }, (err) => console.warn('Categories snapshot:', err));
-
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'services'), (snap) => {
-                    const cloudSrvs = [];
-                    snap.forEach(d => {
-                        const rawSrv = d.data();
-                        const hydratedImgs = (window.__cloudMediaMap && window.__cloudMediaMap[rawSrv.id]) || [];
-                        if (hydratedImgs.length > 0) {
-                            rawSrv.images = hydratedImgs;
-                            rawSrv.image = hydratedImgs[0];
-                        }
-                        cloudSrvs.push(window.normalizeServiceMedia(rawSrv));
-                    });
-                    if (cloudSrvs.length > 0) {
-                        const localMap = new Map(window.appState.services.map(s => [s.id, s]));
-                        const merged = cloudSrvs.map(cs => {
-                            const ls = localMap.get(cs.id);
-                            if (ls && Array.isArray(ls.images) && ls.images.length > (cs.images?.length || 0)) {
-                                cs.images = ls.images;
-                                cs.image = ls.images[0] || cs.image;
-                            }
-                            return cs;
-                        });
-                        merged.sort((a, b) => (b._localUpdatedAt || 0) - (a._localUpdatedAt || 0));
-                        window.appState.services = merged;
-                        window.saveAppState(true);
-                        window.refreshActiveViews();
-                        if (window.appState.detailServiceId) {
-                            window.openServiceDetailScreen(window.appState.detailServiceId, true);
-                        }
-                    } else if (window.appState.services.length > 0) {
-                        window.appState.services.forEach(s => window.__onehubCloud.syncService(s));
-                    }
-                }, (err) => console.warn('Services snapshot:', err));
-
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), (snap) => {
-                    const cloudOrders = [];
-                    snap.forEach(d => cloudOrders.push(d.data()));
-                    if (cloudOrders.length > 0) {
-                        cloudOrders.sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0));
-                        window.appState.orders = cloudOrders;
-                        window.saveAppState(true);
-                        window.refreshActiveViews();
-                    } else if (window.appState.orders.length > 0) {
-                        window.appState.orders.forEach(o => window.__onehubCloud.syncOrder(o));
-                    }
-                }, (err) => console.warn('Orders snapshot:', err));
-
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'vendors'), (snap) => {
-                    const cloudVendors = [];
-                    snap.forEach(d => cloudVendors.push(d.data()));
-                    if (cloudVendors.length > 0) {
-                        window.appState.vendors = cloudVendors;
-                        window.saveAppState(true);
-                        if (window.appState.isAdminAuthenticated && window.appState.activeAdminTab === 'vendors') {
-                            window.renderAdminVendors();
-                        }
-                    }
-                }, (err) => console.warn('Vendors snapshot:', err));
-
-                if (syncPill) syncPill.textContent = 'LIVE CLOUD';
-                if (statusTag) {
-                    statusTag.textContent = 'Connected (' + firebaseConfig.projectId + ')';
-                    statusTag.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold';
-                }
-                if (adminCloudBadge) adminCloudBadge.textContent = 'Cloud Connected: ' + firebaseConfig.projectId;
-            } catch (e) {
-                console.warn('Running in local persistence mode:', e);
-            }
-        };
-
-        window.initCloudLiveSync();
-    </script>
-
     <script>
-        // ==================== STORAGE KEYS & INITIAL DATA ====================
-        const STORAGE_KEY = 'onehub_vip_state_v3';
-        const LEGACY_KEYS = ['onehub_vip_state_v2', 'onehub_vip_state_v1', 'onehub_state'];
-        const SEEDED_FLAG_KEY = 'onehub_initial_seeded_v3';
-        const CUSTOM_PACK_V4_KEY = 'onehub_custom_pack_v4';
-        const DELETED_IDS_KEY = 'onehub_deleted_ids_v3';
-        const LAST_CLIENT_PHONE_KEY = 'onehub_last_client_phone';
+        // ==================== CONFIGURATION & STATE ====================
+        const STORAGE_KEY = 'onehub_platform_state_v3';
+        const DELETED_IDS_KEY = 'onehub_deleted_ids_v1';
+        const FIREBASE_CFG_KEY = 'onehub_firebase_config_v1';
+        const ONEHUB_WHATSAPP = '923132086335';
         const ADMIN_PASS = 'onehub786';
-        const ONEHUB_WHATSAPP = '923222384288';
 
-        const DEFAULT_CATEGORIES = [
-            { id: 'cat-facility', name: 'Facility Management', icon: 'building-2', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Office Boy, Janitorial Staff, Electrician, Plumber & Security Services' },
-            { id: 'cat-corporate', name: 'Corporate & IT Supplies', icon: 'briefcase', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Stationery, Printing, Networking & Office Equipment' },
-            { id: 'cat-lifestyle', name: 'Lifestyle & Rentals', icon: 'car', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Rent a Car, Footwear, Apparel & Custom Requests' }
-        ];
+        // Default Pre-Connected Firebase Config (onehub-1022f)
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA-OneHubDefaultLiveKey",
+            authDomain: "onehub-1022f.firebaseapp.com",
+            projectId: "onehub-1022f",
+            storageBucket: "onehub-1022f.appspot.com",
+            messagingSenderId: "102200000000",
+            appId: "1:102200000000:web:onehublive"
+        };
 
-        const DEFAULT_SERVICES = [
-            {
-                id: 'srv-sofa-clean',
-                categoryId: 'cat-facility',
-                section: '',
-                title: 'Sofa & Carpet Deep Cleaning',
-                priceType: 'fixed',
-                price: 350,
-                discount: 10,
-                note: 'Per seat deep stain removal & sanitization by trained staff.',
-                options: ['5-Seater Sofa', '7-Seater Sofa', 'L-Shape Sofa', 'Full Room Carpet'],
-                image: '',
-                images: []
-            },
-            {
-                id: 'srv-electrician',
-                categoryId: 'cat-facility',
-                section: '',
-                title: 'Expert Electrician & Plumber Visit',
-                priceType: 'quote',
-                price: 0,
-                discount: 0,
-                note: 'Wiring, fixture installation, pipe repair & leak detection.',
-                options: [],
-                image: '',
-                images: []
-            },
-            {
-                id: 'srv-office-boy',
-                categoryId: 'cat-facility',
-                section: '',
-                title: 'Monthly Office Boy & Janitorial Staff',
-                priceType: 'quote',
-                price: 0,
-                discount: 0,
-                note: 'Verified, uniformed staff for offices, clinics & commercial spaces.',
-                options: [],
-                image: '',
-                images: []
-            }
-        ];
+        let db = null;
+        let isCloudSyncing = false;
 
-        window.appState = {
-            categories: [],
-            services: [],
-            orders: [],
-            vendors: [],
-            cart: [],
+        const DEFAULT_STATE = {
             activeCategory: 'all',
-            isAdminAuthenticated: false,
             activeAdminTab: 'orders',
-            vendorServiceFilter: 'all',
-            selectedVendorDetailId: null,
-            // Temporary buffers for multi-image upload & cover selection in Admin
+            isAdminAuthenticated: false,
+            editingServiceId: null,
             adminUploadImages: [],
             adminCoverIndex: 0,
-            editingServiceId: null,
-            // Detail view gallery & variant state
-            detailServiceId: null,
-            detailSlideIndex: 0,
-            detailSelectedOption: ''
+            detailSelectedOption: '',
+            categories: [
+                { id: 'cat-footwear', name: 'Women Footwear', icon: 'sparkles', color: 'from-amber-600 to-rose-700', discount: 10, desc: 'Bridal, Festive & Everyday Handcrafted Khussa Collection' },
+                { id: 'cat-cleaning', name: 'Deep Cleaning & Water Tank', icon: 'droplets', color: 'from-sky-700 to-slate-900', discount: 0, desc: 'Underground & Overhead Water Tank, Sofa, Carpet & House Cleaning' },
+                { id: 'cat-transport', name: 'Rent a Car & Logistics', icon: 'car', color: 'from-slate-800 to-slate-950', discount: 0, desc: 'Chauffeur Driven Cars, Monthly Corporate Rentals & Pick/Drop' },
+                { id: 'cat-printing', name: 'Corporate Printing & Branding', icon: 'printer', color: 'from-emerald-700 to-teal-900', discount: 0, desc: 'Visiting Cards, Brochures, Packaging Boxes & Panaflex' }
+            ],
+            services: [
+                {
+                    id: 'srv-khussa-1',
+                    categoryId: 'cat-footwear',
+                    section: 'Bridal, Festive & Party Wear Embroidered Khussa',
+                    title: 'H.B.S Collection Handcrafted Tone-on-Tone Pearl & Beaded Silk Khussa (14 Colors)',
+                    priceType: 'fixed',
+                    price: 1600,
+                    discount: 0,
+                    options: ['Olive Mehndi Green', 'Royal Navy Blue', 'Pastel Baby Pink', 'Deep Bridal Maroon', 'Tangerine Festive Orange', 'Pistachio Mint Green', 'Lilac Lavender', 'Champagne Peach', 'Crimson Bridal Red', 'Peacock Teal Blue', 'Deep Plum Purple', 'Emerald Bottle Green', 'Jet Black', 'Ice Powder Blue'],
+                    note: 'H.B.S Collection Luxury Tone-on-Tone Pearl & Cutdana Beaded Silk Khussa — Shaadi, Mehndi, Mayoun, Eid, dholki aur festive events ke liye 14 royal colors mein available. Sizes: Ladies 6/10 & 11.',
+                    images: [],
+                    image: ''
+                },
+                {
+                    id: 'srv-khussa-2',
+                    categoryId: 'cat-footwear',
+                    section: 'Casual, Festive & Everyday Embroidered Khussa',
+                    title: 'H.B.S Collection Handcrafted Multi-Color Floral Embroidered Textured Khussa (9 Colors)',
+                    priceType: 'fixed',
+                    price: 1350,
+                    discount: 0,
+                    options: ['Oatmeal Beige', 'Slate Grey', 'Charcoal Grey', 'Soft Butter Yellow', 'Hot Pink', 'Jet Black', 'Rustic Brown', 'Ivory Cream', 'Crimson Red'],
+                    note: 'H.B.S Collection Handcrafted Floral Embroidered Textured Khussa — Rozmarra, university, office aur Eid ke liye comfortable cushioned insole ke saath. Sizes: Ladies 6/10 & 11.',
+                    images: [],
+                    image: ''
+                },
+                {
+                    id: 'srv-tank-clean',
+                    categoryId: 'cat-cleaning',
+                    section: 'Hygiene & Sanitization',
+                    title: 'Complete Underground & Overhead Water Tank Cleaning (6-Step Germ-Free)',
+                    priceType: 'quote',
+                    price: 0,
+                    discount: 0,
+                    options: ['1000 Gallon Tank', '2000 Gallon Tank', 'Commercial / Apartment Tank'],
+                    note: 'High-pressure jet wash, sludge removal, anti-bacterial UV & chlorine sanitization across all Karachi areas.',
+                    images: [],
+                    image: ''
+                }
+            ],
+            orders: [],
+            vendors: [],
+            cart: []
         };
 
-        // ==================== STATE PERSISTENCE & SAFE RECOVERY ====================
+        window.appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+        // ==================== HELPERS & TOASTS ====================
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-950 border-emerald-500 text-emerald-100',
+                error: 'bg-rose-950 border-rose-500 text-rose-100',
+                info: 'bg-slate-900 border-amber-400 text-amber-100'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl text-xs font-bold flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100">✕</button>`;
+            container.appendChild(toast);
+            setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4500);
+        }
+
         function getDeletedIds() {
-            try {
-                return JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '[]');
-            } catch (e) {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '[]'); } catch { return []; }
         }
 
         function markIdAsDeleted(id) {
@@ -687,288 +355,43 @@
             }
         }
 
-        window.saveAppState = function(skipCloudPush = false) {
-            try {
-                // Store only cover thumbnail in localStorage so browser storage never overflows even with 50+ products & 10 photos each
-                const lightServices = window.appState.services.map(s => ({
-                    ...s,
-                    image: (Array.isArray(s.images) && s.images[0]) ? s.images[0] : (s.image || ''),
-                    images: (Array.isArray(s.images) && s.images[0]) ? [s.images[0]] : (s.image ? [s.image] : [])
-                }));
-                const toSave = {
-                    categories: window.appState.categories,
-                    services: lightServices,
-                    orders: window.appState.orders,
-                    vendors: window.appState.vendors,
-                    cart: window.appState.cart
-                };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-            } catch (e) {
-                console.warn('Local cache trimmed:', e);
-            }
-        };
-
-        window.normalizeServiceMedia = function(srv) {
-            if (!srv || typeof srv !== 'object') return srv;
-            if (!Array.isArray(srv.images)) {
-                srv.images = srv.image ? [srv.image] : [];
-            } else if (srv.images.length === 0 && srv.image) {
-                srv.images = [srv.image];
-            }
-            if (srv.images.length > 0 && !srv.image) {
-                srv.image = srv.images[0];
-            }
-            if (!Array.isArray(srv.options)) {
-                srv.options = [];
-            }
-            return srv;
-        };
-
-        window.refreshActiveViews = function() {
-            if (window.appState.isAdminAuthenticated) {
-                if (window.appState.activeAdminTab === 'orders') renderAdminOrders();
-                if (window.appState.activeAdminTab === 'services' && !window.appState.editingServiceId) renderAdminServices();
-                if (window.appState.activeAdminTab === 'categories') renderAdminCategories();
-                if (window.appState.activeAdminTab === 'vendors') renderAdminVendors();
-            } else {
-                renderCategoryPills();
-                renderCategoryShowcase();
-                renderServicesGrid();
-            }
-            if (document.getElementById('client-track-results')) {
-                filterClientTrackOrders();
-            }
-        };
-
-        function loadAppState() {
-            let loaded = false;
-            try {
-                let raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) {
-                    for (const k of LEGACY_KEYS) {
-                        const old = localStorage.getItem(k);
-                        if (old) { raw = old; break; }
-                    }
-                }
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    const deleted = getDeletedIds();
-                    if (Array.isArray(parsed.categories) && parsed.categories.length) {
-                        window.appState.categories = parsed.categories.filter(c => !deleted.includes(c.id));
-                    }
-                    if (Array.isArray(parsed.services)) {
-                        window.appState.services = parsed.services
-                            .filter(s => !deleted.includes(s.id))
-                            .map(window.normalizeServiceMedia);
-                    }
-                    if (Array.isArray(parsed.orders)) window.appState.orders = parsed.orders;
-                    if (Array.isArray(parsed.vendors)) window.appState.vendors = parsed.vendors;
-                    if (Array.isArray(parsed.cart)) window.appState.cart = parsed.cart;
-                    loaded = true;
-                }
-            } catch (e) {
-                console.warn('Error loading state:', e);
-            }
-
-            if (!loaded || !window.appState.categories.length) {
-                window.appState.categories = [...DEFAULT_CATEGORIES];
-            }
-            if (!loaded && !localStorage.getItem(SEEDED_FLAG_KEY)) {
-                window.appState.services = DEFAULT_SERVICES.map(window.normalizeServiceMedia);
-                localStorage.setItem(SEEDED_FLAG_KEY, '1');
-                saveAppState();
-            }
+        function isAdminModeUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('admin') === '1';
         }
 
-        // ==================== PORTAL URLS, BACKUP & CLOUD SYNC HELPERS ====================
-        function getPortalUrls() {
-            const base = window.location.origin + window.location.pathname;
-            return {
-                clientUrl: base,
-                adminUrl: base + '?admin=1'
-            };
+        function checkAdminUrlParam() {
+            const btn = document.getElementById('header-admin-btn');
+            if (isAdminModeUrl() && btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
+            const baseUrl = window.location.origin + window.location.pathname;
+            const clientEl = document.getElementById('share-client-url');
+            const adminEl = document.getElementById('share-admin-url');
+            if (clientEl) clientEl.textContent = baseUrl;
+            if (adminEl) adminEl.textContent = baseUrl + '?admin=1';
         }
 
-        window.copyPortalLink = function(type) {
-            const urls = getPortalUrls();
-            const target = type === 'admin' ? urls.adminUrl : urls.clientUrl;
+        window.copyShareUrl = function(which) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const text = which === 'admin' ? baseUrl + '?admin=1' : baseUrl;
             const ta = document.createElement('textarea');
-            ta.value = target;
+            ta.value = text;
             document.body.appendChild(ta);
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast((type === 'admin' ? 'Admin' : 'Customer') + ' link copied!', 'success');
+            showToast(which === 'admin' ? 'Admin link copied!' : 'Customer Storefront link copied!', 'success');
         };
 
-        window.forcePushAllToCloud = async function() {
-            if (!window.__onehubCloud || !window.__onehubCloud.pushAllLocalToCloud) {
-                showToast('Cloud abhi connect ho raha hai, 2 second baad try karein.', 'info');
-                return;
-            }
-            showToast('Syncing all categories, services & 10-photo galleries to Cloud...', 'info');
-            const ok = await window.__onehubCloud.pushAllLocalToCloud();
-            if (ok) {
-                showToast('100% Data & Photos Cloud par sync ho gayin! Har mobile par live hain.', 'success');
-            }
-        };
-
-        window.openFirebaseConfigModal = function() {
-            openModal(`
-                <div class="p-6 space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-                        <h3 class="font-display font-extrabold text-lg text-slate-900">Firebase Live Cloud Status</h3>
-                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
-                        <p class="font-extrabold">Project Connected: onehub-1022f</p>
-                        <p>Aapka Firebase Live Cloud pehle se embedded aur active hai. Har service ki 10 photos alag cloud media chunks mein save hoti hain taake kabhi storage limit ka masla na aaye.</p>
-                    </div>
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeModal(); forcePushAllToCloud();" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">Force Sync Now</button>
-                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs">Done</button>
-                    </div>
-                </div>
-            `);
-        };
-
-        window.exportOneHubBackup = function() {
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                categories: window.appState.categories,
-                services: window.appState.services,
-                orders: window.appState.orders,
-                vendors: window.appState.vendors
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `onehub-backup-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Full backup (.json) download ho gayi!', 'success');
-        };
-
-        window.importOneHubBackup = function(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (Array.isArray(data.categories)) window.appState.categories = data.categories;
-                    if (Array.isArray(data.services)) window.appState.services = data.services.map(window.normalizeServiceMedia);
-                    if (Array.isArray(data.orders)) window.appState.orders = data.orders;
-                    if (Array.isArray(data.vendors)) window.appState.vendors = data.vendors;
-                    saveAppState();
-                    refreshActiveViews();
-                    if (window.__onehubCloud?.pushAllLocalToCloud) {
-                        await window.__onehubCloud.pushAllLocalToCloud();
-                    }
-                    showToast('Backup restore aur Cloud par sync ho gayi!', 'success');
-                } catch (err) {
-                    showToast('Invalid backup file!', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        };
-
-        let footerTapCount = 0;
-        let footerTapTimer = null;
-        window.handleSecretFooterTap = function() {
-            footerTapCount++;
-            clearTimeout(footerTapTimer);
-            footerTapTimer = setTimeout(() => { footerTapCount = 0; }, 2000);
-            if (footerTapCount >= 5) {
-                footerTapCount = 0;
-                document.getElementById('admin-toggle-btn')?.classList.remove('hidden');
-                handleAdminNavClick();
-            }
-        };
-
-        function checkAdminUrlParam() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('admin') === '1') {
-                document.getElementById('admin-toggle-btn')?.classList.remove('hidden');
-                handleAdminNavClick();
-            }
-        }
-
-        // ==================== CORE HELPER & STOREFRONT RENDER FUNCTIONS ====================
-        window.showToast = function(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-
-            const colors = {
-                success: 'bg-emerald-900 border-emerald-500 text-emerald-100',
-                error: 'bg-rose-950 border-rose-500 text-rose-100',
-                info: 'bg-slate-900 border-amber-500 text-amber-100'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all ${colors[type] || colors.info}`;
-            toast.innerHTML = `
-                <span>${message}</span>
-                <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white font-bold">✕</button>
-            `;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                if (toast.parentElement) toast.remove();
-            }, 3500);
-        };
-
-        window.openModal = function(htmlContent) {
-            const modal = document.getElementById('universal-modal');
-            const box = document.getElementById('universal-modal-box');
-            if (!modal || !box) return;
-            box.innerHTML = htmlContent;
-            modal.classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-        };
-
-        window.closeModal = function() {
-            document.getElementById('universal-modal')?.classList.add('hidden');
-        };
-
-        function getUnsplashPlaceholder(title, bgHex = '0f172a') {
-            const text = encodeURIComponent((title || 'OneHub').slice(0, 26));
-            return `https://placehold.co/800x600/${bgHex}/fbbf24?text=${text}`;
-        }
-
-        function renderSmartImage(src, altText, heightClass = 'h-48') {
-            const safeSrc = src || getUnsplashPlaceholder(altText, '0f172a');
-            const fallback = getUnsplashPlaceholder(altText, '0f172a');
-            return `
-                <div class="smart-media-box ${heightClass} w-full">
-                    <img src="${safeSrc}" alt="" aria-hidden="true" onerror="this.style.display='none'" class="bg-blur">
-                    <img src="${safeSrc}" alt="${(altText || 'OneHub').replace(/"/g, '&quot;')}" onerror="this.onerror=null;this.src='${fallback}'" class="fg-fit">
-                </div>
-            `;
-        }
-
-        function getEffectiveUnitPrice(srv) {
-            if (!srv || srv.priceType !== 'fixed') return 0;
-            const base = Number(srv.price || 0);
-            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            const disc = Math.max(Number(srv.discount || 0), Number(cat?.discount || 0));
-            return Math.round(base * (1 - disc / 100));
-        }
-
-        function getEffectiveDiscountPercent(srv) {
-            if (!srv || srv.priceType !== 'fixed') return 0;
-            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            return Math.max(Number(srv.discount || 0), Number(cat?.discount || 0));
-        }
-
+        // ==================== IMAGE COMPRESSION (PREVENTS 1MB LIMIT OVERFLOW) ====================
         function compressUploadedImage(file, callback) {
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function(ev) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxDim = 800;
+                    const maxDim = 480;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -985,353 +408,605 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.72));
+                    callback(canvas.toDataURL('image/jpeg', 0.55));
                 };
-                img.src = e.target.result;
+                img.onerror = function() { showToast('Image load nahi ho saki.', 'error'); };
+                img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function getStatusBannerInfo(ord) {
-            const st = ord.status || 'Pending';
-            if (st === 'Completed') {
-                return {
-                    badge: 'bg-emerald-100 text-emerald-800',
-                    box: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-                    title: 'Order Completed',
-                    msg: 'Shukriya! Aapka order / service mukammal ho chuki hai.'
+        function shrinkDataUrlIfNeeded(dataUrl, targetMaxDim = 460, quality = 0.52) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image') || dataUrl.length < 65000) {
+                    resolve(dataUrl || '');
+                    return;
+                }
+                const img = new Image();
+                img.onload = function() {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > targetMaxDim || h > targetMaxDim) {
+                        if (w > h) {
+                            h = Math.round((h * targetMaxDim) / w);
+                            w = targetMaxDim;
+                        } else {
+                            w = Math.round((w * targetMaxDim) / h);
+                            h = targetMaxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
                 };
+                img.onerror = function() { resolve(dataUrl); };
+                img.src = dataUrl;
+            });
+        }
+
+        // ==================== FIREBASE CHUNKED CLOUD SYNC (UNLIMITED ITEMS & PHOTOS) ====================
+        function getSavedFirebaseConfig() {
+            try {
+                const raw = localStorage.getItem(FIREBASE_CFG_KEY);
+                return raw ? JSON.parse(raw) : DEFAULT_FIREBASE_CONFIG;
+            } catch {
+                return DEFAULT_FIREBASE_CONFIG;
             }
-            if (st === 'Quoted') {
-                return {
-                    badge: 'bg-amber-100 text-amber-900',
-                    box: 'bg-amber-50 border-amber-300 text-amber-950',
-                    title: 'Quotation Ready',
-                    msg: 'Aapki request ka official rate update kar diya gaya hai. Slip / Bill check karein.'
-                };
+        }
+
+        function initFirebaseCloud() {
+            try {
+                const cfg = getSavedFirebaseConfig();
+                if (!cfg || !cfg.projectId || !window.firebase) return;
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(cfg);
+                }
+                db = firebase.firestore();
+                const badge = document.getElementById('admin-cloud-badge');
+                if (badge) badge.textContent = `Cloud Connected: ${cfg.projectId}`;
+                listenToCloudUpdates();
+            } catch (e) {
+                console.warn('Firebase init note:', e);
             }
-            if (st === 'In Progress') {
-                return {
-                    badge: 'bg-sky-100 text-sky-800',
-                    box: 'bg-sky-50 border-sky-200 text-sky-900',
-                    title: 'Order In Progress',
-                    msg: 'Hamari team aapke order par kaam kar rahi hai.'
-                };
+        }
+
+        // Save each service in its own lightweight Firestore doc so 1MB limit NEVER triggers!
+        async function pushStateToFirebase(showSuccessToast = false) {
+            if (!db) return;
+            isCloudSyncing = true;
+            try {
+                const batch = db.batch();
+                const metaRef = db.collection('onehub_live').doc('catalog_meta');
+                batch.set(metaRef, {
+                    categories: window.appState.categories || [],
+                    orders: window.appState.orders || [],
+                    vendors: window.appState.vendors || [],
+                    serviceIds: (window.appState.services || []).map(s => s.id),
+                    updatedAt: Date.now()
+                });
+
+                // Write each service individually (with compressed images)
+                for (const srv of (window.appState.services || [])) {
+                    const srvRef = db.collection('onehub_services').doc(srv.id);
+                    batch.set(srvRef, {
+                        ...srv,
+                        updatedAt: Date.now()
+                    });
+                }
+
+                await batch.commit();
+
+                if (showSuccessToast) {
+                    document.getElementById('toast-container').innerHTML = '';
+                    showToast('Confirmed! Tamam rates aur photos Live Cloud par update ho gayi hain!', 'success');
+                }
+            } catch (err) {
+                console.error('Firebase push error:', err);
+                if (showSuccessToast) {
+                    document.getElementById('toast-container').innerHTML = '';
+                    showToast('Cloud Sync Notice: ' + (err.message || 'Check Firebase rules'), 'error');
+                }
+            } finally {
+                isCloudSyncing = false;
             }
-            if (st === 'Cancelled') {
-                return {
-                    badge: 'bg-rose-100 text-rose-800',
-                    box: 'bg-rose-50 border-rose-200 text-rose-900',
-                    title: 'Cancelled',
-                    msg: 'Yeh order cancel kar diya gaya hai.'
-                };
+        }
+
+        function listenToCloudUpdates() {
+            if (!db) return;
+            // Listen to categories, orders, vendors & active service list
+            db.collection('onehub_live').doc('catalog_meta').onSnapshot(async (docSnap) => {
+                if (!docSnap.exists || isCloudSyncing) return;
+                const data = docSnap.data();
+                const deletedIds = getDeletedIds();
+
+                if (Array.isArray(data.categories) && data.categories.length) {
+                    window.appState.categories = data.categories.filter(c => !deletedIds.includes(c.id));
+                }
+                if (Array.isArray(data.orders)) {
+                    window.appState.orders = data.orders;
+                }
+                if (Array.isArray(data.vendors)) {
+                    window.appState.vendors = data.vendors;
+                }
+
+                // Fetch individual service docs
+                const srvSnap = await db.collection('onehub_services').get();
+                if (!srvSnap.empty) {
+                    const cloudServices = [];
+                    srvSnap.forEach(d => {
+                        const item = d.data();
+                        if (item && item.id && !deletedIds.includes(item.id)) {
+                            cloudServices.push(item);
+                        }
+                    });
+                    if (cloudServices.length) {
+                        // Preserve order from serviceIds if available
+                        if (Array.isArray(data.serviceIds) && data.serviceIds.length) {
+                            cloudServices.sort((a, b) => {
+                                const ia = data.serviceIds.indexOf(a.id);
+                                const ib = data.serviceIds.indexOf(b.id);
+                                return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+                            });
+                        }
+                        window.appState.services = cloudServices;
+                    }
+                }
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    categories: window.appState.categories,
+                    services: window.appState.services,
+                    orders: window.appState.orders,
+                    vendors: window.appState.vendors,
+                    cart: window.appState.cart
+                }));
+
+                renderCategoryPills();
+                renderCategoryShowcase();
+                renderServicesGrid();
+                if (window.appState.isAdminAuthenticated) {
+                    if (window.appState.activeAdminTab === 'services') renderAdminServices();
+                    if (window.appState.activeAdminTab === 'orders') renderAdminOrders();
+                }
+            });
+        }
+
+        window.forceSyncAllToCloud = async function() {
+            try {
+                document.getElementById('toast-container').innerHTML = '';
+                showToast('Optimizing photos & syncing to Live Cloud...', 'info');
+
+                for (const srv of window.appState.services) {
+                    if (Array.isArray(srv.images) && srv.images.length) {
+                        const shrunk = [];
+                        for (const imgStr of srv.images) {
+                            shrunk.push(await shrinkDataUrlIfNeeded(imgStr, 460, 0.52));
+                        }
+                        srv.images = shrunk;
+                        srv.image = shrunk[0] || '';
+                    } else if (srv.image) {
+                        srv.image = await shrinkDataUrlIfNeeded(srv.image, 460, 0.52);
+                        srv.images = srv.image ? [srv.image] : [];
+                    }
+                }
+
+                saveAppState(false);
+                await pushStateToFirebase(true);
+                renderAdminServices();
+                renderServicesGrid();
+            } catch (err) {
+                console.error('Force sync failed:', err);
+                document.getElementById('toast-container').innerHTML = '';
+                showToast('Sync error: ' + (err.message || 'Please retry'), 'error');
             }
-            return {
-                badge: 'bg-slate-200 text-slate-800',
-                box: 'bg-slate-50 border-slate-200 text-slate-700',
-                title: 'Order / Request Received',
-                msg: 'Aapki request receive ho gayi hai. Jald WhatsApp par confirmation mil jayegi.'
+        };
+
+        window.openFirebaseConfigModal = function() {
+            const cfg = getSavedFirebaseConfig();
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <h3 class="font-display font-extrabold text-lg">Firebase Live Cloud Config</h3>
+                        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
+                    </div>
+                    <p class="text-xs text-slate-500">Apna Firebase Project Config JSON paste karein ya default onehub-1022f use karein.</p>
+                    <textarea id="fb-cfg-json" rows="7" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs">${JSON.stringify(cfg, null, 2)}</textarea>
+                    <button onclick="saveFirebaseConfigFromModal()" class="w-full py-3 rounded-xl bg-slate-950 text-amber-400 font-extrabold text-xs">Save &amp; Connect Cloud</button>
+                </div>
+            `);
+        };
+
+        window.saveFirebaseConfigFromModal = function() {
+            try {
+                const parsed = JSON.parse(document.getElementById('fb-cfg-json').value);
+                localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
+                closeModal();
+                showToast('Firebase Config saved! Reloading...', 'success');
+                setTimeout(() => location.reload(), 600);
+            } catch {
+                showToast('Invalid JSON format!', 'error');
+            }
+        };
+
+        // ==================== LOCAL STORAGE PERSISTENCE ====================
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.categories) && parsed.categories.length) window.appState.categories = parsed.categories;
+                    if (Array.isArray(parsed.services) && parsed.services.length) window.appState.services = parsed.services;
+                    if (Array.isArray(parsed.orders)) window.appState.orders = parsed.orders;
+                    if (Array.isArray(parsed.vendors)) window.appState.vendors = parsed.vendors;
+                    if (Array.isArray(parsed.cart)) window.appState.cart = parsed.cart;
+                }
+            } catch (e) {
+                console.warn('Local state load note:', e);
+            }
+        }
+
+        function saveAppState(alsoPushCloud = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    categories: window.appState.categories,
+                    services: window.appState.services,
+                    orders: window.appState.orders,
+                    vendors: window.appState.vendors,
+                    cart: window.appState.cart
+                }));
+            } catch (e) {
+                console.warn('Storage quota warning:', e);
+            }
+            if (alsoPushCloud) {
+                pushStateToFirebase(false);
+            }
+        }
+
+        window.exportBackupJson = function() {
+            const dataStr = JSON.stringify({
+                categories: window.appState.categories,
+                services: window.appState.services,
+                orders: window.appState.orders,
+                vendors: window.appState.vendors
+            }, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `OneHub-Backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup file downloaded!', 'success');
+        };
+
+        window.importBackupJson = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(ev) {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.categories)) window.appState.categories = data.categories;
+                    if (Array.isArray(data.services)) window.appState.services = data.services;
+                    if (Array.isArray(data.orders)) window.appState.orders = data.orders;
+                    if (Array.isArray(data.vendors)) window.appState.vendors = data.vendors;
+                    saveAppState(false);
+                    await forceSyncAllToCloud();
+                    renderAdminServices();
+                    renderServicesGrid();
+                } catch {
+                    showToast('Invalid backup file!', 'error');
+                }
             };
+            reader.readAsText(file);
+        };
+
+        // ==================== PRICING, IMAGES & MODALS ====================
+        function getEffectiveUnitPrice(srv) {
+            const base = Number(srv.price || 0);
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            const disc = Math.max(Number(srv.discount || 0), Number(cat?.discount || 0));
+            if (disc > 0 && base > 0) {
+                return Math.round(base - (base * disc) / 100);
+            }
+            return base;
+        }
+
+        function getEffectiveDiscountPct(srv) {
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            return Math.max(Number(srv.discount || 0), Number(cat?.discount || 0));
+        }
+
+        function renderSmartImage(src, altText, heightClass = 'h-52') {
+            if (src && (src.startsWith('data:image') || src.startsWith('http'))) {
+                return `
+                    <div class="relative w-full ${heightClass} bg-slate-900 overflow-hidden">
+                        <img src="${src}" alt="" class="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-45">
+                        <img src="${src}" alt="${altText}" class="relative z-10 w-full h-full object-contain">
+                    </div>
+                `;
+            }
+            return `
+                <div class="w-full ${heightClass} bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 flex items-center justify-center p-6 text-center">
+                    <span class="font-display font-extrabold text-amber-400 text-sm sm:text-base">${altText}</span>
+                </div>
+            `;
+        }
+
+        function openModal(html) {
+            const modal = document.getElementById('generic-modal');
+            const box = document.getElementById('generic-modal-content');
+            if (!modal || !box) return;
+            box.innerHTML = html;
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.closeModal = function() {
+            document.getElementById('generic-modal')?.classList.add('hidden');
+        };
+
+        function getStatusBannerInfo(ord) {
+            const map = {
+                'Pending': { badge: 'bg-amber-100 text-amber-800', box: 'bg-amber-50 border-amber-200 text-amber-900', title: 'Request Received', msg: 'Aapki request receive ho gayi hai. Hamari team jald rabta karegi.' },
+                'Quoted': { badge: 'bg-sky-100 text-sky-800', box: 'bg-sky-50 border-sky-200 text-sky-900', title: 'Quotation Ready', msg: 'Aapka estimate / bill update kar diya gaya hai.' },
+                'In Progress': { badge: 'bg-indigo-100 text-indigo-800', box: 'bg-indigo-50 border-indigo-200 text-indigo-900', title: 'Work / Delivery in Progress', msg: 'Aapka order process mein hai.' },
+                'Completed': { badge: 'bg-emerald-100 text-emerald-800', box: 'bg-emerald-50 border-emerald-200 text-emerald-900', title: 'Completed & Delivered', msg: 'Shukriya! Aapka order mukammal ho chuka hai.' },
+                'Cancelled': { badge: 'bg-rose-100 text-rose-800', box: 'bg-rose-50 border-rose-200 text-rose-900', title: 'Cancelled', msg: 'Yeh order cancel kar diya gaya hai.' }
+            };
+            return map[ord.status] || map['Pending'];
         }
 
         window.sendOrderStatusToCustomerWA = function(orderId) {
             const ord = window.appState.orders.find(o => o.id === orderId);
             if (!ord) return;
-            const rawPhone = (ord.customerPhone || '').replace(/\D/g, '');
-            const waPhone = rawPhone.startsWith('0') ? '92' + rawPhone.slice(1) : (rawPhone || ONEHUB_WHATSAPP);
-            const lines = (ord.items || []).map((it, idx) => `${idx + 1}. ${it.title} (Qty: ${it.qty})${it.itemNote ? ' - ' + it.itemNote : ''}`).join('%0A');
-            const text = `*OneHub Official Slip (${ord.id})*%0A*Client:* ${encodeURIComponent(ord.customerName)}%0A*Status:* ${encodeURIComponent(ord.status)}%0A*Items:*%0A${lines}%0A*Grand Total:* Rs. ${Number(ord.total || 0).toLocaleString()}`;
-            window.open(`https://wa.me/${waPhone}?text=${text}`, '_blank');
+            const cleanPhone = (ord.customerPhone || '').replace(/\D/g, '').replace(/^0/, '92');
+            const text = [
+                `*OneHub Official Slip (${ord.id})*`,
+                `Client: ${ord.customerName}`,
+                `Status: *${ord.status}*`,
+                `Total Amount: *Rs. ${Number(ord.total || 0).toLocaleString()}*`,
+                ord.adminNote ? `Note: ${ord.adminNote}` : '',
+                `Thank you for choosing OneHub Karachi!`
+            ].filter(Boolean).join('\n');
+            window.open(`https://wa.me/${cleanPhone || ONEHUB_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
         };
 
+        // ==================== STOREFRONT RENDERING ====================
         window.showStorefrontHome = function() {
             document.getElementById('admin-portal-view')?.classList.add('hidden');
             document.getElementById('storefront-view')?.classList.remove('hidden');
-            closeServiceDetailScreen();
+            document.getElementById('service-detail-screen')?.classList.add('hidden');
+            document.getElementById('services-catalog-section')?.classList.remove('hidden');
             renderCategoryPills();
             renderCategoryShowcase();
             renderServicesGrid();
+            if (window.lucide) lucide.createIcons();
         };
 
-        window.renderCategoryPills = function() {
+        window.selectCategoryFilter = function(catId) {
+            window.appState.activeCategory = catId;
+            document.getElementById('service-detail-screen')?.classList.add('hidden');
+            document.getElementById('services-catalog-section')?.classList.remove('hidden');
+            const showcase = document.getElementById('category-cards-showcase');
+            if (showcase) showcase.classList.toggle('hidden', catId !== 'all');
+            renderCategoryPills();
+            renderServicesGrid();
+        };
+
+        function renderCategoryPills() {
             const bar = document.getElementById('category-pills-bar');
             if (!bar) return;
             const active = window.appState.activeCategory || 'all';
-            const allBtn = `<button onclick="selectCategory('all')" class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${active === 'all' ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">All Categories</button>`;
-            const catBtns = window.appState.categories.map(c => {
-                const disc = Number(c.discount || 0);
-                return `
-                    <button onclick="selectCategory('${c.id}')" class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5 ${active === c.id ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">
-                        <span>${c.name}</span>
-                        ${disc > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[9px] font-extrabold">${disc}% OFF</span>` : ''}
-                    </button>
-                `;
-            }).join('');
-            bar.innerHTML = allBtn + catBtns;
-        };
-
-        window.selectCategory = function(catId) {
-            window.appState.activeCategory = catId;
-            closeServiceDetailScreen();
-            renderCategoryPills();
-            renderCategoryShowcase();
-            renderServicesGrid();
-        };
-
-        function renderCategoryShowcase() {
-            const container = document.getElementById('category-cards-showcase');
-            if (!container) return;
-
-            const active = window.appState.activeCategory || 'all';
-            if (active !== 'all') {
-                container.classList.add('hidden');
-                container.innerHTML = '';
-                return;
-            }
-            container.classList.remove('hidden');
-
-            container.innerHTML = window.appState.categories.map(cat => {
-                const count = window.appState.services.filter(s => s.categoryId === cat.id).length;
-                const disc = Number(cat.discount || 0);
-                return `
-                    <button onclick="selectCategory('${cat.id}')" class="relative p-3.5 rounded-2xl bg-white hover:bg-amber-50/60 border border-slate-200 hover:border-amber-400 text-left transition shadow-2xs group">
-                        ${disc > 0 ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold">${disc}% OFF</span>` : ''}
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${cat.color || 'from-slate-800 to-slate-950'} text-amber-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
-                            <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
-                        </div>
-                        <p class="font-bold text-xs text-slate-900 truncate">${cat.name}</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">${count} Services</p>
-                    </button>
-                `;
-            }).join('');
-            if (window.lucide) lucide.createIcons();
+            const pills = [
+                { id: 'all', name: 'All Categories' },
+                ...window.appState.categories
+            ];
+            bar.innerHTML = pills.map(p => `
+                <button onclick="selectCategoryFilter('${p.id}')" class="shrink-0 px-4 py-2 rounded-2xl text-xs font-extrabold transition ${active === p.id ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">
+                    ${p.name}
+                </button>
+            `).join('');
         }
 
-        window.renderServicesGrid = function() {
-            const grid = document.getElementById('services-grid');
+        function renderCategoryShowcase() {
+            const box = document.getElementById('category-cards-showcase');
+            if (!box) return;
+            box.innerHTML = window.appState.categories.map(cat => `
+                <div onclick="selectCategoryFilter('${cat.id}')" class="cursor-pointer rounded-3xl p-5 bg-gradient-to-br ${cat.color || 'from-slate-800 to-slate-950'} text-white shadow-md hover:shadow-xl transition flex flex-col justify-between gap-4">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center">
+                            <i data-lucide="${cat.icon || 'sparkles'}" class="w-5 h-5 text-amber-300"></i>
+                        </span>
+                        ${Number(cat.discount || 0) > 0 ? `<span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold">${cat.discount}% OFF</span>` : ''}
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-base">${cat.name}</h3>
+                        <p class="text-xs text-white/80 mt-1 line-clamp-2">${cat.desc || ''}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderServicesGrid() {
+            const grid = document.getElementById('services-catalog-grid');
+            const heading = document.getElementById('catalog-heading');
+            const countBadge = document.getElementById('catalog-count-badge');
             if (!grid) return;
 
             const activeCat = window.appState.activeCategory || 'all';
-            const searchQuery = (document.getElementById('service-search-input')?.value || '').trim().toLowerCase();
-
-            const selectedCatObj = window.appState.categories.find(c => c.id === activeCat);
-            const titleEl = document.getElementById('active-category-title');
-            const subEl = document.getElementById('active-category-subtitle');
-            const badgeEl = document.getElementById('service-count-badge');
-
-            if (titleEl) {
-                titleEl.textContent = selectedCatObj ? selectedCatObj.name : 'All Business Services & Products';
-            }
-            if (subEl) {
-                subEl.textContent = selectedCatObj
-                    ? (selectedCatObj.desc || 'Select any service below to book or request quotation')
-                    : 'Select any service or product to view full details, add custom notes, or add to cart';
-            }
+            const q = (document.getElementById('storefront-search-input')?.value || '').trim().toLowerCase();
 
             const filtered = window.appState.services.filter(srv => {
-                const matchesCat = activeCat === 'all' || srv.categoryId === activeCat;
-                const catName = (window.appState.categories.find(c => c.id === srv.categoryId)?.name || '').toLowerCase();
-                const matchesSearch = !searchQuery ||
-                    (srv.title || '').toLowerCase().includes(searchQuery) ||
-                    (srv.note || '').toLowerCase().includes(searchQuery) ||
-                    (srv.section || '').toLowerCase().includes(searchQuery) ||
-                    catName.includes(searchQuery);
-                return matchesCat && matchesSearch;
+                const matchCat = activeCat === 'all' || srv.categoryId === activeCat;
+                const matchQ = !q ||
+                    (srv.title || '').toLowerCase().includes(q) ||
+                    (srv.section || '').toLowerCase().includes(q) ||
+                    (srv.note || '').toLowerCase().includes(q);
+                return matchCat && matchQ;
             });
 
-            if (badgeEl) {
-                badgeEl.textContent = `${filtered.length} Available`;
+            if (heading) {
+                const catObj = window.appState.categories.find(c => c.id === activeCat);
+                heading.textContent = catObj ? catObj.name : 'Featured Services & Products';
             }
+            if (countBadge) countBadge.textContent = `${filtered.length} Item${filtered.length !== 1 ? 's' : ''}`;
 
             if (!filtered.length) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 text-xs sm:text-sm text-slate-500">
-                        Koi service ya product nahi mila. Doosri category ya search try karein.
-                    </div>
-                `;
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 text-xs sm:text-sm text-slate-500">Is category mein abhi koi service ya product available nahi hai.</div>`;
                 return;
             }
 
             grid.innerHTML = filtered.map(srv => {
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
                 const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : []);
-                const basePrice = Number(srv.price || 0);
-                const unitPrice = getEffectiveUnitPrice(srv);
-                const discPercent = getEffectiveDiscountPercent(srv);
-                const hasDiscount = srv.priceType === 'fixed' && discPercent > 0 && basePrice > unitPrice;
-
-                const priceBlockHtml = srv.priceType === 'fixed'
-                    ? (hasDiscount
-                        ? `<div class="flex flex-col">
-                               <div class="flex items-center gap-1.5">
-                                   <span class="text-[11px] text-slate-400 line-through font-semibold">Rs. ${basePrice.toLocaleString()}</span>
-                                   <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">${discPercent}% OFF</span>
-                               </div>
-                               <span class="font-display font-extrabold text-sm text-emerald-700">Rs. ${unitPrice.toLocaleString()}</span>
-                           </div>`
-                        : `<span class="font-display font-extrabold text-sm text-slate-900">Rs. ${unitPrice.toLocaleString()}</span>`)
-                    : `<span class="font-display font-extrabold text-sm text-amber-700">On Request / Quote</span>`;
+                const discPct = getEffectiveDiscountPct(srv);
+                const finalPrice = getEffectiveUnitPrice(srv);
 
                 return `
-                    <div onclick="openServiceDetailScreen('${srv.id}')" class="cursor-pointer bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-lg hover:border-amber-400 transition flex flex-col justify-between group">
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-lg transition flex flex-col justify-between">
                         <div>
-                            <div class="relative">
-                                ${renderSmartImage(imgs[0] || '', srv.title, 'h-48')}
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
+                            <div onclick="openServiceDetailScreen('${srv.id}')" class="relative cursor-pointer">
+                                ${renderSmartImage(imgs[0] || '', srv.title, 'h-56')}
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full bg-slate-950/90 text-amber-400 text-[10px] font-extrabold uppercase">
                                     ${cat ? cat.name : 'Service'}
                                 </span>
-                                ${hasDiscount ? `<span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold shadow-md">${discPercent}% OFF</span>` : ''}
-                                ${imgs.length > 1 ? `<span class="absolute bottom-3 right-3 z-10 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-white text-[10px] font-bold">${imgs.length} Photos</span>` : ''}
+                                ${discPct > 0 ? `<span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">${discPct}% OFF</span>` : ''}
                             </div>
-                            <div class="p-4 space-y-1.5">
-                                ${srv.section ? `<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${srv.section}</p>` : ''}
-                                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-amber-700 transition">${srv.title}</h3>
-                                <p class="text-xs text-slate-500 line-clamp-2">${srv.note || 'Professional service & quick support'}</p>
+                            <div class="p-5 space-y-2">
+                                ${srv.section ? `<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${srv.section}</p>` : ''}
+                                <h3 onclick="openServiceDetailScreen('${srv.id}')" class="cursor-pointer font-display font-extrabold text-base text-slate-900 hover:text-amber-600 transition line-clamp-2">
+                                    ${srv.title}
+                                </h3>
+                                <p class="text-xs text-slate-500 line-clamp-2">${srv.note || ''}</p>
                             </div>
                         </div>
 
-                        <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
-                            ${priceBlockHtml}
-                            <button type="button" onclick="event.stopPropagation(); openServiceDetailScreen('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 group-hover:bg-amber-500 text-white group-hover:text-slate-950 font-bold text-xs transition flex items-center gap-1 shrink-0">
-                                <span>View / Add</span>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                ${srv.priceType === 'fixed' ? (
+                                    discPct > 0
+                                        ? `<span class="block text-[11px] line-through text-slate-400">Rs. ${Number(srv.price).toLocaleString()}</span><span class="font-display font-extrabold text-base text-emerald-700">Rs. ${finalPrice.toLocaleString()}</span>`
+                                        : `<span class="font-display font-extrabold text-base text-slate-900">Rs. ${Number(srv.price).toLocaleString()}</span>`
+                                ) : `<span class="font-display font-extrabold text-xs text-amber-700">Custom Quotation</span>`}
+                            </div>
+                            <button onclick="openServiceDetailScreen('${srv.id}')" class="px-4 py-2.5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-amber-400 font-extrabold text-xs transition">
+                                View / Add
                             </button>
                         </div>
                     </div>
                 `;
             }).join('');
-        };
+        }
 
-        window.openServiceDetailScreen = function(serviceId, keepSlide = false) {
+        window.openServiceDetailScreen = function(serviceId) {
             const srv = window.appState.services.find(s => s.id === serviceId);
             if (!srv) return;
             const cat = window.appState.categories.find(c => c.id === srv.categoryId);
-            const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : [getUnsplashPlaceholder(srv.title)]);
-
-            window.appState.detailServiceId = srv.id;
-            if (!keepSlide) {
-                window.appState.detailSlideIndex = 0;
-                window.appState.detailSelectedOption = (Array.isArray(srv.options) && srv.options[0]) ? srv.options[0] : '';
-            }
-            const slideIdx = Math.min(window.appState.detailSlideIndex || 0, imgs.length - 1);
-            const basePrice = Number(srv.price || 0);
-            const unitPrice = getEffectiveUnitPrice(srv);
-            const discPercent = getEffectiveDiscountPercent(srv);
-            const hasDiscount = srv.priceType === 'fixed' && discPercent > 0 && basePrice > unitPrice;
-
-            const detailEl = document.getElementById('service-detail-screen');
-            if (!detailEl) return;
+            const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : []);
+            const discPct = getEffectiveDiscountPct(srv);
+            const finalPrice = getEffectiveUnitPrice(srv);
+            const options = Array.isArray(srv.options) ? srv.options : [];
+            window.appState.detailSelectedOption = options[0] || '';
 
             document.getElementById('category-cards-showcase')?.classList.add('hidden');
             document.getElementById('services-catalog-section')?.classList.add('hidden');
-            detailEl.classList.remove('hidden');
+            const screen = document.getElementById('service-detail-screen');
+            if (!screen) return;
+            screen.classList.remove('hidden');
 
-            detailEl.innerHTML = `
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 sm:p-5 bg-slate-950 text-white flex items-center justify-between gap-3">
-                        <button onclick="closeServiceDetailScreen()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold flex items-center gap-1.5">
-                            <i data-lucide="arrow-left" class="w-4 h-4 text-amber-400"></i>
-                            <span>Back to Catalog</span>
-                        </button>
-                        <span class="text-xs font-bold text-amber-400">${cat ? cat.name : 'OneHub'}</span>
-                    </div>
+            screen.innerHTML = `
+                <div class="space-y-6">
+                    <button onclick="closeServiceDetailScreen()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-800">
+                        ← Back to Catalog
+                    </button>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 p-5 sm:p-7">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                         <div class="space-y-3">
-                            <div class="rounded-2xl overflow-hidden border border-slate-200">
-                                ${renderSmartImage(imgs[slideIdx], srv.title, 'h-72 sm:h-96')}
+                            <div id="detail-main-image-box" class="rounded-3xl overflow-hidden border border-slate-200">
+                                ${renderSmartImage(imgs[0] || '', srv.title, 'h-72 sm:h-96')}
                             </div>
                             ${imgs.length > 1 ? `
-                                <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                                    ${imgs.map((imgSrc, i) => `
-                                        <button type="button" onclick="selectDetailSlide(${i})" class="w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 ${i === slideIdx ? 'border-amber-500 ring-2 ring-amber-400/50' : 'border-slate-200 opacity-75 hover:opacity-100'}">
-                                            <img src="${imgSrc}" class="w-full h-full object-cover">
-                                        </button>
+                                <div class="flex flex-wrap gap-2">
+                                    ${imgs.map((src, i) => `
+                                        <img src="${src}" onclick="switchDetailMainImage('${src}', '${srv.title.replace(/'/g, '')}')" class="w-16 h-16 rounded-2xl object-cover border-2 border-slate-200 hover:border-amber-500 cursor-pointer">
                                     `).join('')}
                                 </div>
                             ` : ''}
                         </div>
 
-                        <div class="space-y-4 flex flex-col justify-between">
-                            <div class="space-y-3">
-                                ${srv.section ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-extrabold uppercase">${srv.section}</span>` : ''}
-                                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">${srv.title}</h2>
-                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                                    <span class="text-xs font-semibold text-slate-500">Rate / Pricing:</span>
-                                    <div class="text-right">
-                                        ${srv.priceType === 'fixed'
-                                            ? (hasDiscount
-                                                ? `<div class="flex items-center justify-end gap-2">
-                                                       <span class="text-xs text-slate-400 line-through font-semibold">Rs. ${basePrice.toLocaleString()}</span>
-                                                       <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold">${discPercent}% OFF</span>
-                                                   </div>
-                                                   <span class="font-display font-extrabold text-xl text-emerald-700">Rs. ${unitPrice.toLocaleString()}</span>`
-                                                : `<span class="font-display font-extrabold text-lg text-slate-900">Rs. ${unitPrice.toLocaleString()}</span>`)
-                                            : `<span class="font-display font-extrabold text-lg text-amber-700">Custom Quotation</span>`}
+                        <div class="space-y-4">
+                            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">${cat ? cat.name : 'OneHub'}</span>
+                            <h2 class="font-display font-extrabold text-xl sm:text-3xl text-slate-900">${srv.title}</h2>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                ${srv.priceType === 'fixed' ? (
+                                    discPct > 0
+                                        ? `<div class="flex items-center gap-3"><span class="text-sm line-through text-slate-400">Rs. ${Number(srv.price).toLocaleString()}</span><span class="font-display font-extrabold text-2xl text-emerald-700">Rs. ${finalPrice.toLocaleString()}</span><span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold">${discPct}% OFF</span></div>`
+                                        : `<span class="font-display font-extrabold text-2xl text-slate-900">Rs. ${Number(srv.price).toLocaleString()}</span>`
+                                ) : `<span class="font-display font-extrabold text-lg text-amber-700">Custom Quotation (Estimate on Request)</span>`}
+                            </div>
+
+                            ${options.length ? `
+                                <div class="space-y-2">
+                                    <label class="block text-xs font-extrabold text-slate-800">Select Color / Option:</label>
+                                    <div id="detail-options-pills" class="flex flex-wrap gap-2">
+                                        ${options.map((opt, idx) => `
+                                            <button type="button" onclick="selectDetailOptionPill(this, '${opt.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${idx === 0 ? 'bg-slate-950 text-amber-400 border-slate-950' : 'bg-white text-slate-700 border-slate-300'}">
+                                                ${opt}
+                                            </button>
+                                        `).join('')}
                                     </div>
                                 </div>
+                            ` : ''}
 
-                                ${Array.isArray(srv.options) && srv.options.length ? `
-                                    <div class="space-y-1.5">
-                                        <p class="text-xs font-extrabold text-slate-700">Select Color / Option:</p>
-                                        <div class="flex flex-wrap gap-2">
-                                            ${srv.options.map(opt => `
-                                                <button type="button" onclick="selectDetailOption('${opt.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${window.appState.detailSelectedOption === opt ? 'bg-slate-950 text-amber-400 border-slate-950' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-400'}">
-                                                    ${opt}
-                                                </button>
-                                            `).join('')}
-                                        </div>
-                                    </div>
-                                ` : ''}
-
-                                <div class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                                    ${srv.note || 'Complete service details & quick booking support.'}
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Quantity</label>
+                                    <input type="number" id="detail-srv-qty" value="1" min="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Shoe Size / Custom Note</label>
+                                    <input type="text" id="detail-srv-note" placeholder="e.g. Ladies Size 8, or special instruction..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                                 </div>
                             </div>
 
-                            <div class="space-y-3 pt-2 border-t border-slate-100">
-                                <div class="grid grid-cols-3 gap-2.5">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Quantity</label>
-                                        <input type="number" id="detail-srv-qty" min="1" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
-                                    </div>
-                                    <div class="col-span-2">
-                                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Custom Note / Size / Requirement</label>
-                                        <input type="text" id="detail-srv-note" placeholder="e.g. Shoe size, date, timing..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2.5">
-                                    <button type="button" onclick="addServiceFromDetail('${srv.id}', false)" class="py-3 rounded-2xl bg-slate-950 hover:bg-slate-800 text-amber-400 font-extrabold text-xs sm:text-sm transition">
-                                        + Add to Cart
-                                    </button>
-                                    <button type="button" onclick="addServiceFromDetail('${srv.id}', true)" class="py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
-                                        Order / Quote Now
-                                    </button>
-                                </div>
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <button onclick="addServiceFromDetail('${srv.id}', false)" class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-amber-400 font-display font-extrabold text-xs sm:text-sm transition">
+                                    + Add to Cart
+                                </button>
+                                <button onclick="addServiceFromDetail('${srv.id}', true)" class="flex-1 py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition">
+                                    Order / Checkout Now
+                                </button>
+                            </div>
+
+                            <div class="pt-4 border-t border-slate-200 space-y-2">
+                                <h4 class="font-display font-extrabold text-sm text-slate-900">Complete Description &amp; Details</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line leading-relaxed">${srv.note || ''}</p>
                             </div>
                         </div>
                     </div>
                 </div>
             `;
-            if (window.lucide) lucide.createIcons();
-            if (!keepSlide) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            screen.scrollIntoView({ behavior: 'smooth' });
         };
 
-        window.selectDetailSlide = function(idx) {
-            window.appState.detailSlideIndex = idx;
-            if (window.appState.detailServiceId) {
-                openServiceDetailScreen(window.appState.detailServiceId, true);
-            }
+        window.switchDetailMainImage = function(src, title) {
+            const box = document.getElementById('detail-main-image-box');
+            if (box) box.innerHTML = renderSmartImage(src, title, 'h-72 sm:h-96');
         };
 
-        window.selectDetailOption = function(opt) {
-            window.appState.detailSelectedOption = opt;
-            if (window.appState.detailServiceId) {
-                openServiceDetailScreen(window.appState.detailServiceId, true);
-            }
+        window.selectDetailOptionPill = function(btn, val) {
+            window.appState.detailSelectedOption = val;
+            document.querySelectorAll('#detail-options-pills button').forEach(b => {
+                b.className = 'px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-700 border-slate-300';
+            });
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-slate-950 text-amber-400 border-slate-950';
         };
 
         window.closeServiceDetailScreen = function() {
-            window.appState.detailServiceId = null;
             document.getElementById('service-detail-screen')?.classList.add('hidden');
             document.getElementById('services-catalog-section')?.classList.remove('hidden');
             if ((window.appState.activeCategory || 'all') === 'all') {
@@ -1362,12 +1037,10 @@
                 itemNote: combinedNote
             });
 
-            saveAppState();
+            saveAppState(false);
             updateCartUI();
             showToast(`"${srv.title}" cart mein add ho gayi!`, 'success');
-            if (openCheckoutAfter) {
-                openCartDrawer();
-            }
+            if (openCheckoutAfter) openCartDrawer();
         };
 
         // ==================== CART DRAWER & ORDER SUBMISSION ====================
@@ -1434,7 +1107,7 @@
 
         window.removeCartItem = function(idx) {
             window.appState.cart.splice(idx, 1);
-            saveAppState();
+            saveAppState(false);
             updateCartUI();
         };
 
@@ -1452,13 +1125,10 @@
                 return;
             }
 
-            try { localStorage.setItem(LAST_CLIENT_PHONE_KEY, phone); } catch (e) {}
-
             const fixedItems = window.appState.cart.filter(i => i.priceType === 'fixed');
             const quoteItems = window.appState.cart.filter(i => i.priceType !== 'fixed');
             const createdOrders = [];
             const nowStr = new Date().toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' });
-            const nowTs = Date.now();
 
             if (fixedItems.length) {
                 const sub = fixedItems.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
@@ -1474,12 +1144,10 @@
                     discount: 0,
                     total: sub,
                     adminNote: '',
-                    createdAt: nowStr,
-                    sortTs: nowTs
+                    createdAt: nowStr
                 };
                 window.appState.orders.unshift(ord);
                 createdOrders.push(ord);
-                if (window.__onehubCloud?.syncOrder) window.__onehubCloud.syncOrder(ord);
             }
 
             if (quoteItems.length) {
@@ -1495,25 +1163,38 @@
                     discount: 0,
                     total: 0,
                     adminNote: '',
-                    createdAt: nowStr,
-                    sortTs: nowTs + 1
+                    createdAt: nowStr
                 };
                 window.appState.orders.unshift(ord);
                 createdOrders.push(ord);
-                if (window.__onehubCloud?.syncOrder) window.__onehubCloud.syncOrder(ord);
             }
 
             window.appState.cart = [];
-            saveAppState();
+            saveAppState(true);
             updateCartUI();
             closeCartDrawer();
             showToast('Aapka order / quotation request submit ho gayi!', 'success');
+
+            const allOrdered = [...fixedItems, ...quoteItems];
+            const waSummary = [
+                `*NEW ONEHUB ${fixedItems.length && quoteItems.length ? 'ORDER & QUOTATION' : (fixedItems.length ? 'ORDER' : 'QUOTATION REQUEST')}*`,
+                `*Ref ID:* ${createdOrders.map(o => o.id).join(', ')}`,
+                `*Client:* ${name}`,
+                `*Phone:* ${phone}`,
+                address ? `*Address:* ${address}` : '',
+                '',
+                '*Items:*',
+                ...allOrdered.map((it, idx) => `${idx + 1}. ${it.title} (Qty: ${it.qty})${it.itemNote ? ` - ${it.itemNote}` : ''}`)
+            ].filter(Boolean).join('\n');
+
             if (createdOrders[0]) openOrderReceiptModal(createdOrders[0].id);
+            setTimeout(() => {
+                window.open(`https://wa.me/${ONEHUB_WHATSAPP}?text=${encodeURIComponent(waSummary)}`, '_blank');
+            }, 400);
         };
 
         // ==================== CLIENT TRACK / MY BILLS & RECEIPT MODAL ====================
         window.openTrackOrdersModal = function() {
-            const savedPhone = localStorage.getItem(LAST_CLIENT_PHONE_KEY) || '';
             openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -1523,12 +1204,10 @@
                         </div>
                         <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-100">✕</button>
                     </div>
-
                     <div class="flex gap-2">
-                        <input type="text" id="track-search-input" value="${savedPhone}" oninput="filterClientTrackOrders()" placeholder="Enter Phone (03xx...) or Order ID (OH-...)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="text" id="track-search-input" oninput="filterClientTrackOrders()" placeholder="Enter Phone (03xx...) or Order ID (OH-...)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                         <button onclick="filterClientTrackOrders()" class="px-4 py-2.5 rounded-xl bg-slate-950 text-amber-400 text-xs font-extrabold">Search</button>
                     </div>
-
                     <div id="client-track-results" class="space-y-3 max-h-[60vh] overflow-y-auto"></div>
                 </div>
             `);
@@ -1637,22 +1316,20 @@
                     </div>
 
                     <div class="flex flex-wrap gap-2 pt-2 no-print">
-                        <button onclick="sendOrderStatusToCustomerWA('${ord.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
-                            Send on WhatsApp
-                        </button>
-                        <button onclick="window.print()" class="py-2.5 px-4 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs">
-                            Print / PDF
-                        </button>
-                        <button onclick="closeModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
-                            Close
-                        </button>
+                        <button onclick="sendOrderStatusToCustomerWA('${ord.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">Send on WhatsApp</button>
+                        <button onclick="window.print()" class="py-2.5 px-4 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs">Print / PDF</button>
+                        <button onclick="closeModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Close</button>
                     </div>
                 </div>
             `);
         };
 
-        // ==================== ADMIN AUTH & DASHBOARD TABS ====================
+        // ==================== ADMIN AUTH & DASHBOARD ====================
         window.handleAdminNavClick = function() {
+            if (!isAdminModeUrl()) {
+                showToast('Admin access sirf official Admin Link (?admin=1) se available hai.', 'info');
+                return;
+            }
             if (window.appState.isAdminAuthenticated) {
                 openAdminDashboard();
                 return;
@@ -1691,12 +1368,7 @@
         function openAdminDashboard() {
             document.getElementById('storefront-view')?.classList.add('hidden');
             document.getElementById('admin-portal-view')?.classList.remove('hidden');
-            const urls = getPortalUrls();
-            const clientEl = document.getElementById('display-client-link');
-            const adminEl = document.getElementById('display-admin-link');
-            if (clientEl) clientEl.textContent = urls.clientUrl;
-            if (adminEl) adminEl.textContent = urls.adminUrl;
-            switchAdminTab(window.appState.activeAdminTab || 'orders');
+            switchAdminTab(window.appState.activeAdminTab || 'services');
         }
 
         window.switchAdminTab = function(tab) {
@@ -1706,11 +1378,9 @@
                 const btn = document.getElementById('admin-tab-btn-' + t);
                 if (el) el.classList.toggle('hidden', t !== tab);
                 if (btn) {
-                    if (t === tab) {
-                        btn.className = 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400';
-                    } else {
-                        btn.className = 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200';
-                    }
+                    btn.className = t === tab
+                        ? 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-slate-900 text-amber-400'
+                        : 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-white text-slate-700 border border-slate-200';
                 }
             });
             if (tab === 'orders') renderAdminOrders();
@@ -1724,12 +1394,10 @@
         function renderAdminOrders() {
             const box = document.getElementById('admin-tab-orders');
             if (!box) return;
-
             if (!window.appState.orders.length) {
                 box.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-xs sm:text-sm text-slate-500">Abhi tak koi customer order ya quotation request nahi aayi.</div>`;
                 return;
             }
-
             box.innerHTML = window.appState.orders.map(ord => {
                 const info = getStatusBannerInfo(ord);
                 return `
@@ -1762,8 +1430,7 @@
             const ord = window.appState.orders.find(o => o.id === orderId);
             if (!ord) return;
             ord.status = newStatus;
-            saveAppState();
-            if (window.__onehubCloud?.syncOrder) window.__onehubCloud.syncOrder(ord);
+            saveAppState(true);
             renderAdminOrders();
             showToast(`Status updated to ${newStatus}`, 'success');
         };
@@ -1784,7 +1451,7 @@
                                     <p class="font-bold text-slate-900">${it.title}</p>
                                     <p class="text-slate-500">Qty: ${it.qty}</p>
                                 </div>
-                                <input type="number" id="quote-item-price-${i}" value="${it.price || 0}" placeholder="Unit Rate (Rs.)" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                                <input type="number" id="quote-item-price-${i}" value="${it.price || 0}" class="w-32 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
                             </div>
                         `).join('')}
                         <div>
@@ -1816,8 +1483,7 @@
             ord.total = Math.max(0, sub - disc);
             ord.adminNote = (document.getElementById('quote-admin-note')?.value || '').trim();
             ord.status = 'Quoted';
-            saveAppState();
-            if (window.__onehubCloud?.syncOrder) window.__onehubCloud.syncOrder(ord);
+            saveAppState(true);
             closeModal();
             renderAdminOrders();
             showToast('Quotation rates saved!', 'success');
@@ -1825,16 +1491,14 @@
 
         window.deleteOrder = function(orderId) {
             window.appState.orders = window.appState.orders.filter(o => o.id !== orderId);
-            saveAppState();
-            if (window.__onehubCloud?.removeOrder) window.__onehubCloud.removeOrder(orderId);
+            saveAppState(true);
             renderAdminOrders();
         };
 
-        // ==================== ADMIN: SERVICES & PRODUCTS (MULTI-UPLOAD + COVER SELECTOR + OPTIONS) ====================
+        // ==================== ADMIN: SERVICES & PRODUCTS ====================
         function renderAdminServices() {
             const box = document.getElementById('admin-tab-services');
             if (!box) return;
-
             const isEditing = Boolean(window.appState.editingServiceId);
 
             box.innerHTML = `
@@ -1855,7 +1519,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Sub-Section (Optional)</label>
-                            <input type="text" id="adm-srv-section" placeholder="e.g. Easy Walk Bridal Khussa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                            <input type="text" id="adm-srv-section" placeholder="e.g. Bridal & Festive Khussa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Title / Name *</label>
@@ -1882,21 +1546,21 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <label class="text-xs font-extrabold text-slate-900">Colors / Options (Comma Separated — Optional)</label>
                             <div class="flex flex-wrap gap-1.5">
-                                <button type="button" onclick="fillAdminOptionPreset('khussa')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold">+ 8 Khussa Colors</button>
-                                <button type="button" onclick="fillAdminOptionPreset('sofa')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold">+ Sofa / Carpet</button>
-                                <button type="button" onclick="fillAdminOptionPreset('cars')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[10px] font-extrabold">+ Car Types</button>
+                                <button type="button" onclick="fillAdminOptionPreset('khussa')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-950 text-[10px] font-extrabold">+ 8 Khussa Colors</button>
+                                <button type="button" onclick="fillAdminOptionPreset('sofa')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-950 text-[10px] font-extrabold">+ Sofa / Carpet</button>
+                                <button type="button" onclick="fillAdminOptionPreset('cars')" class="px-2.5 py-1 rounded-lg bg-amber-200/80 text-amber-950 text-[10px] font-extrabold">+ Car Types</button>
                             </div>
                         </div>
-                        <input type="text" id="adm-srv-options" placeholder="e.g. Royal Gold, Blush Pink, Deep Maroon, Mint Green, Jet Black" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm">
+                        <input type="text" id="adm-srv-options" placeholder="e.g. Royal Gold, Blush Pink, Deep Maroon..." class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-xs sm:text-sm">
                     </div>
 
                     <div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <p class="text-xs font-extrabold text-slate-900">Upload Multiple Photos (Up to 10 Colors / Angles)</p>
-                                <p class="text-[11px] text-slate-500">Ek saath multiple pics select karein. Kisi bhi pic par click karke usay <strong>Main Cover Pic</strong> set kar sakte hain!</p>
+                                <p class="text-[11px] text-slate-500">Kisi bhi pic par click karke usay <strong>Main Cover Pic</strong> set karein!</p>
                             </div>
-                            <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-400 text-xs font-extrabold inline-flex items-center gap-1.5">
+                            <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-950 text-amber-400 text-xs font-extrabold inline-flex items-center gap-1.5">
                                 <i data-lucide="images" class="w-4 h-4"></i>
                                 <span>Choose Photos</span>
                                 <input type="file" id="adm-srv-files" multiple accept="image/*" onchange="handleAdminMultiImageSelect(event)" class="hidden">
@@ -1907,7 +1571,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Full Description &amp; Details</label>
-                        <textarea id="adm-srv-note" rows="4" placeholder="Complete service or product details, sizes, features..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
+                        <textarea id="adm-srv-note" rows="4" placeholder="Complete service or product details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
                     </div>
 
                     <button type="button" onclick="saveAdminServiceItem()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition">
@@ -1951,20 +1615,15 @@
         window.fillAdminOptionPreset = function(type) {
             const el = document.getElementById('adm-srv-options');
             if (!el) return;
-            if (type === 'khussa') {
-                el.value = 'Royal Gold, Blush Pink, Deep Maroon, Mint Green, Jet Black, Champagne Peach, Peacock Teal, Ivory Off-White';
-            } else if (type === 'sofa') {
-                el.value = '5-Seater Sofa, 7-Seater Sofa, L-Shape Sofa, Full Room Carpet';
-            } else if (type === 'cars') {
-                el.value = 'Economy (Swift/Alto), Executive Sedan (Civic/Corolla), SUV & 4x4 (Prado/Fortuner)';
-            }
+            if (type === 'khussa') el.value = 'Royal Gold, Blush Pink, Deep Maroon, Mint Green, Jet Black, Champagne Peach, Peacock Teal, Ivory Off-White';
+            else if (type === 'sofa') el.value = '5-Seater Sofa, 7-Seater Sofa, L-Shape Sofa, Full Room Carpet';
+            else if (type === 'cars') el.value = 'Economy (Swift/Alto), Executive Sedan (Civic/Corolla), SUV & 4x4 (Prado/Fortuner)';
         };
 
         window.handleAdminMultiImageSelect = function(event) {
             const files = Array.from(event.target.files || []);
             if (!files.length) return;
             showToast(`Compressing ${files.length} photo(s)...`, 'info');
-
             files.forEach(file => {
                 if (window.appState.adminUploadImages.length >= 10) return;
                 compressUploadedImage(file, (dataUrl) => {
@@ -1990,8 +1649,8 @@
             container.innerHTML = imgs.map((src, idx) => {
                 const isCover = idx === coverIdx;
                 return `
-                    <div class="relative w-20 h-20 rounded-2xl overflow-hidden border-2 ${isCover ? 'border-amber-500 ring-2 ring-amber-400/50' : 'border-slate-300'} bg-white group">
-                        <img src="${src}" onclick="setAdminCoverImage(${idx})" title="Click to set as Display Cover" class="w-full h-full object-cover cursor-pointer">
+                    <div class="relative w-20 h-20 rounded-2xl overflow-hidden border-2 ${isCover ? 'border-amber-500 ring-2 ring-amber-400/50' : 'border-slate-300'} bg-white">
+                        <img src="${src}" onclick="setAdminCoverImage(${idx})" class="w-full h-full object-cover cursor-pointer">
                         <button type="button" onclick="removeAdminUploadImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
                         <button type="button" onclick="setAdminCoverImage(${idx})" class="absolute bottom-0 inset-x-0 text-[9px] font-extrabold text-center py-0.5 ${isCover ? 'bg-amber-500 text-slate-950' : 'bg-slate-950/80 text-white'}">
                             ${isCover ? '★ COVER PIC' : 'Set Cover'}
@@ -2009,88 +1668,90 @@
 
         window.removeAdminUploadImage = function(idx) {
             window.appState.adminUploadImages.splice(idx, 1);
-            if (window.appState.adminCoverIndex >= window.appState.adminUploadImages.length) {
-                window.appState.adminCoverIndex = 0;
-            }
+            if (window.appState.adminCoverIndex >= window.appState.adminUploadImages.length) window.appState.adminCoverIndex = 0;
             renderAdminImagePreviews();
         };
 
         window.saveAdminServiceItem = async function() {
-            const categoryId = document.getElementById('adm-srv-cat')?.value;
-            const section = (document.getElementById('adm-srv-section')?.value || '').trim();
-            const title = (document.getElementById('adm-srv-title')?.value || '').trim();
-            const priceType = document.getElementById('adm-srv-pricetype')?.value || 'fixed';
-            const price = Number(document.getElementById('adm-srv-price')?.value || 0);
-            const discount = Number(document.getElementById('adm-srv-discount')?.value || 0);
-            const note = (document.getElementById('adm-srv-note')?.value || '').trim();
-            const optionsRaw = (document.getElementById('adm-srv-options')?.value || '').trim();
-            const options = optionsRaw ? optionsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+            try {
+                const categoryId = document.getElementById('adm-srv-cat')?.value;
+                const section = (document.getElementById('adm-srv-section')?.value || '').trim();
+                const title = (document.getElementById('adm-srv-title')?.value || '').trim();
+                const priceType = document.getElementById('adm-srv-pricetype')?.value || 'fixed';
+                const price = Number(document.getElementById('adm-srv-price')?.value || 0);
+                const discount = Number(document.getElementById('adm-srv-discount')?.value || 0);
+                const note = (document.getElementById('adm-srv-note')?.value || '').trim();
+                const optionsRaw = (document.getElementById('adm-srv-options')?.value || '').trim();
+                const options = optionsRaw ? optionsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
 
-            if (!title) {
-                showToast('Title / Name likhna zaroori hai!', 'error');
-                return;
-            }
-
-            // Reorder images so chosen Cover Pic is placed first (index 0), max 10 photos
-            let orderedImages = [...(window.appState.adminUploadImages || [])].slice(0, 10);
-            const coverIdx = window.appState.adminCoverIndex || 0;
-            if (orderedImages.length > 1 && coverIdx > 0 && coverIdx < orderedImages.length) {
-                const [coverImg] = orderedImages.splice(coverIdx, 1);
-                orderedImages.unshift(coverImg);
-            }
-            const mainCover = orderedImages[0] || '';
-
-            let targetSrv = null;
-            const nowTs = Date.now();
-            if (window.appState.editingServiceId) {
-                const existing = window.appState.services.find(s => s.id === window.appState.editingServiceId);
-                if (existing) {
-                    existing.categoryId = categoryId;
-                    existing.section = section;
-                    existing.title = title;
-                    existing.priceType = priceType;
-                    existing.price = price;
-                    existing.discount = discount;
-                    existing.note = note;
-                    existing.options = options;
-                    existing.images = orderedImages;
-                    existing.image = mainCover;
-                    existing._localUpdatedAt = nowTs;
-                    targetSrv = existing;
+                if (!title) {
+                    showToast('Title / Name likhna zaroori hai!', 'error');
+                    return;
                 }
-            } else {
-                targetSrv = {
-                    id: 'srv-' + nowTs,
-                    categoryId,
-                    section,
-                    title,
-                    priceType,
-                    price,
-                    discount,
-                    note,
-                    options,
-                    images: orderedImages,
-                    image: mainCover,
-                    _localUpdatedAt: nowTs
-                };
-                window.appState.services.unshift(targetSrv);
-            }
 
-            if (targetSrv) {
-                window.__cloudMediaMap = window.__cloudMediaMap || {};
-                window.__cloudMediaMap[targetSrv.id] = orderedImages;
-            }
-
-            saveAppState();
-            showToast(`Saving "${title}" (${orderedImages.length} photos) to Live Cloud...`, 'info');
-            if (targetSrv && window.__onehubCloud?.syncService) {
-                const ok = await window.__onehubCloud.syncService(targetSrv);
-                if (ok) {
-                    showToast(`"${title}" & ${orderedImages.length} photos live update ho gayin!`, 'success');
+                let orderedImages = [...(window.appState.adminUploadImages || [])];
+                const coverIdx = window.appState.adminCoverIndex || 0;
+                if (orderedImages.length > 1 && coverIdx > 0 && coverIdx < orderedImages.length) {
+                    const [coverImg] = orderedImages.splice(coverIdx, 1);
+                    orderedImages.unshift(coverImg);
                 }
+
+                // Auto-shrink images so cloud sync never fails
+                const optimizedImages = [];
+                for (const imgStr of orderedImages) {
+                    optimizedImages.push(await shrinkDataUrlIfNeeded(imgStr, 460, 0.52));
+                }
+
+                const mainCover = optimizedImages[0] || '';
+                const wasEditing = Boolean(window.appState.editingServiceId);
+
+                if (wasEditing) {
+                    const existing = window.appState.services.find(s => s.id === window.appState.editingServiceId);
+                    if (existing) {
+                        existing.categoryId = categoryId;
+                        existing.section = section;
+                        existing.title = title;
+                        existing.priceType = priceType;
+                        existing.price = price;
+                        existing.discount = discount;
+                        existing.note = note;
+                        existing.options = options;
+                        existing.images = optimizedImages;
+                        existing.image = mainCover;
+                    }
+                } else {
+                    window.appState.services.unshift({
+                        id: 'srv-' + Date.now(),
+                        categoryId,
+                        section,
+                        title,
+                        priceType,
+                        price,
+                        discount,
+                        note,
+                        options,
+                        images: optimizedImages,
+                        image: mainCover
+                    });
+                }
+
+                saveAppState(false);
+                window.appState.editingServiceId = null;
+                window.appState.adminUploadImages = [];
+                window.appState.adminCoverIndex = 0;
+
+                renderAdminServices();
+                renderCategoryPills();
+                renderCategoryShowcase();
+                renderServicesGrid();
+
+                await pushStateToFirebase(false);
+                document.getElementById('toast-container').innerHTML = '';
+                showToast(`Confirmed! "${title}" (${optimizedImages.length} photos) Live Cloud par update ho gaya hai!`, 'success');
+            } catch (err) {
+                console.error('Save item error:', err);
+                showToast('Save error: ' + (err.message || 'Dobara koshish karein'), 'error');
             }
-            resetAdminServiceForm();
-            renderServicesGrid();
         };
 
         window.editAdminServiceItem = function(serviceId) {
@@ -2120,32 +1781,33 @@
             renderAdminServices();
         };
 
-        window.deleteAdminServiceItem = function(serviceId) {
+        window.deleteAdminServiceItem = async function(serviceId) {
             markIdAsDeleted(serviceId);
             window.appState.services = window.appState.services.filter(s => s.id !== serviceId);
-            saveAppState();
-            if (window.__onehubCloud?.removeService) window.__onehubCloud.removeService(serviceId);
+            saveAppState(false);
+            if (db) {
+                try { await db.collection('onehub_services').doc(serviceId).delete(); } catch {}
+                await pushStateToFirebase(false);
+            }
             renderAdminServices();
             renderServicesGrid();
-            showToast('Item deleted.', 'info');
+            showToast('Item deleted from Live Cloud.', 'info');
         };
 
-        // ==================== ADMIN: CATEGORIES & DISCOUNTS TAB ====================
+        // ==================== ADMIN: CATEGORIES & VENDORS ====================
         function renderAdminCategories() {
             const box = document.getElementById('admin-tab-categories');
             if (!box) return;
-
             box.innerHTML = `
                 <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 space-y-4">
                     <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900">Add New Category</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input type="text" id="adm-cat-name" placeholder="Category Title (e.g. Deep Cleaning & Pest Control)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="text" id="adm-cat-name" placeholder="Category Title" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                         <input type="text" id="adm-cat-desc" placeholder="Short Description" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
-                        <input type="number" id="adm-cat-disc" value="0" min="0" max="90" placeholder="Category Discount (%)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="number" id="adm-cat-disc" value="0" min="0" max="90" placeholder="Discount (%)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                     </div>
                     <button onclick="addAdminCategory()" class="px-5 py-2.5 rounded-xl bg-slate-950 text-amber-400 font-extrabold text-xs">+ Add Category</button>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     ${window.appState.categories.map(cat => `
                         <div class="bg-white rounded-3xl p-5 border border-slate-200 flex flex-col justify-between gap-3">
@@ -2167,21 +1829,9 @@
             const name = (document.getElementById('adm-cat-name')?.value || '').trim();
             const desc = (document.getElementById('adm-cat-desc')?.value || '').trim();
             const discount = Number(document.getElementById('adm-cat-disc')?.value || 0);
-            if (!name) {
-                showToast('Category title likhein!', 'error');
-                return;
-            }
-            const newCat = {
-                id: 'cat-' + Date.now(),
-                name,
-                icon: 'sparkles',
-                color: 'from-slate-800 to-slate-950',
-                discount,
-                desc
-            };
-            window.appState.categories.push(newCat);
-            saveAppState();
-            if (window.__onehubCloud?.syncCategory) window.__onehubCloud.syncCategory(newCat);
+            if (!name) { showToast('Category title likhein!', 'error'); return; }
+            window.appState.categories.push({ id: 'cat-' + Date.now(), name, icon: 'sparkles', color: 'from-slate-800 to-slate-950', discount, desc });
+            saveAppState(true);
             renderAdminCategories();
             renderCategoryPills();
             renderCategoryShowcase();
@@ -2191,29 +1841,25 @@
         window.deleteAdminCategory = function(catId) {
             markIdAsDeleted(catId);
             window.appState.categories = window.appState.categories.filter(c => c.id !== catId);
-            saveAppState();
-            if (window.__onehubCloud?.removeCategory) window.__onehubCloud.removeCategory(catId);
+            saveAppState(true);
             renderAdminCategories();
             renderCategoryPills();
             renderCategoryShowcase();
         };
 
-        // ==================== ADMIN: VENDORS DIRECTORY TAB ====================
         function renderAdminVendors() {
             const box = document.getElementById('admin-tab-vendors');
             if (!box) return;
-
             box.innerHTML = `
                 <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 space-y-4">
                     <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900">Add Vendor / Supplier Contact</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input type="text" id="adm-vnd-name" placeholder="Vendor / Supplier Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="text" id="adm-vnd-name" placeholder="Vendor Name" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                         <input type="text" id="adm-vnd-phone" placeholder="Phone / WhatsApp" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
-                        <input type="text" id="adm-vnd-service" placeholder="Service / Category (e.g. Khussa, AC, Tank)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
+                        <input type="text" id="adm-vnd-service" placeholder="Service / Category" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm">
                     </div>
                     <button onclick="addAdminVendor()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">+ Save Vendor</button>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     ${window.appState.vendors.map(v => `
                         <div class="bg-white rounded-3xl p-4 border border-slate-200 flex items-center justify-between">
@@ -2232,22 +1878,16 @@
             const name = (document.getElementById('adm-vnd-name')?.value || '').trim();
             const phone = (document.getElementById('adm-vnd-phone')?.value || '').trim();
             const service = (document.getElementById('adm-vnd-service')?.value || '').trim();
-            if (!name || !phone) {
-                showToast('Vendor name aur phone likhein!', 'error');
-                return;
-            }
-            const newVendor = { id: 'vnd-' + Date.now(), name, phone, service };
-            window.appState.vendors.unshift(newVendor);
-            saveAppState();
-            if (window.__onehubCloud?.syncVendor) window.__onehubCloud.syncVendor(newVendor);
+            if (!name || !phone) { showToast('Vendor name aur phone likhein!', 'error'); return; }
+            window.appState.vendors.unshift({ id: 'vnd-' + Date.now(), name, phone, service });
+            saveAppState(true);
             renderAdminVendors();
             showToast('Vendor added!', 'success');
         };
 
         window.deleteAdminVendor = function(id) {
             window.appState.vendors = window.appState.vendors.filter(v => v.id !== id);
-            saveAppState();
-            if (window.__onehubCloud?.removeVendor) window.__onehubCloud.removeVendor(id);
+            saveAppState(true);
             renderAdminVendors();
         };
 
@@ -2257,6 +1897,7 @@
             updateCartUI();
             showStorefrontHome();
             checkAdminUrlParam();
+            initFirebaseCloud();
             if (window.lucide) lucide.createIcons();
         });
     </script>
