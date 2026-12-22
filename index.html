@@ -957,12 +957,18 @@
             return Math.round(base * (1 - disc / 100));
         }
 
+        function getEffectiveDiscountPercent(srv) {
+            if (!srv || srv.priceType !== 'fixed') return 0;
+            const cat = window.appState.categories.find(c => c.id === srv.categoryId);
+            return Math.max(Number(srv.discount || 0), Number(cat?.discount || 0));
+        }
+
         function compressUploadedImage(file, callback) {
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxDim = 820;
+                    const maxDim = 800;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -1052,11 +1058,15 @@
             if (!bar) return;
             const active = window.appState.activeCategory || 'all';
             const allBtn = `<button onclick="selectCategory('all')" class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${active === 'all' ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">All Categories</button>`;
-            const catBtns = window.appState.categories.map(c => `
-                <button onclick="selectCategory('${c.id}')" class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition ${active === c.id ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">
-                    ${c.name}
-                </button>
-            `).join('');
+            const catBtns = window.appState.categories.map(c => {
+                const disc = Number(c.discount || 0);
+                return `
+                    <button onclick="selectCategory('${c.id}')" class="px-4 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1.5 ${active === c.id ? 'bg-slate-950 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-400'}">
+                        <span>${c.name}</span>
+                        ${disc > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[9px] font-extrabold">${disc}% OFF</span>` : ''}
+                    </button>
+                `;
+            }).join('');
             bar.innerHTML = allBtn + catBtns;
         };
 
@@ -1082,8 +1092,10 @@
 
             container.innerHTML = window.appState.categories.map(cat => {
                 const count = window.appState.services.filter(s => s.categoryId === cat.id).length;
+                const disc = Number(cat.discount || 0);
                 return `
-                    <button onclick="selectCategory('${cat.id}')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50/60 border border-slate-200 hover:border-amber-400 text-left transition shadow-2xs group">
+                    <button onclick="selectCategory('${cat.id}')" class="relative p-3.5 rounded-2xl bg-white hover:bg-amber-50/60 border border-slate-200 hover:border-amber-400 text-left transition shadow-2xs group">
+                        ${disc > 0 ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold">${disc}% OFF</span>` : ''}
                         <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${cat.color || 'from-slate-800 to-slate-950'} text-amber-400 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
                             <i data-lucide="${cat.icon || 'briefcase'}" class="w-4 h-4"></i>
                         </div>
@@ -1143,11 +1155,22 @@
             grid.innerHTML = filtered.map(srv => {
                 const cat = window.appState.categories.find(c => c.id === srv.categoryId);
                 const imgs = Array.isArray(srv.images) && srv.images.length ? srv.images : (srv.image ? [srv.image] : []);
+                const basePrice = Number(srv.price || 0);
                 const unitPrice = getEffectiveUnitPrice(srv);
-                const priceLabel = srv.priceType === 'fixed'
-                    ? `Rs. ${unitPrice.toLocaleString()}`
-                    : 'On Request / Quote';
-                const priceClass = srv.priceType === 'fixed' ? 'text-slate-900' : 'text-amber-700';
+                const discPercent = getEffectiveDiscountPercent(srv);
+                const hasDiscount = srv.priceType === 'fixed' && discPercent > 0 && basePrice > unitPrice;
+
+                const priceBlockHtml = srv.priceType === 'fixed'
+                    ? (hasDiscount
+                        ? `<div class="flex flex-col">
+                               <div class="flex items-center gap-1.5">
+                                   <span class="text-[11px] text-slate-400 line-through font-semibold">Rs. ${basePrice.toLocaleString()}</span>
+                                   <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold">${discPercent}% OFF</span>
+                               </div>
+                               <span class="font-display font-extrabold text-sm text-emerald-700">Rs. ${unitPrice.toLocaleString()}</span>
+                           </div>`
+                        : `<span class="font-display font-extrabold text-sm text-slate-900">Rs. ${unitPrice.toLocaleString()}</span>`)
+                    : `<span class="font-display font-extrabold text-sm text-amber-700">On Request / Quote</span>`;
 
                 return `
                     <div onclick="openServiceDetailScreen('${srv.id}')" class="cursor-pointer bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-lg hover:border-amber-400 transition flex flex-col justify-between group">
@@ -1157,6 +1180,7 @@
                                 <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-slate-950/85 text-amber-400 text-[10px] font-bold uppercase tracking-wide">
                                     ${cat ? cat.name : 'Service'}
                                 </span>
+                                ${hasDiscount ? `<span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold shadow-md">${discPercent}% OFF</span>` : ''}
                                 ${imgs.length > 1 ? `<span class="absolute bottom-3 right-3 z-10 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-white text-[10px] font-bold">${imgs.length} Photos</span>` : ''}
                             </div>
                             <div class="p-4 space-y-1.5">
@@ -1167,8 +1191,8 @@
                         </div>
 
                         <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
-                            <span class="font-display font-extrabold text-sm ${priceClass}">${priceLabel}</span>
-                            <button type="button" onclick="event.stopPropagation(); openServiceDetailScreen('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 group-hover:bg-amber-500 text-white group-hover:text-slate-950 font-bold text-xs transition flex items-center gap-1">
+                            ${priceBlockHtml}
+                            <button type="button" onclick="event.stopPropagation(); openServiceDetailScreen('${srv.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 group-hover:bg-amber-500 text-white group-hover:text-slate-950 font-bold text-xs transition flex items-center gap-1 shrink-0">
                                 <span>View / Add</span>
                             </button>
                         </div>
@@ -1189,7 +1213,10 @@
                 window.appState.detailSelectedOption = (Array.isArray(srv.options) && srv.options[0]) ? srv.options[0] : '';
             }
             const slideIdx = Math.min(window.appState.detailSlideIndex || 0, imgs.length - 1);
+            const basePrice = Number(srv.price || 0);
             const unitPrice = getEffectiveUnitPrice(srv);
+            const discPercent = getEffectiveDiscountPercent(srv);
+            const hasDiscount = srv.priceType === 'fixed' && discPercent > 0 && basePrice > unitPrice;
 
             const detailEl = document.getElementById('service-detail-screen');
             if (!detailEl) return;
@@ -1228,11 +1255,19 @@
                             <div class="space-y-3">
                                 ${srv.section ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px] font-extrabold uppercase">${srv.section}</span>` : ''}
                                 <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">${srv.title}</h2>
-                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                                     <span class="text-xs font-semibold text-slate-500">Rate / Pricing:</span>
-                                    <span class="font-display font-extrabold text-lg text-slate-900">
-                                        ${srv.priceType === 'fixed' ? 'Rs. ' + unitPrice.toLocaleString() : 'Custom Quotation'}
-                                    </span>
+                                    <div class="text-right">
+                                        ${srv.priceType === 'fixed'
+                                            ? (hasDiscount
+                                                ? `<div class="flex items-center justify-end gap-2">
+                                                       <span class="text-xs text-slate-400 line-through font-semibold">Rs. ${basePrice.toLocaleString()}</span>
+                                                       <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold">${discPercent}% OFF</span>
+                                                   </div>
+                                                   <span class="font-display font-extrabold text-xl text-emerald-700">Rs. ${unitPrice.toLocaleString()}</span>`
+                                                : `<span class="font-display font-extrabold text-lg text-slate-900">Rs. ${unitPrice.toLocaleString()}</span>`)
+                                            : `<span class="font-display font-extrabold text-lg text-amber-700">Custom Quotation</span>`}
+                                    </div>
                                 </div>
 
                                 ${Array.isArray(srv.options) && srv.options.length ? `
