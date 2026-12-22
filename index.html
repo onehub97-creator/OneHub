@@ -393,7 +393,19 @@
                     },
                     syncService: async (srv) => {
                         if (!auth.currentUser) return;
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id), srv);
+                        try {
+                            const payloadSize = new Blob([JSON.stringify(srv)]).size;
+                            if (payloadSize > 950000) {
+                                window.showToast('Warning: Photos ka total size 950KB se zyada hai! 4-6 photos rakhein taake cloud par save ho sakein.', 'error');
+                                return false;
+                            }
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', srv.id), srv);
+                            return true;
+                        } catch (err) {
+                            console.error('Cloud service sync failed:', err);
+                            window.showToast('Cloud upload error: ' + (err.message || 'Document size limit exceeded'), 'error');
+                            return false;
+                        }
                     },
                     removeService: async (srvId) => {
                         if (!auth.currentUser) return;
@@ -445,10 +457,26 @@
                 }, (err) => console.warn('Categories snapshot:', err));
 
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'services'), (snap) => {
+                    if (snap.metadata.hasPendingWrites) return;
                     const cloudSrvs = [];
                     snap.forEach(d => cloudSrvs.push(window.normalizeServiceMedia(d.data())));
                     if (cloudSrvs.length > 0) {
-                        window.appState.services = cloudSrvs;
+                        // Preserve any local service that has newer unsynced images than cloud
+                        const localMap = new Map(window.appState.services.map(s => [s.id, s]));
+                        const merged = cloudSrvs.map(cs => {
+                            const ls = localMap.get(cs.id);
+                            if (ls && (ls._localUpdatedAt || 0) > (cs._localUpdatedAt || 0)) {
+                                return ls;
+                            }
+                            return cs;
+                        });
+                        // Also keep any brand-new local services not yet in cloud
+                        window.appState.services.forEach(ls => {
+                            if (!merged.some(m => m.id === ls.id)) {
+                                merged.unshift(ls);
+                            }
+                        });
+                        window.appState.services = merged;
                         window.saveAppState(true);
                         window.refreshActiveViews();
                     } else if (window.appState.services.length > 0) {
@@ -1090,7 +1118,7 @@
             reader.onload = function(ev) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxDim = 850;
+                    const maxDim = 680;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -1107,7 +1135,7 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.78));
+                    callback(canvas.toDataURL('image/jpeg', 0.68));
                 };
                 img.src = ev.target.result;
             };
@@ -2328,6 +2356,7 @@
             const mainCover = orderedImages[0] || '';
 
             let targetSrv = null;
+            const nowTs = Date.now();
             if (window.appState.editingServiceId) {
                 const existing = window.appState.services.find(s => s.id === window.appState.editingServiceId);
                 if (existing) {
@@ -2341,12 +2370,13 @@
                     existing.options = options;
                     existing.images = orderedImages;
                     existing.image = mainCover;
+                    existing._localUpdatedAt = nowTs;
                     targetSrv = existing;
                 }
                 showToast('Service / Product updated!', 'success');
             } else {
                 targetSrv = {
-                    id: 'srv-' + Date.now(),
+                    id: 'srv-' + nowTs,
                     categoryId,
                     section,
                     title,
@@ -2356,7 +2386,8 @@
                     note,
                     options,
                     images: orderedImages,
-                    image: mainCover
+                    image: mainCover,
+                    _localUpdatedAt: nowTs
                 };
                 window.appState.services.unshift(targetSrv);
                 showToast('New Service / Product added!', 'success');
